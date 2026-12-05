@@ -1,0 +1,13 @@
+{
+  "name": "NTT Store",
+  "short_name": "NTT Store",
+  "start_url": "index.html",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
