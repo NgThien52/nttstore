@@ -1370,11 +1370,6 @@
       }
       #${TAB_BTN_ID}:not(.ntt-cl-nav-active) {
         background: transparent !important;
-        color: #475569 !important;
-      }
-      body.dark-workshop #${TAB_BTN_ID}:not(.ntt-cl-nav-active) {
-        background: transparent !important;
-        color: #cbd5e1 !important;
       }
       #${TAB_BTN_ID}.ntt-cl-nav-active {
         background: linear-gradient(135deg, #0284c7, #2563eb) !important;
@@ -2261,76 +2256,41 @@
 
     const selBrand = document.getElementById('ntt-cl-sel-brand');
     const selNeed = document.getElementById('ntt-cl-sel-need');
-    const selCap = document.getElementById('ntt-cl-sel-cap');
-    const selSort = document.getElementById('ntt-cl-sel-sort');
+  function getReferenceTabStyle(preferActive) {
+    const tabBtn = document.getElementById(TAB_BTN_ID);
+    const parentBar = tabBtn && tabBtn.parentElement ? tabBtn.parentElement : findBottomTabContainer();
+    const candidates = parentBar
+      ? Array.prototype.slice.call(parentBar.children).filter(function (el) {
+          return el && el.id !== TAB_BTN_ID && (el.tagName === 'BUTTON' || el.getAttribute('role') === 'tab');
+        })
+      : [];
 
-    if (selBrand) {
-      selBrand.addEventListener('change', function () {
-        filterBrand = selBrand.value;
-        renderFilters();
-        renderCellsGrid();
-      });
-    }
-    if (selNeed) {
-      selNeed.addEventListener('change', function () {
-        filterNeed = selNeed.value;
-        renderFilters();
-        renderCellsGrid();
-      });
-    }
-    if (selCap) {
-      selCap.addEventListener('change', function () {
-        filterCap = selCap.value;
-        renderFilters();
-        renderCellsGrid();
-      });
-    }
-    if (selSort) {
-      selSort.addEventListener('change', function () {
-        sortBy = selSort.value;
-        renderFilters();
-        renderCellsGrid();
-      });
-    }
+    if (!candidates.length) return null;
 
-    const openCmpBtn = document.getElementById('ntt-cl-open-compare-btn');
-    const runCmpBtn = document.getElementById('ntt-cl-run-cmp-btn');
-    const clearCmpBtn = document.getElementById('ntt-cl-clear-cmp-btn');
-
-    if (openCmpBtn) openCmpBtn.addEventListener('click', openCompareModal);
-    if (runCmpBtn) runCmpBtn.addEventListener('click', openCompareModal);
-    if (clearCmpBtn) {
-      clearCmpBtn.addEventListener('click', function () {
-        compareIds = [];
-        updateCompareBar();
-        renderCellsGrid();
-      });
-    }
-  }
-
-  // ===== MỞ / ĐÓNG TAB CELL PIN & ĐỒNG BỘ THANH TAB DƯỚI =====
-  function setOtherSectionsHidden(hidden) {
-    const mainEl = document.querySelector('main');
-    const clPanel = document.getElementById(TAB_ID);
-    if (!mainEl || !clPanel) return;
-
-    // Chỉ ẩn các phần tử con trực tiếp đang hiển thị của <main>, tuyệt đối không khóa overflow/scroll
-    Array.prototype.forEach.call(mainEl.children, function (child) {
-      if (!child || child === clPanel || child.id === TAB_ID) return;
-      if (child.tagName === 'STYLE' || child.tagName === 'SCRIPT') return;
-
-      if (hidden) {
-        const computed = window.getComputedStyle ? window.getComputedStyle(child) : null;
-        const isCurrentlyVisible = child.style.display !== 'none' && (!computed || computed.display !== 'none');
-        if (isCurrentlyVisible && !child.hasAttribute('data-ntt-prev-display')) {
-          child.setAttribute('data-ntt-prev-display', child.style.display || '');
-          child.style.display = 'none';
-        }
-      } else if (child.hasAttribute('data-ntt-prev-display')) {
-        child.style.display = child.getAttribute('data-ntt-prev-display');
-        child.removeAttribute('data-ntt-prev-display');
+    let chosen = null;
+    for (let i = 0; i < candidates.length; i++) {
+      const c = candidates[i];
+      const isAct = c.classList.contains('active') || c.classList.contains('is-active') || c.getAttribute('aria-selected') === 'true';
+      if (preferActive && isAct) {
+        chosen = c;
+        break;
       }
-    });
+      if (!preferActive && !isAct) {
+        chosen = c;
+        break;
+      }
+    }
+    if (!chosen) chosen = candidates[0];
+
+    const labelChild = chosen.querySelector('span:last-child, p, div') || chosen;
+    const btnComp = window.getComputedStyle ? window.getComputedStyle(chosen) : null;
+    const lblComp = window.getComputedStyle ? window.getComputedStyle(labelChild) : null;
+
+    return {
+      color: (lblComp && lblComp.color) || (btnComp && btnComp.color) || (isDarkModeActive() ? '#cbd5e1' : '#475569'),
+      fontSize: (lblComp && lblComp.fontSize) || (btnComp && btnComp.fontSize) || '',
+      fontWeight: (lblComp && lblComp.fontWeight) || (btnComp && btnComp.fontWeight) || ''
+    };
   }
 
   function updateBottomTabAppearance() {
@@ -2343,30 +2303,31 @@
       labelEl.innerHTML = 'Cell pin' + (locked ? ' <span class="ntt-cl-lock-icon">🔒</span>' : '');
     }
 
-    const parentBar = tabBtn.parentElement;
-    const siblingBtn = parentBar
-      ? Array.prototype.slice.call(parentBar.children).find(function (el) {
-          return el && el.id !== TAB_BTN_ID && (el.tagName === 'BUTTON' || el.getAttribute('role') === 'tab');
-        })
-      : null;
+    const activeRef = getReferenceTabStyle(true);
+    const idleRef = getReferenceTabStyle(false);
 
     if (isTabOpen && !locked) {
       tabBtn.classList.add('ntt-cl-nav-active');
       tabBtn.style.setProperty('background', 'linear-gradient(135deg, #0284c7, #2563eb)', 'important');
       tabBtn.style.setProperty('color', '#ffffff', 'important');
       tabBtn.style.borderRadius = '16px';
-      tabBtn.style.fontWeight = '700';
+      tabBtn.style.fontWeight = (activeRef && activeRef.fontWeight) || '700';
+      if (labelEl) {
+        labelEl.style.setProperty('color', '#ffffff', 'important');
+        if (activeRef && activeRef.fontSize) labelEl.style.fontSize = activeRef.fontSize;
+        if (activeRef && activeRef.fontWeight) labelEl.style.fontWeight = activeRef.fontWeight;
+      }
     } else {
       tabBtn.classList.remove('ntt-cl-nav-active');
       tabBtn.style.setProperty('background', 'transparent', 'important');
       tabBtn.style.borderRadius = '';
-      const idleColor = isDarkModeActive() ? '#cbd5e1' : '#475569';
+      const idleColor = (idleRef && idleRef.color) || (isDarkModeActive() ? '#cbd5e1' : '#475569');
       tabBtn.style.setProperty('color', idleColor, 'important');
-      if (siblingBtn) {
-        const sibStyle = window.getComputedStyle ? window.getComputedStyle(siblingBtn) : null;
-        tabBtn.style.fontWeight = sibStyle ? sibStyle.fontWeight : '600';
-      } else {
-        tabBtn.style.fontWeight = '600';
+      tabBtn.style.fontWeight = (idleRef && idleRef.fontWeight) || '600';
+      if (labelEl) {
+        labelEl.style.setProperty('color', idleColor, 'important');
+        if (idleRef && idleRef.fontSize) labelEl.style.fontSize = idleRef.fontSize;
+        if (idleRef && idleRef.fontWeight) labelEl.style.fontWeight = idleRef.fontWeight;
       }
     }
   }
@@ -2374,29 +2335,70 @@
   function deactivateOtherBottomTabs() {
     const tabBtn = document.getElementById(TAB_BTN_ID);
     const container = tabBtn && tabBtn.parentElement ? tabBtn.parentElement : findBottomTabContainer();
-    if (!container) return;
+    const idleRef = getReferenceTabStyle(false);
+    const targetIdleColor = (idleRef && idleRef.color) || (isDarkModeActive() ? '#cbd5e1' : '#475569');
 
-    Array.prototype.forEach.call(container.children, function (el) {
-      if (!el || el.id === TAB_BTN_ID) return;
-      el.classList.remove('active', 'is-active', 'selected');
-      el.setAttribute('aria-selected', 'false');
-      if (el.getAttribute('data-active') === 'true') {
-        el.setAttribute('data-active', 'false');
-      }
-      // Xóa các lớp nền xanh active nếu tab gốc gắn trực tiếp trên button
-      const clsList = Array.prototype.slice.call(el.classList || []);
-      clsList.forEach(function (c) {
-        if (/^(bg-sky-|bg-blue-|bg-indigo-|from-sky-|from-blue-|to-blue-|to-indigo-|text-white)/.test(c)) {
-          el.classList.remove(c);
+    const roots = [];
+    if (container) roots.push(container);
+    if (document.body) roots.push(document.body);
+
+    const seen = [];
+    roots.forEach(function (root) {
+      const nodes = root === document.body
+        ? Array.prototype.slice.call(document.querySelectorAll('button, [role="tab"], a'))
+        : Array.prototype.slice.call(root.children || []);
+
+      nodes.forEach(function (el) {
+        if (!el || el.id === TAB_BTN_ID || seen.indexOf(el) !== -1) return;
+        seen.push(el);
+
+        const isTabLike =
+          (container && el.parentElement === container) ||
+          el.getAttribute('role') === 'tab' ||
+          el.hasAttribute('aria-selected') ||
+          el.classList.contains('active') ||
+          el.classList.contains('is-active') ||
+          el.classList.contains('selected');
+
+        if (!isTabLike) return;
+
+        el.classList.remove('active', 'is-active', 'selected');
+        el.setAttribute('aria-selected', 'false');
+        if (el.getAttribute('data-active') === 'true') {
+          el.setAttribute('data-active', 'false');
+        }
+
+        const clsList = Array.prototype.slice.call(el.classList || []);
+        clsList.forEach(function (c) {
+          if (/^(bg-sky-|bg-blue-|bg-indigo-|from-sky-|from-blue-|to-blue-|to-indigo-|text-white)/.test(c)) {
+            el.classList.remove(c);
+          }
+        });
+
+        if (el.style) {
+          el.style.removeProperty('background');
+          el.style.removeProperty('background-image');
+          el.style.removeProperty('background-color');
+          el.style.removeProperty('box-shadow');
+          if (container && el.parentElement === container) {
+            el.style.setProperty('background', 'transparent', 'important');
+            el.style.setProperty('color', targetIdleColor, 'important');
+          }
         }
       });
-      if (el.style) {
-        el.style.removeProperty('background');
-        el.style.removeProperty('background-image');
-        el.style.removeProperty('background-color');
-        el.style.removeProperty('color');
-        el.style.removeProperty('box-shadow');
-      }
+    });
+  }
+
+  function scheduleCellTabSync() {
+    [0, 30, 80, 180, 350].forEach(function (delayMs) {
+      setTimeout(function () {
+        if (isTabOpen) {
+          deactivateOtherBottomTabs();
+          updateBottomTabAppearance();
+        } else {
+          updateBottomTabAppearance();
+        }
+      }, delayMs);
     });
   }
 
@@ -2423,14 +2425,7 @@
     renderCellsGrid();
     updateCompareBar();
     updateBottomTabAppearance();
-    [60, 140].forEach(function (delayMs) {
-      setTimeout(function () {
-        if (isTabOpen) {
-          deactivateOtherBottomTabs();
-          updateBottomTabAppearance();
-        }
-      }, delayMs);
-    });
+    scheduleCellTabSync();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
