@@ -1356,7 +1356,7 @@
         align-items: center;
         justify-content: center;
         gap: 2px;
-        font-size: 10.5px;
+        font-size: 10px;
         font-weight: 700;
         line-height: 1.1;
         white-space: nowrap;
@@ -1373,6 +1373,29 @@
       #${TAB_BTN_ID}.ntt-cl-nav-active .ntt-cl-nav-label {
         color: #ffffff !important;
         font-weight: 800;
+      }
+      .ntt-cl-single-row-bar {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: stretch !important;
+        justify-content: space-between !important;
+        gap: 2px !important;
+        max-width: none !important;
+        width: auto !important;
+        overflow-x: auto !important;
+        scrollbar-width: none;
+      }
+      .ntt-cl-single-row-bar::-webkit-scrollbar {
+        display: none;
+      }
+      .ntt-cl-single-row-bar > button,
+      .ntt-cl-single-row-bar > [role="tab"] {
+        flex: 1 1 0 !important;
+        min-width: 44px !important;
+        padding-left: 2px !important;
+        padding-right: 2px !important;
+        font-size: 10px !important;
       }
     `;
     document.head.appendChild(style);
@@ -2417,24 +2440,21 @@
 
   function normalizeBottomTabBarRow(container) {
     if (!container) return;
-    const styleObj = window.getComputedStyle ? window.getComputedStyle(container) : null;
-    if (styleObj && styleObj.display === 'flex') {
-      container.style.flexWrap = 'nowrap';
-      container.style.gap = '2px';
-    }
-    if (container.style.maxWidth && parseInt(container.style.maxWidth, 10) < 560) {
-      container.style.maxWidth = '580px';
-    }
+    container.classList.add('ntt-cl-single-row-bar');
+    container.style.setProperty('display', 'flex', 'important');
+    container.style.setProperty('flex-direction', 'row', 'important');
+    container.style.setProperty('flex-wrap', 'nowrap', 'important');
+    container.style.setProperty('gap', '2px', 'important');
+    container.style.setProperty('max-width', 'none', 'important');
+
     const btns = Array.prototype.slice.call(container.children || []).filter(function (ch) {
       return ch.tagName === 'BUTTON' || ch.getAttribute('role') === 'tab';
     });
     btns.forEach(function (b) {
-      b.style.minWidth = '0';
-      if (b.id !== TAB_BTN_ID) {
-        b.style.flex = '1 1 0';
-        b.style.paddingLeft = '2px';
-        b.style.paddingRight = '2px';
-      }
+      b.style.setProperty('flex', '1 1 0', 'important');
+      b.style.setProperty('min-width', '44px', 'important');
+      b.style.setProperty('padding-left', '2px', 'important');
+      b.style.setProperty('padding-right', '2px', 'important');
     });
   }
 
