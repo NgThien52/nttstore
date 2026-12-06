@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NTT Store" />
-  <link rel="manifest" href="./manifest.json?v=6" />
+  <link rel="manifest" href="./manifest.json?v=7" />
   <link id="ntt-favicon-link" rel="icon" type="image/png" href="./logo.png" />
   <link id="ntt-apple-touch-icon" rel="apple-touch-icon" href="./logo.png" />
   <title>NTT Store - Chuyên Đóng Pin & Thiết Bị Công Cụ</title>
@@ -4581,9 +4581,15 @@
 
     function updateHeaderPresetButtonVisibility() {
       const btn = document.getElementById('btn-open-presets');
-      if (!btn) return;
-      const show = !isCustomerPreviewActive && !isQuickEditLocked && (currentInputMode === 'detailed' || currentInputMode === 'power');
-      btn.classList.toggle('hidden', !show);
+      if (btn) {
+        const show = !isCustomerPreviewActive && !isQuickEditLocked && (currentInputMode === 'detailed' || currentInputMode === 'power');
+        btn.classList.toggle('hidden', !show);
+      }
+      const historyBtn = document.getElementById('btn-open-history');
+      if (historyBtn) {
+        const showHistory = !isCustomerPreviewActive && currentInputMode === 'home';
+        historyBtn.classList.toggle('hidden', !showHistory);
+      }
     }
 
     function switchInputMode(mode) {
