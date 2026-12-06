@@ -1638,17 +1638,6 @@
           <label class="block text-[11px] font-bold text-slate-500 mb-1">Link logo tùy chỉnh (để trống sẽ dùng logo mặc định)</label>
           <input type="text" id="edit-store-logo" placeholder="https://..." class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900" />
         </div>
-        <div class="p-2.5 rounded-2xl bg-sky-50/90 border border-sky-200 space-y-1.5">
-          <div class="text-[11px] font-extrabold text-sky-950">📐 Tạo file icon App cỡ nhỏ (giống bên Netlify)</div>
-          <p class="text-[10px] text-slate-600 font-medium leading-relaxed">Tự động thêm viền trắng xung quanh logo để icon ngoài màn hình chính nhỏ gọn, không bị phóng to sát mép.</p>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="downloadPaddedAppIconFromDefault()" class="flex-1 h-8 px-2.5 rounded-xl btn-primary-gradient font-extrabold text-[11px] transition">⬇️ Tải logo-icon.png từ logo.png</button>
-            <label class="h-8 px-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-extrabold text-[11px] flex items-center justify-center cursor-pointer transition">
-              <span>Chọn ảnh khác</span>
-              <input type="file" accept="image/*" onchange="handleCustomLogoIconResize(this)" class="hidden" />
-            </label>
-          </div>
-        </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-500 mb-1">Khẩu hiệu / Mô tả ngắn</label>
           <input type="text" id="edit-store-tagline" placeholder="Chuyên đóng pin máy công cụ..." class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900" />
@@ -3009,62 +2998,6 @@
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
-    }
-
-    function exportPaddedPngIconFromImage(img) {
-      const size = 512;
-      const scale = 0.66;
-      const cvs = document.createElement('canvas');
-      cvs.width = size;
-      cvs.height = size;
-      const ctx = cvs.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, size, size);
-
-      const maxDraw = size * scale;
-      const ratio = Math.min(maxDraw / img.width, maxDraw / img.height);
-      const drawW = Math.round(img.width * ratio);
-      const drawH = Math.round(img.height * ratio);
-      const offsetX = Math.round((size - drawW) / 2);
-      const offsetY = Math.round((size - drawH) / 2);
-
-      ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
-      const a = document.createElement('a');
-      a.download = 'logo-icon.png';
-      a.href = cvs.toDataURL('image/png');
-      a.click();
-      showToast('✓ Đã tải logo-icon.png cỡ nhỏ chuẩn!');
-    }
-
-    function downloadPaddedAppIconFromDefault() {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = function () {
-        try {
-          exportPaddedPngIconFromImage(img);
-        } catch (err) {
-          showToast('Hãy bấm "Chọn ảnh khác" và chọn file logo.png của bạn!');
-        }
-      };
-      img.onerror = function () {
-        showToast('Không tìm thấy ./logo.png — hãy bấm "Chọn ảnh khác" để chọn ảnh!');
-      };
-      img.src = './logo.png?t=' + Date.now();
-    }
-
-    function handleCustomLogoIconResize(inputEl) {
-      const file = inputEl && inputEl.files && inputEl.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        const img = new Image();
-        img.onload = function () {
-          exportPaddedPngIconFromImage(img);
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-      inputEl.value = '';
     }
 
     function openStoreEditModal(tab = 'info') {
