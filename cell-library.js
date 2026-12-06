@@ -2419,10 +2419,19 @@
     const btnComp = window.getComputedStyle ? window.getComputedStyle(chosen) : null;
     const lblComp = window.getComputedStyle ? window.getComputedStyle(labelChild) : null;
 
+    const rawColor = (lblComp && lblComp.color) || (btnComp && btnComp.color) || '';
+    const isWhiteLike =
+      rawColor === 'rgb(255, 255, 255)' ||
+      rawColor === 'rgba(255, 255, 255, 1)' ||
+      rawColor.toLowerCase() === '#ffffff' ||
+      rawColor.toLowerCase() === '#fff';
+
+    const fallbackIdleColor = isDarkModeActive() ? '#cbd5e1' : '#334155';
+
     return {
-      color: (lblComp && lblComp.color) || (btnComp && btnComp.color) || (isDarkModeActive() ? '#cbd5e1' : '#475569'),
-      fontSize: (lblComp && lblComp.fontSize) || (btnComp && btnComp.fontSize) || '',
-      fontWeight: (lblComp && lblComp.fontWeight) || (btnComp && btnComp.fontWeight) || ''
+      color: !preferActive && isWhiteLike ? fallbackIdleColor : (rawColor || fallbackIdleColor),
+      fontSize: '10px',
+      fontWeight: (lblComp && lblComp.fontWeight) || (btnComp && btnComp.fontWeight) || '700'
     };
   }
 
@@ -2443,24 +2452,26 @@
       tabBtn.classList.add('ntt-cl-nav-active');
       tabBtn.style.setProperty('background', 'linear-gradient(135deg, #0284c7, #2563eb)', 'important');
       tabBtn.style.setProperty('color', '#ffffff', 'important');
-      tabBtn.style.borderRadius = '16px';
-      tabBtn.style.fontWeight = (activeRef && activeRef.fontWeight) || '700';
+      tabBtn.style.setProperty('border-radius', '16px', 'important');
+      tabBtn.style.setProperty('font-weight', (activeRef && activeRef.fontWeight) || '700', 'important');
       if (labelEl) {
         labelEl.style.setProperty('color', '#ffffff', 'important');
-        if (activeRef && activeRef.fontSize) labelEl.style.fontSize = activeRef.fontSize;
-        if (activeRef && activeRef.fontWeight) labelEl.style.fontWeight = activeRef.fontWeight;
+        labelEl.style.setProperty('font-size', '10px', 'important');
+        labelEl.style.setProperty('font-weight', (activeRef && activeRef.fontWeight) || '700', 'important');
       }
     } else {
       tabBtn.classList.remove('ntt-cl-nav-active');
       tabBtn.style.removeProperty('background');
-      tabBtn.style.borderRadius = '';
-      const idleColor = (idleRef && idleRef.color) || (isDarkModeActive() ? '#cbd5e1' : '#475569');
-      tabBtn.style.color = idleColor;
-      tabBtn.style.fontWeight = (idleRef && idleRef.fontWeight) || '600';
+      tabBtn.style.removeProperty('border-radius');
+      const idleColor = isDarkModeActive() ? '#cbd5e1' : '#334155';
+      const resolvedColor =
+        idleRef && idleRef.color && idleRef.color.indexOf('255, 255, 255') === -1 ? idleRef.color : idleColor;
+      tabBtn.style.setProperty('color', resolvedColor, 'important');
+      tabBtn.style.setProperty('font-weight', (idleRef && idleRef.fontWeight) || '700', 'important');
       if (labelEl) {
-        labelEl.style.color = idleColor;
-        if (idleRef && idleRef.fontSize) labelEl.style.fontSize = idleRef.fontSize;
-        if (idleRef && idleRef.fontWeight) labelEl.style.fontWeight = idleRef.fontWeight;
+        labelEl.style.setProperty('color', resolvedColor, 'important');
+        labelEl.style.setProperty('font-size', '10px', 'important');
+        labelEl.style.setProperty('font-weight', (idleRef && idleRef.fontWeight) || '700', 'important');
       }
     }
   }
@@ -2487,17 +2498,30 @@
         }
       });
       if (el.style) {
+        el.style.setProperty('background', 'transparent', 'important');
+        el.style.setProperty('background-image', 'none', 'important');
+        el.style.setProperty('background-color', 'transparent', 'important');
+        el.style.setProperty('box-shadow', 'none', 'important');
+      }
+    });
+  }
+
+  function restoreOtherBottomTabsStyle() {
+    const tabBtn = document.getElementById(TAB_BTN_ID);
+    const container = tabBtn && tabBtn.parentElement ? tabBtn.parentElement : findBottomTabContainer();
+    if (!container) return;
+
+    const siblings = Array.prototype.slice.call(container.children || []).filter(function (el) {
+      return el && el.id !== TAB_BTN_ID && (el.tagName === 'BUTTON' || el.getAttribute('role') === 'tab');
+    });
+
+    siblings.forEach(function (el) {
+      if (el && el.style) {
         el.style.removeProperty('background');
         el.style.removeProperty('background-image');
         el.style.removeProperty('background-color');
         el.style.removeProperty('box-shadow');
-        el.style.removeProperty('color');
       }
-      Array.prototype.forEach.call(el.querySelectorAll('span, div, p, svg'), function (child) {
-        if (child && child.style) {
-          child.style.removeProperty('color');
-        }
-      });
     });
   }
 
@@ -2508,6 +2532,7 @@
           deactivateOtherBottomTabs();
           updateBottomTabAppearance();
         } else {
+          restoreOtherBottomTabsStyle();
           updateBottomTabAppearance();
         }
       }, delayMs);
@@ -2558,6 +2583,7 @@
     const cmpBar = document.getElementById('ntt-cl-compare-bar');
     if (cmpBar) cmpBar.classList.remove('visible');
     setOtherSectionsHidden(false);
+    restoreOtherBottomTabsStyle();
     updateBottomTabAppearance();
 
     if (modeName && typeof window.switchInputMode === 'function') {
@@ -2674,9 +2700,12 @@
         if (isTabOpen) {
           exitCellTabToAppTab(null);
         }
-        [30, 120].forEach(function (ms) {
+        [30, 120, 260].forEach(function (ms) {
           setTimeout(function () {
-            if (!isTabOpen) updateBottomTabAppearance();
+            if (!isTabOpen) {
+              restoreOtherBottomTabsStyle();
+              updateBottomTabAppearance();
+            }
           }, ms);
         });
       };
@@ -2698,9 +2727,13 @@
           const cmpBar = document.getElementById('ntt-cl-compare-bar');
           if (cmpBar) cmpBar.classList.remove('visible');
           setOtherSectionsHidden(false);
+          restoreOtherBottomTabsStyle();
         }
         const res = origSwitch.apply(this, arguments);
-        setTimeout(updateBottomTabAppearance, 40);
+        setTimeout(function () {
+          restoreOtherBottomTabsStyle();
+          updateBottomTabAppearance();
+        }, 40);
         return res;
       };
       wrappedSwitch.__clHooked = true;
