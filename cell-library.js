@@ -223,7 +223,9 @@
   let syncStatusText = 'Đang đồng bộ...';
   let syncStatusKind = 'info';
   let cachedTabContainer = null;
-  let cachedTabFixedWrapper = null;
+  let cachedPanelsHost = null;
+  let isCellTabOpen = false;
+  let isDarkThemeActive = false;
 
   // ===== TIỆN ÍCH CƠ BẢN =====
   function isCustomerMode() {
@@ -324,6 +326,75 @@
       localStorage.setItem(LOCAL_CELLS_KEY, JSON.stringify(cellsList));
     } catch (e) {}
     updateHomeEntryCount();
+  }
+
+  // ===== TỰ ĐỘNG ĐỒNG BỘ CHẾ ĐỘ SÁNG / XƯỞNG TỐI VỚI INDEX.HTML =====
+  function detectAppDarkMode() {
+    try {
+      const htmlCls = (document.documentElement.className || '').toLowerCase();
+      const bodyCls = (document.body.className || '').toLowerCase();
+      const htmlTheme = (document.documentElement.getAttribute('data-theme') || '').toLowerCase();
+      const bodyTheme = (document.body.getAttribute('data-theme') || '').toLowerCase();
+      if (
+        htmlCls.indexOf('dark') !== -1 ||
+        bodyCls.indexOf('dark') !== -1 ||
+        htmlTheme === 'dark' ||
+        bodyTheme === 'dark'
+      ) {
+        return true;
+      }
+
+      // Kiểm tra độ sáng màu nền thực tế của body / html
+      const checkElBg = function (el) {
+        if (!el) return null;
+        const bg = window.getComputedStyle(el).backgroundColor || '';
+        const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/);
+        if (!m) return null;
+        const alpha = m[4] !== undefined ? parseFloat(m[4]) : 1;
+        if (alpha <= 0.1) return null;
+        const lum = 0.299 * parseInt(m[1], 10) + 0.587 * parseInt(m[2], 10) + 0.114 * parseInt(m[3], 10);
+        return lum < 128;
+      };
+
+      const bodyDark = checkElBg(document.body);
+      if (bodyDark !== null) return bodyDark;
+      const htmlDark = checkElBg(document.documentElement);
+      if (htmlDark !== null) return htmlDark;
+    } catch (e) {}
+    return false;
+  }
+
+  function syncThemeClass() {
+    isDarkThemeActive = detectAppDarkMode();
+    const targets = [
+      document.getElementById('ntt-cl-panel'),
+      document.getElementById('ntt-cl-compare-bar'),
+      document.getElementById('ntt-cl-modal-detail'),
+      document.getElementById('ntt-cl-modal-compare'),
+      document.getElementById('ntt-cl-modal-form')
+    ];
+    targets.forEach(function (el) {
+      if (el) el.classList.toggle('ntt-cl-is-dark', isDarkThemeActive);
+    });
+    if (cachedTabContainer) {
+      cachedTabContainer.classList.toggle('ntt-cl-tabbar-dark', isDarkThemeActive);
+    }
+  }
+
+  function watchThemeChanges() {
+    syncThemeClass();
+    if (typeof MutationObserver === 'undefined') return;
+    const observer = new MutationObserver(function () {
+      syncThemeClass();
+    });
+    const opts = { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] };
+    if (document.documentElement) observer.observe(document.documentElement, opts);
+    if (document.body) observer.observe(document.body, opts);
+
+    // Kiểm tra lại nhẹ sau khi người dùng bấm nút chuyển Sáng/Tối ở thanh Header
+    document.addEventListener('click', function () {
+      setTimeout(syncThemeClass, 60);
+    }, true);
   }
 
   // ===== ĐỒNG BỘ FIREBASE BẢO MẬT MỨC 2 (DÙNG CHUNG PHIÊN ĐĂNG NHẬP) =====
@@ -702,75 +773,53 @@
       .ntt-cl-tabbar-cell-open > #ntt-cl-nav-tab span {
         color: #ffffff !important;
       }
-
-      /* Giữ thanh tab nổi phía trên màn hình Thư viện Cell Pin (nhưng dưới Modal chi tiết) */
-      .ntt-cl-tabbar-elevated {
-        z-index: 9540 !important;
+      .ntt-cl-tabbar-dark .ntt-cl-nav-tab,
+      .ntt-cl-tabbar-dark.ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden),
+      .ntt-cl-tabbar-dark.ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden) svg,
+      .ntt-cl-tabbar-dark.ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden) span {
+        color: #94a3b8 !important;
       }
 
-      /* ===== MÀN HÌNH THƯ VIỆN CELL PIN (FULLSCREEN APP VIEW) ===== */
-      #ntt-cell-lib-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 9500;
-        background: #f1f5f9;
-        color: #0f172a;
-        display: none;
-        flex-direction: column;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      /* ===== TAB NỘI DUNG THƯ VIỆN CELL PIN (NẰM THẲNG TRONG <main> NHƯ 6 TAB GỐC) ===== */
+      #ntt-cl-panel {
+        width: 100%;
+        padding-bottom: 108px;
+        animation: nttClFadeIn 0.16s ease-out;
       }
-      #ntt-cell-lib-overlay.open {
-        display: flex;
-        animation: nttClFadeIn 0.18s ease-out;
+      #ntt-cl-panel.hidden {
+        display: none !important;
       }
       @keyframes nttClFadeIn {
-        from { opacity: 0; transform: translateY(10px); }
+        from { opacity: 0; transform: translateY(6px); }
         to { opacity: 1; transform: translateY(0); }
       }
 
-      .ntt-cl-header {
-        position: sticky;
-        top: 0;
-        z-index: 20;
-        background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
-        color: #ffffff;
-        padding: 12px 14px;
+      .ntt-cl-top-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 13px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      }
+      .ntt-cl-top-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+        gap: 8px;
+        margin-bottom: 11px;
+        flex-wrap: wrap;
       }
-      .ntt-cl-header-left {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-width: 0;
-      }
-      .ntt-cl-back-btn {
-        width: 36px;
-        height: 36px;
-        border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, 0.24);
-        background: rgba(255, 255, 255, 0.14);
-        color: #ffffff;
-        font-size: 18px;
-        font-weight: 800;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        flex-shrink: 0;
-      }
-      .ntt-cl-back-btn:active { transform: scale(0.94); }
-      .ntt-cl-header-title {
+      .ntt-cl-top-title {
         font-size: 15px;
         font-weight: 800;
-        line-height: 1.2;
+        color: #0f172a;
+        line-height: 1.25;
       }
-      .ntt-cl-header-sub {
+      .ntt-cl-top-sub {
         font-size: 11px;
-        color: #bae6fd;
+        font-weight: 600;
+        color: #64748b;
         display: flex;
         align-items: center;
         gap: 6px;
@@ -778,14 +827,14 @@
       }
       .ntt-cl-sync-badge {
         font-size: 10px;
-        font-weight: 700;
-        padding: 1px 6px;
+        font-weight: 800;
+        padding: 1px 7px;
         border-radius: 6px;
       }
-      .ntt-cl-sync-ok { background: rgba(16, 185, 129, 0.25); color: #d1fae5; }
-      .ntt-cl-sync-warn { background: rgba(245, 158, 11, 0.28); color: #fef3c7; }
-      .ntt-cl-sync-err { background: rgba(244, 63, 94, 0.28); color: #ffe4e6; }
-      .ntt-cl-sync-info { background: rgba(56, 189, 248, 0.25); color: #e0f2fe; }
+      .ntt-cl-sync-ok { background: #dcfce7; color: #166534; }
+      .ntt-cl-sync-warn { background: #fef3c7; color: #92400e; }
+      .ntt-cl-sync-err { background: #ffe4e6; color: #be123c; }
+      .ntt-cl-sync-info { background: #e0f2fe; color: #0369a1; }
 
       .ntt-cl-header-actions {
         display: flex;
@@ -794,7 +843,7 @@
         flex-shrink: 0;
       }
       .ntt-cl-btn-top {
-        height: 34px;
+        height: 33px;
         padding: 0 11px;
         border-radius: 10px;
         border: none;
@@ -803,7 +852,7 @@
         cursor: pointer;
         display: inline-flex;
         align-items: center;
-        gap: 5px;
+        gap: 4px;
         transition: transform 0.12s ease;
       }
       .ntt-cl-btn-top:active { transform: scale(0.95); }
@@ -812,32 +861,12 @@
         color: #ffffff;
       }
       .ntt-cl-btn-compare-top {
-        background: rgba(255, 255, 255, 0.16);
-        color: #ffffff;
-        border: 1px solid rgba(255, 255, 255, 0.28);
-      }
-
-      /* ===== THÂN CUỘN ===== */
-      .ntt-cl-body {
-        flex: 1;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        padding: 12px 12px 160px 12px;
-      }
-      .ntt-cl-container {
-        max-width: 780px;
-        margin: 0 auto;
+        background: #f1f5f9;
+        color: #1e293b;
+        border: 1px solid #cbd5e1;
       }
 
       /* ===== TÌM KIẾM & BỘ LỌC ===== */
-      .ntt-cl-filter-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 12px;
-        margin-bottom: 12px;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-      }
       .ntt-cl-search-wrap {
         position: relative;
         margin-bottom: 10px;
@@ -847,17 +876,17 @@
         height: 40px;
         padding: 0 36px 0 36px;
         border-radius: 12px;
-        border: 1px solid #cbd5e1;
-        background: #f8fafc;
-        color: #0f172a;
+        border: 1px solid #cbd5e1 !important;
+        background: #f8fafc !important;
+        color: #0f172a !important;
         font-size: 13px;
         font-weight: 600;
         outline: none;
         box-sizing: border-box;
       }
       .ntt-cl-search-input:focus {
-        border-color: #0284c7;
-        background: #ffffff;
+        border-color: #0284c7 !important;
+        background: #ffffff !important;
         box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
       }
       .ntt-cl-search-icon {
@@ -897,7 +926,7 @@
         scrollbar-width: none;
       }
       .ntt-cl-pills-row::-webkit-scrollbar { display: none; }
-      .ntt-cl-pills-row + .ntt-cl-pills-row { margin-top: 6px; }
+      .ntt-cl-pills-row + .ntt-cl-pills-row { margin-top: 5px; }
 
       .ntt-cl-pill {
         flex-shrink: 0;
@@ -1147,8 +1176,8 @@
         position: fixed;
         left: 12px;
         right: 12px;
-        bottom: 88px;
-        z-index: 9520;
+        bottom: 84px;
+        z-index: 45;
         max-width: 756px;
         margin: 0 auto;
         background: #0f172a;
@@ -1301,14 +1330,18 @@
       .ntt-cl-select, .ntt-cl-input, .ntt-cl-textarea {
         width: 100%;
         border-radius: 10px;
-        border: 1px solid #cbd5e1;
-        background: #f8fafc;
-        color: #0f172a;
+        border: 1px solid #cbd5e1 !important;
+        background: #f8fafc !important;
+        color: #0f172a !important;
         font-size: 12.5px;
         font-weight: 600;
         padding: 8px 10px;
         box-sizing: border-box;
         outline: none;
+      }
+      .ntt-cl-input:focus, .ntt-cl-select:focus, .ntt-cl-textarea:focus {
+        border-color: #0284c7 !important;
+        background: #ffffff !important;
       }
       .ntt-cl-input:focus, .ntt-cl-select:focus, .ntt-cl-textarea:focus {
         border-color: #0284c7;
@@ -1438,157 +1471,189 @@
         transform: translateX(-50%) translateY(0);
       }
 
-      /* ===== HỖ TRỢ CHẾ ĐỘ XƯỞNG TỐI (DARK WORKSHOP MODE) ===== */
-      body.dark #ntt-cell-lib-overlay,
-      html.dark #ntt-cell-lib-overlay,
-      body.dark-mode #ntt-cell-lib-overlay,
-      body.workshop-dark #ntt-cell-lib-overlay {
-        background: #0b1120;
+      /* ===== CHẾ ĐỘ XƯỞNG TỐI ĐỒNG BỘ 100% VỚI INDEX.HTML (.ntt-cl-is-dark) ===== */
+      .ntt-cl-is-dark .ntt-cl-top-card,
+      .ntt-cl-is-dark .ntt-cl-card,
+      .ntt-cl-is-dark .ntt-cl-modal-box,
+      .ntt-cl-is-dark .ntt-cl-empty {
+        background: #111827;
+        border-color: #1f2937;
         color: #f1f5f9;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
       }
-      body.dark .ntt-cl-filter-card,
-      html.dark .ntt-cl-filter-card,
-      body.dark-mode .ntt-cl-filter-card,
-      body.workshop-dark .ntt-cl-filter-card,
-      body.dark .ntt-cl-card,
-      html.dark .ntt-cl-card,
-      body.dark-mode .ntt-cl-card,
-      body.workshop-dark .ntt-cl-card,
-      body.dark .ntt-cl-modal-box,
-      html.dark .ntt-cl-modal-box,
-      body.dark-mode .ntt-cl-modal-box,
-      body.workshop-dark .ntt-cl-modal-box,
-      body.dark .ntt-cl-empty,
-      html.dark .ntt-cl-empty,
-      body.dark-mode .ntt-cl-empty,
-      body.workshop-dark .ntt-cl-empty {
+      .ntt-cl-is-dark .ntt-cl-modal-head {
+        background: #0b1120;
+        border-color: #1f2937;
+      }
+      .ntt-cl-is-dark .ntt-cl-modal-close {
         background: #1e293b;
         border-color: #334155;
-        color: #f1f5f9;
+        color: #e2e8f0;
       }
-      body.dark .ntt-cl-modal-head,
-      html.dark .ntt-cl-modal-head,
-      body.dark-mode .ntt-cl-modal-head,
-      body.workshop-dark .ntt-cl-modal-head {
-        background: #0f172a;
-        border-color: #334155;
-      }
-      body.dark .ntt-cl-card-name,
-      html.dark .ntt-cl-card-name,
-      body.dark-mode .ntt-cl-card-name,
-      body.workshop-dark .ntt-cl-card-name,
-      body.dark .ntt-cl-modal-title,
-      html.dark .ntt-cl-modal-title,
-      body.dark-mode .ntt-cl-modal-title,
-      body.workshop-dark .ntt-cl-modal-title,
-      body.dark .ntt-cl-metric-val,
-      html.dark .ntt-cl-metric-val,
-      body.dark-mode .ntt-cl-metric-val,
-      body.workshop-dark .ntt-cl-metric-val,
-      body.dark .ntt-cl-spec-table td:last-child,
-      html.dark .ntt-cl-spec-table td:last-child,
-      body.dark-mode .ntt-cl-spec-table td:last-child,
-      body.workshop-dark .ntt-cl-spec-table td:last-child {
+      .ntt-cl-is-dark .ntt-cl-top-title,
+      .ntt-cl-is-dark .ntt-cl-card-name,
+      .ntt-cl-is-dark .ntt-cl-modal-title,
+      .ntt-cl-is-dark .ntt-cl-metric-val,
+      .ntt-cl-is-dark .ntt-cl-spec-table td:last-child,
+      .ntt-cl-is-dark .ntt-cl-cmp-table th,
+      .ntt-cl-is-dark .ntt-cl-cmp-table td {
         color: #f8fafc;
       }
-      body.dark .ntt-cl-metric-box,
-      html.dark .ntt-cl-metric-box,
-      body.dark-mode .ntt-cl-metric-box,
-      body.workshop-dark .ntt-cl-metric-box,
-      body.dark .ntt-cl-search-input,
-      html.dark .ntt-cl-search-input,
-      body.dark-mode .ntt-cl-search-input,
-      body.workshop-dark .ntt-cl-search-input,
-      body.dark .ntt-cl-input,
-      html.dark .ntt-cl-input,
-      body.dark-mode .ntt-cl-input,
-      body.workshop-dark .ntt-cl-input,
-      body.dark .ntt-cl-select,
-      html.dark .ntt-cl-select,
-      body.dark-mode .ntt-cl-select,
-      body.workshop-dark .ntt-cl-select,
-      body.dark .ntt-cl-textarea,
-      html.dark .ntt-cl-textarea,
-      body.dark-mode .ntt-cl-textarea,
-      body.workshop-dark .ntt-cl-textarea,
-      body.dark .ntt-cl-pill,
-      html.dark .ntt-cl-pill,
-      body.dark-mode .ntt-cl-pill,
-      body.workshop-dark .ntt-cl-pill,
-      body.dark .ntt-cl-purpose-chk,
-      html.dark .ntt-cl-purpose-chk,
-      body.dark-mode .ntt-cl-purpose-chk,
-      body.workshop-dark .ntt-cl-purpose-chk {
-        background: #0f172a;
-        border-color: #334155;
+      .ntt-cl-is-dark .ntt-cl-top-sub,
+      .ntt-cl-is-dark .ntt-cl-label,
+      .ntt-cl-is-dark .ntt-cl-metric-lbl,
+      .ntt-cl-is-dark .ntt-cl-spec-table td:first-child,
+      .ntt-cl-is-dark .ntt-cl-cmp-table td:first-child,
+      .ntt-cl-is-dark .ntt-cl-cmp-table th:first-child {
+        color: #94a3b8;
+      }
+      .ntt-cl-is-dark .ntt-cl-sync-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+      .ntt-cl-is-dark .ntt-cl-sync-warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+      .ntt-cl-is-dark .ntt-cl-sync-err { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+      .ntt-cl-is-dark .ntt-cl-sync-info { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+
+      .ntt-cl-is-dark .ntt-cl-btn-compare-top,
+      .ntt-cl-is-dark .ntt-cl-btn-outline {
+        background: #1e293b;
         color: #e2e8f0;
+        border-color: #334155;
       }
-      body.dark .ntt-cl-card-media,
-      html.dark .ntt-cl-card-media,
-      body.dark-mode .ntt-cl-card-media,
-      body.workshop-dark .ntt-cl-card-media {
-        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      .ntt-cl-is-dark .ntt-cl-btn-outline.active {
+        background: rgba(2, 132, 199, 0.25);
+        color: #7dd3fc;
+        border-color: #38bdf8;
       }
-      body.dark .ntt-cl-card-note,
-      html.dark .ntt-cl-card-note,
-      body.dark-mode .ntt-cl-card-note,
-      body.workshop-dark .ntt-cl-card-note {
+      .ntt-cl-is-dark .ntt-cl-btn-edit {
+        background: rgba(245, 158, 11, 0.18);
+        color: #fcd34d;
+        border-color: rgba(245, 158, 11, 0.38);
+      }
+      .ntt-cl-is-dark .ntt-cl-btn-danger {
+        background: rgba(244, 63, 94, 0.18);
+        color: #fda4af;
+        border-color: rgba(244, 63, 94, 0.38);
+      }
+
+      .ntt-cl-is-dark .ntt-cl-metric-box,
+      .ntt-cl-is-dark .ntt-cl-pill,
+      .ntt-cl-is-dark .ntt-cl-purpose-chk,
+      .ntt-cl-is-dark .ntt-cl-img-preview-box {
+        background: #0b1120;
+        border-color: #1f2937;
         color: #cbd5e1;
       }
-      body.dark .ntt-cl-btn-outline,
-      html.dark .ntt-cl-btn-outline,
-      body.dark-mode .ntt-cl-btn-outline,
-      body.workshop-dark .ntt-cl-btn-outline {
-        background: #0f172a;
-        color: #e2e8f0;
-        border-color: #475569;
+      .ntt-cl-is-dark .ntt-cl-pill.active {
+        background: #0284c7;
+        border-color: #0284c7;
+        color: #ffffff;
       }
-      body.dark .ntt-cl-review-box,
-      html.dark .ntt-cl-review-box,
-      body.dark-mode .ntt-cl-review-box,
-      body.workshop-dark .ntt-cl-review-box {
-        background: rgba(2, 132, 199, 0.16);
-        border-color: rgba(56, 189, 248, 0.35);
+      .ntt-cl-is-dark .ntt-cl-search-input,
+      .ntt-cl-is-dark .ntt-cl-input,
+      .ntt-cl-is-dark .ntt-cl-select,
+      .ntt-cl-is-dark .ntt-cl-textarea {
+        background: #0b1120 !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
       }
-      body.dark .ntt-cl-review-title,
-      html.dark .ntt-cl-review-title,
-      body.dark-mode .ntt-cl-review-title,
-      body.workshop-dark .ntt-cl-review-title {
-        color: #7dd3fc;
+      .ntt-cl-is-dark .ntt-cl-search-input:focus,
+      .ntt-cl-is-dark .ntt-cl-input:focus,
+      .ntt-cl-is-dark .ntt-cl-select:focus,
+      .ntt-cl-is-dark .ntt-cl-textarea:focus {
+        background: #0f172a !important;
+        border-color: #38bdf8 !important;
       }
-      body.dark .ntt-cl-review-text,
-      html.dark .ntt-cl-review-text,
-      body.dark-mode .ntt-cl-review-text,
-      body.workshop-dark .ntt-cl-review-text {
-        color: #e0f2fe;
+      .ntt-cl-is-dark .ntt-cl-search-clear {
+        background: #334155;
+        color: #f1f5f9;
       }
-      body.dark .ntt-cl-cmp-win,
-      html.dark .ntt-cl-cmp-win,
-      body.dark-mode .ntt-cl-cmp-win,
-      body.workshop-dark .ntt-cl-cmp-win {
+      .ntt-cl-is-dark .ntt-cl-card-media,
+      .ntt-cl-is-dark .ntt-cl-vector-lg {
+        background: linear-gradient(135deg, #0b1120 0%, #172033 100%);
+      }
+      .ntt-cl-is-dark .ntt-cl-metric-val.highlight-cap { color: #38bdf8; }
+      .ntt-cl-is-dark .ntt-cl-metric-val.highlight-a { color: #fbbf24; }
+      .ntt-cl-is-dark .ntt-cl-metric-val.highlight-ir { color: #34d399; }
+      .ntt-cl-is-dark .ntt-cl-brand-row { color: #38bdf8; }
+      .ntt-cl-is-dark .ntt-cl-tag {
+        background: rgba(59, 130, 246, 0.16);
+        color: #93c5fd;
+        border-color: rgba(59, 130, 246, 0.3);
+      }
+      .ntt-cl-is-dark .ntt-cl-card-note { color: #cbd5e1; }
+      .ntt-cl-is-dark .ntt-cl-card-actions,
+      .ntt-cl-is-dark .ntt-cl-spec-table tr,
+      .ntt-cl-is-dark .ntt-cl-cmp-table th,
+      .ntt-cl-is-dark .ntt-cl-cmp-table td {
+        border-color: #1f2937;
+      }
+      .ntt-cl-is-dark .ntt-cl-status-ok {
+        background: rgba(16, 185, 129, 0.2);
+        color: #6ee7b7;
+        border-color: rgba(16, 185, 129, 0.4);
+      }
+      .ntt-cl-is-dark .ntt-cl-status-warn {
+        background: rgba(245, 158, 11, 0.2);
+        color: #fcd34d;
+        border-color: rgba(245, 158, 11, 0.4);
+      }
+      .ntt-cl-is-dark .ntt-cl-status-out {
+        background: rgba(244, 63, 94, 0.2);
+        color: #fda4af;
+        border-color: rgba(244, 63, 94, 0.4);
+      }
+      .ntt-cl-is-dark .ntt-cl-review-box {
+        background: rgba(2, 132, 199, 0.14);
+        border-color: rgba(56, 189, 248, 0.3);
+      }
+      .ntt-cl-is-dark .ntt-cl-review-title { color: #7dd3fc; }
+      .ntt-cl-is-dark .ntt-cl-review-text { color: #e0f2fe; }
+      .ntt-cl-is-dark .ntt-cl-cmp-win {
         background: rgba(16, 185, 129, 0.22);
         color: #6ee7b7 !important;
       }
-      body.dark .ntt-cl-nav-tab,
-      html.dark .ntt-cl-nav-tab,
-      body.dark-mode .ntt-cl-nav-tab,
-      body.workshop-dark .ntt-cl-nav-tab,
-      body.dark .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden),
-      html.dark .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden),
-      body.dark-mode .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden),
-      body.workshop-dark .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden),
-      body.dark .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden) svg,
-      html.dark .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden) svg,
-      body.dark .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden) span,
-      html.dark .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden) span {
-        color: #94a3b8 !important;
+      .ntt-cl-is-dark .ntt-cl-cmp-verdict {
+        background: rgba(16, 185, 129, 0.14);
+        border-color: rgba(16, 185, 129, 0.35);
+        color: #a7f3d0;
       }
     `;
     document.head.appendChild(style);
   }
 
-  // ===== TÌM THANH TAB ĐIỀU HƯỚNG & CHÈN TAB "CELL PIN" =====
-  function findTabBarElements() {
+  // ===== TÌM KHUNG CHỨA CÁC TAB TRONG <main> & THANH ĐIỀU HƯỚNG =====
+  function findTabPanelsHost() {
+    const aiEl = document.getElementById('ai-config-status-text');
+    const mainEl = document.querySelector('main');
+
+    if (mainEl) {
+      let host = mainEl;
+      // Nếu <main> có đúng 1 div bọc toàn bộ các tab panel thì bước vào trong để cùng cấp với 6 tab gốc
+      while (
+        host.children.length === 1 &&
+        host.firstElementChild &&
+        host.firstElementChild.tagName === 'DIV' &&
+        host.firstElementChild.id !== 'ntt-cl-panel'
+      ) {
+        host = host.firstElementChild;
+      }
+      return host;
+    }
+
+    if (aiEl) {
+      let curr = aiEl.parentElement;
+      while (curr && curr.parentElement && curr.parentElement !== document.body) {
+        const siblings = Array.from(curr.parentElement.children);
+        const hiddenCount = siblings.filter(function (el) {
+          return el !== curr && el.classList.contains('hidden');
+        }).length;
+        if (hiddenCount >= 2) return curr.parentElement;
+        curr = curr.parentElement;
+      }
+    }
+    return document.body;
+  }
+
+  function findTabBarContainer() {
     let homeTab = document.getElementById('tab-home');
     if (!homeTab || homeTab.tagName !== 'BUTTON') {
       const buttons = Array.from(document.querySelectorAll('button'));
@@ -1597,26 +1662,7 @@
         return txt === 'Trang chủ' && b.parentElement && b.parentElement.querySelectorAll('button').length >= 4;
       }) || null;
     }
-    if (!homeTab || !homeTab.parentElement) return null;
-
-    const tabContainer = homeTab.parentElement;
-
-    // Tìm khung bọc có position: fixed hoặc sticky để nâng z-index khi mở tab Cell pin
-    let fixedWrapper = null;
-    let cursor = tabContainer;
-    while (cursor && cursor !== document.body) {
-      const pos = window.getComputedStyle(cursor).position;
-      if (pos === 'fixed' || pos === 'sticky') {
-        fixedWrapper = cursor;
-        break;
-      }
-      cursor = cursor.parentElement;
-    }
-
-    return {
-      tabContainer: tabContainer,
-      fixedWrapper: fixedWrapper || tabContainer
-    };
+    return homeTab && homeTab.parentElement ? homeTab.parentElement : null;
   }
 
   function injectBottomTabButton() {
@@ -1626,26 +1672,23 @@
 
     if (document.getElementById('ntt-cl-nav-tab')) return;
 
-    const found = findTabBarElements();
-    if (!found || !found.tabContainer) return;
+    const tabContainer = findTabBarContainer();
+    if (!tabContainer) return;
 
-    cachedTabContainer = found.tabContainer;
-    cachedTabFixedWrapper = found.fixedWrapper;
-
-    // Bật bố cục flex 1 hàng gọn đẹp cho thanh tab (không làm rớt dòng khi có 7 tab)
+    cachedTabContainer = tabContainer;
     cachedTabContainer.classList.add('ntt-cl-tabbar-7');
 
-    // Gắn sự kiện đóng Thư viện Cell Pin khi người dùng bấm sang bất kỳ tab khác
+    // Dùng capture phase (true) để đóng tab Cell pin TRƯỚC khi inline onclick chuyển tab gốc chạy
     Array.from(cachedTabContainer.children).forEach(function (btn) {
       if (btn.tagName === 'BUTTON' && !btn.__nttClCloseBound) {
         btn.__nttClCloseBound = true;
         btn.addEventListener('click', function () {
           closeCellLibrary();
-        });
+        }, true);
       }
     });
 
-    // Tạo nút tab "Cell pin" có icon nét mảnh đồng bộ 100% với các tab gốc
+    // Tạo nút tab "Cell pin" đồng bộ 100% với 6 tab gốc
     const tabBtn = document.createElement('button');
     tabBtn.type = 'button';
     tabBtn.id = 'ntt-cl-nav-tab';
@@ -1668,6 +1711,7 @@
     });
 
     cachedTabContainer.appendChild(tabBtn);
+    syncThemeClass();
   }
 
   function hookSwitchInputMode() {
@@ -1684,99 +1728,100 @@
 
   function updateHomeEntryCount() {
     const countEl = document.getElementById('ntt-cl-total-count');
-    if (countEl && document.getElementById('ntt-cell-lib-overlay')?.classList.contains('open')) {
+    if (countEl && isCellTabOpen) {
       countEl.textContent = getFilteredCells().length + '/' + cellsList.length + ' mẫu cell';
     }
   }
 
-  // ===== KHỞI TẠO KHUNG GIAO DIỆN THƯ VIỆN =====
-  function ensureLibraryOverlay() {
-    if (document.getElementById('ntt-cell-lib-overlay')) return;
+  // ===== KHỞI TẠO TAB NỘI DUNG CELL PIN TRONG <main> & CÁC MODAL =====
+  function ensureLibraryPanel() {
+    if (document.getElementById('ntt-cl-panel')) return;
 
-    const overlay = document.createElement('div');
-    overlay.id = 'ntt-cell-lib-overlay';
-    overlay.innerHTML =
-      '<header class="ntt-cl-header">' +
-        '<div class="ntt-cl-header-left">' +
-          '<button type="button" id="ntt-cl-close-btn" class="ntt-cl-back-btn" title="Quay lại Trang chủ">←</button>' +
+    cachedPanelsHost = findTabPanelsHost();
+
+    // 1. Tạo panel nội dung đặt thẳng trong <main> (giữ nguyên thanh Header NTT Store phía trên)
+    const panel = document.createElement('section');
+    panel.id = 'ntt-cl-panel';
+    panel.className = 'hidden';
+    panel.innerHTML =
+      '<div class="ntt-cl-top-card">' +
+        '<div class="ntt-cl-top-head">' +
           '<div style="min-width:0;">' +
-            '<div class="ntt-cl-header-title">🔋 Thư viện Cell Pin</div>' +
-            '<div class="ntt-cl-header-sub">' +
+            '<div class="ntt-cl-top-title">🔋 Thư viện Cell Pin</div>' +
+            '<div class="ntt-cl-top-sub">' +
               '<span id="ntt-cl-total-count">0 mẫu cell</span>' +
               '<span id="ntt-cl-sync-badge" class="ntt-cl-sync-badge ntt-cl-sync-info">Đang đồng bộ...</span>' +
             '</div>' +
           '</div>' +
+          '<div class="ntt-cl-header-actions">' +
+            '<button type="button" id="ntt-cl-top-compare-btn" class="ntt-cl-btn-top ntt-cl-btn-compare-top">⚖️ So sánh</button>' +
+            '<button type="button" id="ntt-cl-top-add-btn" class="ntt-cl-btn-top ntt-cl-btn-add" style="display:none;">➕ Thêm cell</button>' +
+          '</div>' +
         '</div>' +
-        '<div class="ntt-cl-header-actions">' +
-          '<button type="button" id="ntt-cl-top-compare-btn" class="ntt-cl-btn-top ntt-cl-btn-compare-top">⚖️ So sánh</button>' +
-          '<button type="button" id="ntt-cl-top-add-btn" class="ntt-cl-btn-top ntt-cl-btn-add" style="display:none;">➕ Thêm cell</button>' +
+        '<div class="ntt-cl-search-wrap">' +
+          '<span class="ntt-cl-search-icon">🔍</span>' +
+          '<input type="text" id="ntt-cl-search" class="ntt-cl-search-input" placeholder="Tìm Samsung 25R, EVE 25P, VTC6, máy mài, 21700..." />' +
+          '<button type="button" id="ntt-cl-search-clear" class="ntt-cl-search-clear" title="Xóa từ khóa">×</button>' +
         '</div>' +
-      '</header>' +
+        '<div id="ntt-cl-size-pills" class="ntt-cl-pills-row"></div>' +
+        '<div id="ntt-cl-brand-pills" class="ntt-cl-pills-row"></div>' +
+        '<div id="ntt-cl-need-pills" class="ntt-cl-pills-row"></div>' +
+      '</div>' +
+      '<div id="ntt-cl-grid" class="ntt-cl-grid"></div>';
 
-      '<div class="ntt-cl-body">' +
-        '<div class="ntt-cl-container">' +
-          '<div class="ntt-cl-filter-card">' +
-            '<div class="ntt-cl-search-wrap">' +
-              '<span class="ntt-cl-search-icon">🔍</span>' +
-              '<input type="text" id="ntt-cl-search" class="ntt-cl-search-input" placeholder="Tìm Samsung 25R, EVE 25P, VTC6, máy mài, 21700..." />' +
-              '<button type="button" id="ntt-cl-search-clear" class="ntt-cl-search-clear" title="Xóa từ khóa">×</button>' +
+    cachedPanelsHost.appendChild(panel);
+
+    // 2. Tạo thanh so sánh nổi & 3 modal con (gắn vào body để luôn nổi trên cùng)
+    if (!document.getElementById('ntt-cl-compare-bar')) {
+      const floatingWrap = document.createElement('div');
+      floatingWrap.id = 'ntt-cl-floating-root';
+      floatingWrap.innerHTML =
+        '<div id="ntt-cl-compare-bar" class="ntt-cl-compare-bar">' +
+          '<div id="ntt-cl-compare-bar-text" class="ntt-cl-compare-bar-info"></div>' +
+          '<div class="ntt-cl-compare-bar-btns">' +
+            '<button type="button" id="ntt-cl-compare-clear" class="ntt-cl-btn" style="background:rgba(255,255,255,0.14);color:#fff;">Hủy</button>' +
+            '<button type="button" id="ntt-cl-compare-go" class="ntt-cl-btn" style="background:#0ea5e9;color:#fff;">So sánh ngay</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div id="ntt-cl-modal-detail" class="ntt-cl-modal">' +
+          '<div class="ntt-cl-modal-box">' +
+            '<div class="ntt-cl-modal-head">' +
+              '<div id="ntt-cl-detail-title" class="ntt-cl-modal-title">Chi tiết Cell Pin</div>' +
+              '<button type="button" id="ntt-cl-detail-close" class="ntt-cl-modal-close">×</button>' +
             '</div>' +
-            '<div id="ntt-cl-size-pills" class="ntt-cl-pills-row"></div>' +
-            '<div id="ntt-cl-brand-pills" class="ntt-cl-pills-row"></div>' +
-            '<div id="ntt-cl-need-pills" class="ntt-cl-pills-row"></div>' +
+            '<div id="ntt-cl-detail-body" class="ntt-cl-modal-content"></div>' +
           '</div>' +
-          '<div id="ntt-cl-grid" class="ntt-cl-grid"></div>' +
         '</div>' +
-      '</div>' +
 
-      '<div id="ntt-cl-compare-bar" class="ntt-cl-compare-bar">' +
-        '<div id="ntt-cl-compare-bar-text" class="ntt-cl-compare-bar-info"></div>' +
-        '<div class="ntt-cl-compare-bar-btns">' +
-          '<button type="button" id="ntt-cl-compare-clear" class="ntt-cl-btn" style="background:rgba(255,255,255,0.14);color:#fff;">Hủy</button>' +
-          '<button type="button" id="ntt-cl-compare-go" class="ntt-cl-btn" style="background:#0ea5e9;color:#fff;">So sánh ngay</button>' +
-        '</div>' +
-      '</div>' +
-
-      // Modal Chi tiết Cell
-      '<div id="ntt-cl-modal-detail" class="ntt-cl-modal">' +
-        '<div class="ntt-cl-modal-box">' +
-          '<div class="ntt-cl-modal-head">' +
-            '<div id="ntt-cl-detail-title" class="ntt-cl-modal-title">Chi tiết Cell Pin</div>' +
-            '<button type="button" id="ntt-cl-detail-close" class="ntt-cl-modal-close">×</button>' +
+        '<div id="ntt-cl-modal-compare" class="ntt-cl-modal">' +
+          '<div class="ntt-cl-modal-box">' +
+            '<div class="ntt-cl-modal-head">' +
+              '<div class="ntt-cl-modal-title">⚖️ So sánh 2 Cell Pin</div>' +
+              '<button type="button" id="ntt-cl-compare-close" class="ntt-cl-modal-close">×</button>' +
+            '</div>' +
+            '<div id="ntt-cl-compare-body" class="ntt-cl-modal-content"></div>' +
           '</div>' +
-          '<div id="ntt-cl-detail-body" class="ntt-cl-modal-content"></div>' +
         '</div>' +
-      '</div>' +
 
-      // Modal So sánh 2 Cell
-      '<div id="ntt-cl-modal-compare" class="ntt-cl-modal">' +
-        '<div class="ntt-cl-modal-box">' +
-          '<div class="ntt-cl-modal-head">' +
-            '<div class="ntt-cl-modal-title">⚖️ So sánh 2 Cell Pin</div>' +
-            '<button type="button" id="ntt-cl-compare-close" class="ntt-cl-modal-close">×</button>' +
+        '<div id="ntt-cl-modal-form" class="ntt-cl-modal">' +
+          '<div class="ntt-cl-modal-box">' +
+            '<div class="ntt-cl-modal-head">' +
+              '<div id="ntt-cl-form-title" class="ntt-cl-modal-title">➕ Thêm Cell Pin mới</div>' +
+              '<button type="button" id="ntt-cl-form-close" class="ntt-cl-modal-close">×</button>' +
+            '</div>' +
+            '<div id="ntt-cl-form-body" class="ntt-cl-modal-content"></div>' +
           '</div>' +
-          '<div id="ntt-cl-compare-body" class="ntt-cl-modal-content"></div>' +
-        '</div>' +
-      '</div>' +
+        '</div>';
 
-      // Modal Thêm / Sửa Cell (Chỉ Shop)
-      '<div id="ntt-cl-modal-form" class="ntt-cl-modal">' +
-        '<div class="ntt-cl-modal-box">' +
-          '<div class="ntt-cl-modal-head">' +
-            '<div id="ntt-cl-form-title" class="ntt-cl-modal-title">➕ Thêm Cell Pin mới</div>' +
-            '<button type="button" id="ntt-cl-form-close" class="ntt-cl-modal-close">×</button>' +
-          '</div>' +
-          '<div id="ntt-cl-form-body" class="ntt-cl-modal-content"></div>' +
-        '</div>' +
-      '</div>';
+      document.body.appendChild(floatingWrap);
+    }
 
-    document.body.appendChild(overlay);
-    bindOverlayEvents();
+    bindPanelEvents();
+    syncThemeClass();
   }
 
-  function bindOverlayEvents() {
-    document.getElementById('ntt-cl-close-btn').addEventListener('click', closeCellLibrary);
-
+  function bindPanelEvents() {
     const searchInput = document.getElementById('ntt-cl-search');
     const clearBtn = document.getElementById('ntt-cl-search-clear');
     searchInput.addEventListener('input', function () {
@@ -1822,46 +1867,74 @@
     });
   }
 
-  // ===== MỞ / ĐÓNG THƯ VIỆN =====
+  // ===== MỞ / ĐÓNG TAB CELL PIN =====
   function openCellLibrary() {
-    ensureLibraryOverlay();
-    const overlay = document.getElementById('ntt-cell-lib-overlay');
+    ensureLibraryPanel();
+    const panel = document.getElementById('ntt-cl-panel');
     const addBtn = document.getElementById('ntt-cl-top-add-btn');
     if (addBtn) {
       addBtn.style.display = isCustomerMode() ? 'none' : 'inline-flex';
     }
+
+    if (!isCellTabOpen && cachedPanelsHost) {
+      // Ẩn tạm các tab panel đang mở trong <main> để chỉ hiển thị tab Cell pin
+      Array.from(cachedPanelsHost.children).forEach(function (el) {
+        if (el === panel) return;
+        const style = window.getComputedStyle(el);
+        if (!el.classList.contains('hidden') && style.display !== 'none') {
+          el.setAttribute('data-ntt-cl-hidden', '1');
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    isCellTabOpen = true;
+    panel.classList.remove('hidden');
+    syncThemeClass();
     setCellsSyncStatus(syncStatusText, syncStatusKind);
     renderFilters();
     renderCellsGrid();
     updateCompareBar();
-    overlay.classList.add('open');
-    document.body.style.overflow = 'hidden';
 
-    // Bật sáng tab "Cell pin" và giữ thanh tab nổi phía trên để chuyển tab mượt
     if (cachedTabContainer) {
       cachedTabContainer.classList.add('ntt-cl-tabbar-cell-open');
     }
-    if (cachedTabFixedWrapper) {
-      cachedTabFixedWrapper.classList.add('ntt-cl-tabbar-elevated');
+
+    try {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } catch (e) {
+      window.scrollTo(0, 0);
     }
   }
 
   function closeCellLibrary() {
-    const overlay = document.getElementById('ntt-cell-lib-overlay');
-    if (overlay) overlay.classList.remove('open');
-    document.body.style.overflow = '';
+    if (!isCellTabOpen) return;
+    isCellTabOpen = false;
+
+    const panel = document.getElementById('ntt-cl-panel');
+    if (panel) panel.classList.add('hidden');
+
+    const compareBar = document.getElementById('ntt-cl-compare-bar');
+    if (compareBar) compareBar.classList.remove('show');
+
+    // Khôi phục lại panel gốc trước khi chuyển sang tab khác
+    if (cachedPanelsHost) {
+      Array.from(cachedPanelsHost.children).forEach(function (el) {
+        if (el.getAttribute('data-ntt-cl-hidden') === '1') {
+          el.removeAttribute('data-ntt-cl-hidden');
+          el.classList.remove('hidden');
+        }
+      });
+    }
 
     if (cachedTabContainer) {
       cachedTabContainer.classList.remove('ntt-cl-tabbar-cell-open');
     }
-    if (cachedTabFixedWrapper) {
-      cachedTabFixedWrapper.classList.remove('ntt-cl-tabbar-elevated');
-    }
   }
 
   function renderIfOpen() {
-    const overlay = document.getElementById('ntt-cell-lib-overlay');
-    if (!overlay || !overlay.classList.contains('open')) return;
+    if (!isCellTabOpen) return;
+    syncThemeClass();
     renderFilters();
     renderCellsGrid();
     updateCompareBar();
@@ -2093,7 +2166,7 @@
       topBtn.textContent = compareIds.length > 0 ? ('⚖️ So sánh (' + compareIds.length + ')') : '⚖️ So sánh';
     }
 
-    if (compareIds.length === 0) {
+    if (!isCellTabOpen || compareIds.length === 0) {
       bar.classList.remove('show');
       return;
     }
@@ -2613,11 +2686,13 @@
       loadLocalCells();
       injectBottomTabButton();
       hookSwitchInputMode();
+      watchThemeChanges();
       // Đợi nhẹ để firebase-sync.js gắn hàm toàn cục xong rồi bọc thêm nhánh cells
       setTimeout(function () {
         injectBottomTabButton();
         hookSwitchInputMode();
         hookMainCloudButtons();
+        syncThemeClass();
         startCellsRealtimeSync();
       }, 280);
     } catch (err) {
