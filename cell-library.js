@@ -626,6 +626,8 @@
       .ntt-cl-home-card {
         position: relative;
         overflow: hidden;
+        box-sizing: border-box;
+        grid-column: 1 / -1;
         border-radius: 16px;
         padding: 14px 16px;
         background: linear-gradient(135deg, #0f766e 0%, #0284c7 60%, #1d4ed8 100%);
@@ -1600,23 +1602,31 @@
 
   // ===== CHÈN LỐI VÀO 1 (THẺ NỔI BẬT NGAY TẠI TRANG CHỦ) =====
   function findHomeViewContainer() {
-    // 1. Kiểm tra các ID phổ biến của màn hình Trang chủ
-    const candidateIds = ['mode-home', 'view-home', 'panel-home', 'tab-home', 'section-home', 'home-section', 'home-view', 'home-panel'];
-    for (let i = 0; i < candidateIds.length; i++) {
-      const el = document.getElementById(candidateIds[i]);
-      if (el) return el;
-    }
-
-    // 2. Dò ngược từ mục Tiện ích & Bảo mật (#ai-config-status-text luôn nằm trong Trang chủ)
+    // 1. Ưu tiên dò ngược từ mục Tiện ích & Bảo mật (#ai-config-status-text luôn nằm trong vùng nội dung Trang chủ)
     const aiEl = document.getElementById('ai-config-status-text');
     if (aiEl) {
       const utilSec = aiEl.closest('section');
-      if (utilSec && utilSec.parentElement && utilSec.parentElement !== document.body) {
+      if (
+        utilSec &&
+        utilSec.parentElement &&
+        utilSec.parentElement !== document.body &&
+        utilSec.parentElement.tagName !== 'BUTTON' &&
+        utilSec.parentElement.tagName !== 'NAV'
+      ) {
         return utilSec.parentElement;
       }
     }
 
-    // 3. Dự phòng: chọn phần tử <main>
+    // 2. Dự phòng: kiểm tra ID vùng nội dung Trang chủ (TUYỆT ĐỐI KHÔNG chọn nút #tab-home trên thanh menu)
+    const candidateIds = ['mode-home', 'view-home', 'panel-home', 'section-home', 'home-section', 'home-view', 'home-panel'];
+    for (let i = 0; i < candidateIds.length; i++) {
+      const el = document.getElementById(candidateIds[i]);
+      if (el && el.tagName !== 'BUTTON' && el.tagName !== 'A' && !el.closest('nav')) {
+        return el;
+      }
+    }
+
+    // 3. Dự phòng cuối cùng: chọn phần tử <main>
     return document.querySelector('main') || document.body;
   }
 
@@ -1624,10 +1634,11 @@
     if (document.getElementById('ntt-cl-home-entry')) return;
 
     const homeContainer = findHomeViewContainer();
-    if (!homeContainer) return;
+    if (!homeContainer || homeContainer.tagName === 'BUTTON' || homeContainer.tagName === 'A') return;
 
-    const card = document.createElement('button');
-    card.type = 'button';
+    const card = document.createElement('div');
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
     card.id = 'ntt-cl-home-entry';
     card.className = 'ntt-cl-home-card';
     card.innerHTML =
@@ -1651,23 +1662,29 @@
     card.addEventListener('click', function () {
       openCellLibrary();
     });
-
-    // Chèn ngay sau khối đầu tiên (thường là banner thông tin Shop / menu nhanh đầu Trang chủ)
-    // để người dùng mở App lên là thấy nổi bật ngay mà không che tiêu đề Shop
-    const children = Array.from(homeContainer.children).filter(function (c) {
-      return c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE';
+    card.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        openCellLibrary();
+      }
     });
 
-    if (children.length >= 2) {
-      // Nếu phần tử thứ 2 là lưới nút nhanh trên Trang chủ, đặt ngay sau nó (vị trí đẹp nhất)
-      const second = children[1];
-      if (second && second.nextSibling) {
-        homeContainer.insertBefore(card, second.nextSibling);
+    // Chèn ngay sau khối đầu tiên hiển thị trong Trang chủ (ngay dưới banner Shop)
+    const children = Array.from(homeContainer.children).filter(function (c) {
+      return c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE' && c.tagName !== 'NAV';
+    });
+    const visibleChildren = children.filter(function (c) {
+      return !c.classList.contains('hidden');
+    });
+    const targetList = visibleChildren.length > 0 ? visibleChildren : children;
+
+    if (targetList.length >= 1) {
+      const firstBlock = targetList[0];
+      if (firstBlock && firstBlock.nextSibling) {
+        homeContainer.insertBefore(card, firstBlock.nextSibling);
       } else {
-        homeContainer.insertBefore(card, children[1]);
+        homeContainer.appendChild(card);
       }
-    } else if (children.length === 1) {
-      homeContainer.appendChild(card);
     } else {
       homeContainer.prepend(card);
     }
