@@ -1291,7 +1291,7 @@
           <input
             type="search"
             id="input-search-product"
-            placeholder="Tìm tên phụ kiện, sạc, vỏ mạch..."
+            placeholder="Tìm phụ kiện: sạc 21V, vỏ pin, mạch BMS..."
             oninput="onProductSearchInput(this.value)"
             class="w-full h-9 px-3.5 pr-8 rounded-xl bg-slate-50 border border-slate-200 focus:border-sky-500 focus:bg-white focus:outline-none text-xs font-bold text-slate-900 transition"
           />
@@ -1330,7 +1330,7 @@
           <input
             type="search"
             id="input-search-knowledge"
-            placeholder="Tìm kiếm: dòng xả, sạc pin, cell chính hãng, bảo quản..."
+            placeholder="Tìm kiếm: dòng xả, sạc pin, cell chính hãng..."
             oninput="onKnowledgeSearchInput(this.value)"
             class="w-full h-9 px-3.5 pr-8 rounded-xl bg-slate-50 border border-slate-200 focus:border-sky-500 focus:bg-white focus:outline-none text-xs font-bold text-slate-900 transition"
           />
@@ -1344,16 +1344,86 @@
           </button>
         </div>
 
-        <div id="knowledge-category-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar py-1 px-0.5">
-          <button type="button" onclick="setKnowledgeCategoryFilter('ALL')" data-kcat="ALL" class="kcat-btn px-3 py-1.5 rounded-full btn-primary-gradient font-extrabold text-xs whitespace-nowrap transition">Tất cả</button>
-          <button type="button" onclick="setKnowledgeCategoryFilter('Cơ bản')" data-kcat="Cơ bản" class="kcat-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-xs whitespace-nowrap transition">🔋 Hiểu về Pin</button>
-          <button type="button" onclick="setKnowledgeCategoryFilter('Chọn pin')" data-kcat="Chọn pin" class="kcat-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-xs whitespace-nowrap transition">🛠️ Chọn pin theo máy</button>
-          <button type="button" onclick="setKnowledgeCategoryFilter('Sạc & Bảo quản')" data-kcat="Sạc & Bảo quản" class="kcat-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-xs whitespace-nowrap transition">🔌 Sạc & Bảo quản</button>
-          <button type="button" onclick="setKnowledgeCategoryFilter('An toàn')" data-kcat="An toàn" class="kcat-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-xs whitespace-nowrap transition">🛡️ An toàn & BMS</button>
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-1 px-0.5">
+          <button type="button" data-kcat="ALL" onclick="setKnowledgeCategoryFilter('ALL')" class="kcat-btn px-3 py-1.5 rounded-full btn-primary-gradient font-extrabold text-[11px] whitespace-nowrap transition">Tất cả</button>
+          <button type="button" data-kcat="Cơ bản" onclick="setKnowledgeCategoryFilter('Cơ bản')" class="kcat-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-[11px] whitespace-nowrap transition">🔋 Hiểu về Pin</button>
+          <button type="button" data-kcat="Chọn pin" onclick="setKnowledgeCategoryFilter('Chọn pin')" class="kcat-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-[11px] whitespace-nowrap transition">🛠️ Chọn pin theo máy</button>
+          <button type="button" data-kcat="Sạc & Bảo quản" onclick="setKnowledgeCategoryFilter('Sạc & Bảo quản')" class="kcat-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-[11px] whitespace-nowrap transition">🔌 Sạc & Bảo quản</button>
+          <button type="button" data-kcat="An toàn" onclick="setKnowledgeCategoryFilter('An toàn')" class="kcat-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-[11px] whitespace-nowrap transition">🛡️ An toàn & BMS</button>
         </div>
       </section>
 
-      <div id="knowledge-list-container" class="space-y-3"></div>
+      <section id="knowledge-list-container" class="space-y-3"></section>
+    </div>
+
+    <div id="section-cell-library" class="hidden space-y-3">
+      <section class="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 modern-card-shadow space-y-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-sm sm:text-base font-black text-slate-900">🔋 Thư viện Thông tin Cell Pin</h2>
+            <span id="cell-lib-count-badge" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-[10px]">0 mẫu</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              id="btn-cell-lib-compare"
+              onclick="openCellCompareModal()"
+              class="h-8 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-[11px] transition"
+            >
+              ⚖️ So sánh (<span id="cell-lib-cmp-count">0</span>/2)
+            </button>
+            <button
+              type="button"
+              id="btn-cell-lib-add"
+              onclick="openCellFormModal()"
+              class="h-8 px-3 rounded-xl btn-primary-gradient font-extrabold text-[11px] transition"
+            >
+              + Thêm cell
+            </button>
+          </div>
+        </div>
+
+        <div class="relative">
+          <input
+            type="search"
+            id="input-search-cell-lib"
+            placeholder="Tìm Samsung 25R, EVE 25P, VTC6, 21700, 30A..."
+            oninput="onCellSearchInput(this.value)"
+            class="w-full h-9 px-3.5 pr-8 rounded-xl bg-slate-50 border border-slate-200 focus:border-sky-500 focus:bg-white focus:outline-none text-xs font-bold text-slate-900 transition"
+          />
+          <button
+            type="button"
+            id="btn-clear-cell-search"
+            onclick="clearCellSearch()"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-black text-slate-400 hover:text-rose-500"
+          >
+            ×
+          </button>
+        </div>
+
+        <div id="cell-lib-size-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar py-1 px-0.5"></div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-500 mb-1">🏭 Hãng SX</label>
+            <select id="sel-cell-brand" onchange="onCellFilterChange('brand', this.value)" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900 text-[11px]"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-500 mb-1">⚡ Dòng xả</label>
+            <select id="sel-cell-discharge" onchange="onCellFilterChange('discharge', this.value)" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900 text-[11px]"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-500 mb-1">🔋 Dung lượng</label>
+            <select id="sel-cell-capacity" onchange="onCellFilterChange('capacity', this.value)" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900 text-[11px]"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-500 mb-1">↕️ Sắp xếp</label>
+            <select id="sel-cell-sort" onchange="onCellFilterChange('sort', this.value)" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900 text-[11px]"></select>
+          </div>
+        </div>
+      </section>
+
+      <div id="cell-lib-grid" class="space-y-2.5"></div>
     </div>
   </main>
 
@@ -1402,7 +1472,7 @@
   </div>
 
   <nav id="floating-bottom-nav" class="fixed bottom-0 left-0 right-0 z-30 px-2.5 pt-1 pb-safe">
-    <div id="bottom-nav-grid" class="max-w-lg mx-auto grid grid-cols-6 gap-0.5">
+    <div id="bottom-nav-grid" class="max-w-lg mx-auto grid grid-cols-7 gap-0.5">
       <button
         type="button"
         id="tab-home"
@@ -1473,6 +1543,21 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
         <span id="tab-knowledge-label" class="text-[9px] sm:text-[10px] leading-tight">Kiến thức</span>
+      </button>
+
+      <button
+        type="button"
+        id="tab-celllib"
+        onclick="switchInputMode('celllib')"
+        class="nav-tab-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold transition"
+      >
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <rect x="6" y="5" width="12" height="15" rx="2.5"></rect>
+          <path d="M9.5 2.5h5"></path>
+          <path d="M12 10v5"></path>
+          <path d="M9.5 12.5h5"></path>
+        </svg>
+        <span id="tab-celllib-label" class="text-[9px] sm:text-[10px] leading-tight whitespace-nowrap">Cell pin</span>
       </button>
     </div>
   </nav>
@@ -2581,6 +2666,16 @@
     </div>
   </div>
 
+  <div id="modal-cell-lib" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3.5">
+    <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] overflow-y-auto space-y-3 text-xs">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <h3 id="cell-modal-title" class="text-base font-black text-slate-900">Thông tin Cell Pin</h3>
+        <button type="button" onclick="closeCellModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-base flex items-center justify-center">×</button>
+      </div>
+      <div id="cell-modal-body" class="space-y-2.5"></div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEYS = {
       PRESETS: 'ntt_store_presets_v3',
@@ -2591,6 +2686,7 @@
       PRODUCTS: 'ntt_store_products_v1',
       KNOWLEDGE: 'ntt_store_knowledge_v1',
       KNOWLEDGE_INITIALIZED: 'ntt_store_knowledge_init_v1',
+      CELLS: 'ntt_store_cell_library_v1',
       STORE_INFO: 'ntt_store_info_v1',
       EDIT_LOCK_STATE: 'ntt_store_edit_lock_v1',
       EDIT_LOCK_PASS: 'ntt_store_edit_pass_v1',
@@ -2598,20 +2694,6 @@
       DARK_MODE: 'ntt_store_dark_workshop_v1',
       APPROVED_CUSTOMERS: 'ntt_store_approved_customers_v1',
       CUSTOMER_AUTH_SESSION: 'ntt_store_cust_auth_session_v1'
-    };
-
-    const DEFAULT_PROFIT_RULES = {
-      tiers: [
-        { maxCellPrice: 20000, margin: 40 },
-        { maxCellPrice: 35000, margin: 35 },
-        { maxCellPrice: 50000, margin: 30 },
-        { maxCellPrice: 0, margin: 25 }
-      ],
-      reductionPerP: 1,
-      seriesReductions: [
-        { seriesS: 4, reductionPerP: 2.5 }
-      ],
-      minMargin: 10
     };
 
     const DEFAULT_PRESETS = {
@@ -2652,46 +2734,54 @@
       ]
     };
 
+    const DEFAULT_PROFIT_RULES = {
+      tiers: [
+        { maxCellPrice: 20000, margin: 40 },
+        { maxCellPrice: 35000, margin: 35 },
+        { maxCellPrice: 50000, margin: 30 },
+        { maxCellPrice: 0, margin: 25 }
+      ],
+      reductionPerP: 1,
+      minMargin: 10,
+      seriesReductions: []
+    };
+
     const DEFAULT_STORE_INFO = {
       name: 'NTT Store',
+      logoUrl: '',
       tagline: 'Chuyên đóng pin máy công cụ • Cell chính hãng • Bảo hành 6 tháng',
       phone: '0900.000.000',
       address: 'TP. Hồ Chí Minh • Ship toàn quốc',
       hours: '08:00 – 21:00 (T2 – CN)',
-      logoUrl: '',
       zaloUrl: '',
       zaloFallbackImg: '',
-      bankInfo: 'MB Bank - 0900000000 - NTT STORE',
-      bankQrPayload: '',
+      bankInfo: '',
       bankFallbackImg: '',
       customQrs: [],
-      geminiApiKey: '',
-      geminiProxyUrl: '',
-      geminiCustomPrompt: '',
       faqSectionTitle: 'Cam kết & Câu hỏi thường gặp',
       faqSectionBadge: 'Uy tín 100%',
       faqs: [
         {
           id: 'faq_1',
-          question: 'Chính sách bảo hành 6 tháng tại shop như thế nào?',
-          answer: 'Bảo hành 06 tháng đối với lỗi kỹ thuật từ nhà sản xuất (tụt áp cell, lỗi mạch BMS, không nhận sạc). Hỗ trợ kiểm tra và đổi mới cell/mạch miễn phí.'
+          question: 'Pin đóng tại shop có bảo hành không?',
+          answer: 'Bảo hành 06 tháng lỗi kỹ thuật (mạch BMS, hàn kẽm, cell lỗi nội trở). Hỗ trợ kiểm tra và cân áp định kỳ cho khách.'
         },
         {
           id: 'faq_2',
-          question: 'Shop dùng cell mới 100% hay cell tháo khối?',
-          answer: 'Cam kết dùng cell mới chính hãng đúng dung lượng, đo nội trở và cân bằng áp chuẩn trước khi hàn kẽm bằng máy hàn điểm công suất lớn.'
+          question: 'Máy khoan / máy mài / bulong nên chọn loại nào?',
+          answer: 'Máy bắt vít nhẹ chọn 3–5 cell; khoan bulong hoặc máy mài góc nên chọn 10–15 cell xả cao (30A–75A) để giữ áp khỏe và lâu hết pin.'
         }
-      ]
+      ],
+      geminiApiKey: '',
+      geminiProxyUrl: '',
+      geminiCustomPrompt: ''
     };
 
     const DEFAULT_PRICE_LIST = [
-      { id: 'pin_21_5_std', group: '21V', cells: '5 Cell', tier: 'Standard', capacity: '2.0Ah', discharge: '20A', note: 'Cell xả 10C • Khoan vít nhẹ', status: '', price: 220000 },
-      { id: 'pin_21_5_plus', group: '21V', cells: '5 Cell', tier: 'Plus', capacity: '2.5Ah', discharge: '30A', note: 'Cell Highstar/EVE • Cắt, khoan tường', status: '', price: 270000 },
-      { id: 'pin_21_5_pre', group: '21V', cells: '5 Cell', tier: 'Premium', capacity: '3.0Ah', discharge: '35A', note: 'Cell Samsung/Sony dòng xả cao', status: '', price: 330000 },
-      { id: 'pin_21_10_std', group: '21V', cells: '10 Cell', tier: 'Standard', capacity: '4.0Ah', discharge: '40A', note: 'Khối 2 tầng bền bỉ • Khoan bulong', status: '', price: 380000 },
-      { id: 'pin_21_10_plus', group: '21V', cells: '10 Cell', tier: 'Plus', capacity: '5.0Ah', discharge: '60A', note: 'Cell xả cao • Máy mài, khoan bê tông', status: '', price: 460000 },
-      { id: 'pin_21_10_pre', group: '21V', cells: '10 Cell', tier: 'Premium', capacity: '6.0Ah', discharge: '70A', note: 'Cell Samsung 30Q / Sony VTC6', status: '', price: 580000 },
-      { id: 'pin_21_15_plus', group: '21V', cells: '15 Cell', tier: 'Plus', capacity: '7.5Ah', discharge: '75A', note: 'Khối 3 tầng siêu trâu • Cưa xích, cắt lớn', status: '', price: 650000 }
+      { id: 'pin_21v_5s', group: '21V', tier: 'Standard', cells: '5 Cell', capacity: '2.5Ah', discharge: '30A', note: 'Cell xả chuẩn, gọn nhẹ cho máy khoan bắn vít', status: 'Hàng sẵn', price: 240000 },
+      { id: 'pin_21v_5p', group: '21V', tier: 'Plus', cells: '5 Cell', capacity: '2.5Ah', discharge: '45A', note: 'Xả khỏe hơn, mạch xả cao cho khoan/bulong', status: 'Bán chạy', price: 270000 },
+      { id: 'pin_21v_10s', group: '21V', tier: 'Standard', cells: '10 Cell', capacity: '4.0Ah', discharge: '45A', note: 'Pin 2 hàng 5S2P cân bằng giá & dung lượng', status: 'Hàng sẵn', price: 390000 },
+      { id: 'pin_21v_10p', group: '21V', tier: 'Plus', cells: '10 Cell', capacity: '5.0Ah', discharge: '60A', note: 'Chạy khỏe máy mài, cưa đĩa, bulong lực lớn', status: 'Bán chạy', price: 460000 }
     ];
 
     const DEFAULT_KNOWLEDGE_LIST = [
@@ -2701,31 +2791,130 @@
         category: 'Cơ bản',
         title: 'Dung lượng (Ah) và Dòng xả (A) khác nhau thế nào?',
         summary: 'Hiểu đúng 2 thông số quan trọng nhất khi chọn mua pin máy công cụ',
-        content: '• Dung lượng (Ah) giống như bình xăng: số Ah càng lớn (4.0Ah, 5.0Ah, 6.0Ah) thì máy chạy càng lâu mới hết pin.\n• Dòng xả (A) giống như độ lớn ống dẫn xăng: máy mài góc, máy cắt sắt, khoan bê tông cần dòng xả cao (40A – 75A) để không bị ngắt mạch giữa chừng khi ép tải.'
+        content: '• Dung lượng (Ah): quyết định thời gian máy chạy lâu hay mau hết pin.\n• Dòng xả (A): quyết định sức chịu tải khi máy ép tải nặng (máy mài, cắt, bulong) mà không sụt áp ngắt mạch.'
+      }
+    ];
+
+    const DEFAULT_CELL_LIBRARY = [
+      {
+        id: 'cell_samsung_25r',
+        name: 'Samsung INR18650-25R',
+        shortName: 'Samsung 25R',
+        brand: 'Samsung',
+        size: '18650',
+        capacityMah: 2500,
+        dischargeContA: 20,
+        dischargePulseA: 30,
+        irText: '12 – 14 mΩ',
+        voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)',
+        chargeSpec: 'Chuẩn 1.25A • Nhanh 4A',
+        chemistry: 'INR (Li-ion)',
+        weight: '45g',
+        cycleLife: '≥ 250 chu kỳ',
+        origin: 'Hàn Quốc / Malaysia',
+        wrapColor: '#16a34a',
+        image: '',
+        shopNote: 'Cell quốc dân bền bỉ, ít tụt áp, hợp đóng pin 10S - 15S cho máy khoan, bắn vít và máy phổ thông.'
       },
       {
-        id: 'k_2',
-        icon: '🛠️',
-        category: 'Chọn pin',
-        title: 'Nên chọn gói Standard, Plus hay Premium cho máy của bạn?',
-        summary: 'Chọn đúng phân khúc giúp tối ưu chi phí mà máy vẫn chạy khỏe',
-        content: '• Standard: Phù hợp bắt vít nhẹ, khoan gia đình, quạt tích điện.\n• Plus: Dùng cell xả cao (EVE/Highstar), cân tốt máy khoan tường, bắn bulong, cắt cầm tay.\n• Premium: Dùng cell hãng (Samsung/Sony/Murata), nội trở thấp, chịu tải nặng liên tục và tuổi thọ cao nhất.'
+        id: 'cell_eve_25p',
+        name: 'EVE INR18650-25P',
+        shortName: 'EVE 25P',
+        brand: 'EVE',
+        size: '18650',
+        capacityMah: 2500,
+        dischargeContA: 30,
+        dischargePulseA: 45,
+        irText: '11 – 13 mΩ',
+        voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)',
+        chargeSpec: 'Chuẩn 1.25A • Nhanh 5A',
+        chemistry: 'INR (Xả cao)',
+        weight: '46g',
+        cycleLife: '≥ 300 chu kỳ',
+        origin: 'Trung Quốc chính hãng EVE',
+        wrapColor: '#0d9488',
+        image: '',
+        shopNote: 'Dòng xả liên tục 30A khỏe hơn 25R, giữ áp tốt khi tải nặng như máy mài, cắt đĩa mini, siết bu lông.'
       },
       {
-        id: 'k_3',
-        icon: '🔌',
-        category: 'Sạc & Bảo quản',
-        title: '5 nguyên tắc sạc giúp pin bền gấp đôi',
-        summary: 'Tránh chai cell sớm và bảo vệ mạch BMS an toàn',
-        content: '1. Không để pin cạn kiệt quá lâu rồi mới sạc.\n2. Sau khi làm việc nặng pin còn nóng, nên để nguội 10–15 phút rồi mới cắm sạc.\n3. Dùng đúng sạc chuẩn điện áp (12.6V / 16.8V / 21V).\n4. Nếu ít dùng (trên 1 tháng), hãy sạc pin ở mức khoảng 60–70% trước khi cất nơi khô ráo.'
+        id: 'cell_sony_vtc6',
+        name: 'Sony / Murata US18650VTC6',
+        shortName: 'Sony VTC6',
+        brand: 'Sony / Murata',
+        size: '18650',
+        capacityMah: 3000,
+        dischargeContA: 15,
+        dischargePulseA: 30,
+        irText: '14 – 18 mΩ',
+        voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)',
+        chargeSpec: 'Chuẩn 1.5A • Nhanh 5A',
+        chemistry: 'INR (Dung lượng cao)',
+        weight: '46.6g',
+        cycleLife: '≥ 300 chu kỳ',
+        origin: 'Nhật Bản / Malaysia',
+        wrapColor: '#15803d',
+        image: '',
+        shopNote: 'Dung lượng 3000mAh cho thời gian chạy lâu hơn dòng 2500mAh, hợp máy khoan vít nhẹ, đèn, quạt.'
       },
       {
-        id: 'k_4',
-        icon: '🛡️',
-        category: 'An toàn',
-        title: 'Vì sao máy đang cắt nặng đột ngột ngắt nguồn?',
-        summary: 'Cơ chế bảo vệ quá dòng / quá nhiệt thông minh của mạch BMS',
-        content: 'Khi máy bị kẹt lưỡi hoặc ép tải vượt quá ngưỡng chịu đựng của cell, mạch BMS sẽ tự động ngắt điện để bảo vệ cell không bị sụt áp chết cell hoặc cháy nổ. Bạn chỉ cần nhả cò máy (hoặc cắm sạc kích nhẹ 2 giây) là mạch tự mở lại bình thường.'
+        id: 'cell_eve_20p',
+        name: 'EVE INR18650-20P',
+        shortName: 'EVE 20P',
+        brand: 'EVE',
+        size: '18650',
+        capacityMah: 2000,
+        dischargeContA: 30,
+        dischargePulseA: 45,
+        irText: '10 – 12 mΩ',
+        voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)',
+        chargeSpec: 'Chuẩn 1.0A • Nhanh 4A',
+        chemistry: 'INR (Xả siêu cao)',
+        weight: '45g',
+        cycleLife: '≥ 300 chu kỳ',
+        origin: 'Trung Quốc chính hãng EVE',
+        wrapColor: '#0284c7',
+        image: '',
+        shopNote: 'Nội trở thấp, xả 30A mát cell, tối ưu chi phí cho khối pin cần dòng xả khỏe.'
+      },
+      {
+        id: 'cell_samsung_40t',
+        name: 'Samsung INR21700-40T',
+        shortName: 'Samsung 40T',
+        brand: 'Samsung',
+        size: '21700',
+        capacityMah: 4000,
+        dischargeContA: 35,
+        dischargePulseA: 45,
+        irText: '11 – 14 mΩ',
+        voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)',
+        chargeSpec: 'Chuẩn 2.0A • Nhanh 6A',
+        chemistry: 'INR (21700 Xả cao)',
+        weight: '67g',
+        cycleLife: '≥ 250 chu kỳ',
+        origin: 'Hàn Quốc / Malaysia',
+        wrapColor: '#0f766e',
+        image: '',
+        shopNote: 'Dung lượng 4000mAh kết hợp xả liên tục 35A, chạy khỏe và bền cho máy mài, cắt, đục tải lớn.'
+      },
+      {
+        id: 'cell_molicel_p42a',
+        name: 'Molicel INR21700-P42A',
+        shortName: 'Molicel P42A',
+        brand: 'Molicel',
+        size: '21700',
+        capacityMah: 4200,
+        dischargeContA: 45,
+        dischargePulseA: 60,
+        irText: '9 – 11 mΩ',
+        voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)',
+        chargeSpec: 'Chuẩn 4.2A • Nhanh 8.4A',
+        chemistry: 'INR (21700 Siêu xả)',
+        weight: '70g',
+        cycleLife: '≥ 500 chu kỳ',
+        origin: 'Đài Loan chính hãng Molicel',
+        wrapColor: '#475569',
+        image: '',
+        shopNote: 'Dòng xả liên tục 45A, nội trở thấp dưới 11mΩ, chuyên đóng pin siêu tải cho máy công cụ nặng.'
       }
     ];
 
@@ -2760,20 +2949,23 @@
       if (Array.isArray(saved) && saved.length > 0) return saved;
       return JSON.parse(JSON.stringify(DEFAULT_KNOWLEDGE_LIST));
     })();
+    let storeCellLibrary = (() => {
+      const saved = loadJsonStorage(STORAGE_KEYS.CELLS, null);
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+      return JSON.parse(JSON.stringify(DEFAULT_CELL_LIBRARY));
+    })();
     let customerCart = loadJsonStorage(STORAGE_KEYS.CUSTOMER_CART, []);
 
-    const urlParamsInit = new URLSearchParams(window.location.search);
-    let isPermanentCustomerMode = urlParamsInit.get('khach') === '1' || urlParamsInit.get('mode') === 'customer';
-    let isCustomerPreviewActive = isPermanentCustomerMode;
-    let isQuickEditLocked = localStorage.getItem(STORAGE_KEYS.EDIT_LOCK_STATE) === '1';
-    let securityPassMode = 'setup_and_lock';
-    let currentInputMode = 'home';
-    let powerSeriesS = 0;
-    let powerParallelP = 0;
-    let detailedSeriesS = 5;
-    let detailedParallelP = 1;
-    let detailedCellCount = 5;
-    let lastCalculatedResult = { mode: 'detailed', seriesS: 5, parallelP: 1, cellCount: 5, totalCost: 0, effectiveMargin: 40, sellingPrice: 0, netProfit: 0 };
+    let cellSearchQuery = '';
+    let cellSizeFilter = 'ALL';
+    let cellBrandFilter = 'ALL';
+    let cellDischargeFilter = 'ALL';
+    let cellCapacityFilter = 'ALL';
+    let cellSortBy = 'DEFAULT';
+    let cellCompareIds = [];
+    let editingCellId = null;
+    let formCellImageData = '';
+    let pendingDeleteCellId = null;
     let priceGroupFilter = 'ALL';
     let priceCellFilter = 'ALL';
     let priceCapFilter = 'ALL';
@@ -2793,6 +2985,32 @@
     let otpCooldownTimer = null;
     let vipCountdownTicker = null;
     let lastGeneratedDemoOtp = '';
+    let currentInputMode = 'home';
+    let isQuickEditLocked = localStorage.getItem(STORAGE_KEYS.EDIT_LOCK_STATE) === '1';
+    let isPermanentCustomerMode = (() => {
+      try {
+        return new URLSearchParams(window.location.search).get('khach') === '1';
+      } catch (e) {
+        return false;
+      }
+    })();
+    let isCustomerPreviewActive = isPermanentCustomerMode;
+    let securityPassMode = 'setup_and_lock';
+    let detailedSeriesS = 5;
+    let detailedParallelP = 1;
+    let detailedCellCount = 5;
+    let powerSeriesS = 0;
+    let powerParallelP = 0;
+    let lastCalculatedResult = {
+      mode: 'detailed',
+      seriesS: 5,
+      parallelP: 1,
+      cellCount: 5,
+      totalCost: 0,
+      effectiveMargin: 40,
+      sellingPrice: 0,
+      netProfit: 0
+    };
     const CUSTOMER_ALLOWED_GUEST_TABS = ['home', 'pricelist', 'products'];
 
     const MACHINE_PRESET_CONFIG = {
@@ -2915,6 +3133,10 @@
     }
     function saveKnowledgeToStorage() {
       try { localStorage.setItem(STORAGE_KEYS.KNOWLEDGE, JSON.stringify(storeKnowledgeList)); } catch (e) {}
+      refreshStorageUsageDisplay();
+    }
+    function saveCellLibraryToStorage() {
+      try { localStorage.setItem(STORAGE_KEYS.CELLS, JSON.stringify(storeCellLibrary)); } catch (e) {}
       refreshStorageUsageDisplay();
     }
     function saveCustomerCartToStorage() {
@@ -4455,8 +4677,8 @@
       if (installShareRow) installShareRow.classList.toggle('hidden', !isCustomerPreviewActive);
       if (pricingTabBtn) pricingTabBtn.classList.toggle('hidden', isCustomerPreviewActive);
       if (navGrid) {
-        navGrid.classList.toggle('grid-cols-5', isCustomerPreviewActive);
-        navGrid.classList.toggle('grid-cols-6', !isCustomerPreviewActive);
+        navGrid.classList.toggle('grid-cols-6', isCustomerPreviewActive);
+        navGrid.classList.toggle('grid-cols-7', !isCustomerPreviewActive);
       }
 
       if (isAuthed) {
@@ -4526,6 +4748,7 @@
       const addProdBtn = document.getElementById('btn-add-product-item');
       const prodSubDesc = document.getElementById('products-subtitle-desc');
       const addKnowBtn = document.getElementById('btn-add-knowledge-item');
+      const addCellBtn = document.getElementById('btn-cell-lib-add');
       const aiFab = document.getElementById('btn-ai-chat-fab');
       const profitRulesBtn = document.getElementById('btn-open-profit-rules');
 
@@ -4555,6 +4778,7 @@
         if (addPriceBtn) addPriceBtn.classList.add('hidden');
         if (addProdBtn) addProdBtn.classList.add('hidden');
         if (addKnowBtn) addKnowBtn.classList.add('hidden');
+        if (addCellBtn) addCellBtn.classList.add('hidden');
         if (aiFab) aiFab.classList.remove('hidden');
         if (profitRulesBtn) profitRulesBtn.classList.add('hidden');
       } else {
@@ -4573,6 +4797,7 @@
         if (addPriceBtn) addPriceBtn.classList.toggle('hidden', isQuickEditLocked);
         if (addProdBtn) addProdBtn.classList.toggle('hidden', isQuickEditLocked);
         if (addKnowBtn) addKnowBtn.classList.toggle('hidden', isQuickEditLocked);
+        if (addCellBtn) addCellBtn.classList.toggle('hidden', isQuickEditLocked);
         if (aiFab) aiFab.classList.add('hidden');
         if (profitRulesBtn) profitRulesBtn.classList.toggle('hidden', isQuickEditLocked);
       }
@@ -4590,6 +4815,7 @@
       renderPriceListCards();
       renderProductList();
       renderKnowledgeList();
+      renderCellLibrary();
     }
 
     function updateHeaderPresetButtonVisibility() {
@@ -4615,12 +4841,28 @@
       }
 
       currentInputMode = mode;
-      const sections = ['home', 'detailed', 'power', 'pricelist', 'products', 'knowledge'];
+      const sections = ['home', 'detailed', 'power', 'pricelist', 'products', 'knowledge', 'cell-library'];
+      const tabMap = {
+        home: 'home',
+        detailed: 'detailed',
+        power: 'power',
+        pricelist: 'pricelist',
+        products: 'products',
+        knowledge: 'knowledge',
+        'cell-library': 'celllib',
+        celllib: 'celllib'
+      };
+      const activeTabKey = tabMap[mode] || 'home';
+      const activeSecId = mode === 'celllib' ? 'section-cell-library' : `section-${mode}`;
+
       sections.forEach((sec) => {
         const el = document.getElementById(`section-${sec}`);
-        const tabBtn = document.getElementById(`tab-${sec}`);
-        const isActive = sec === mode;
-        if (el) el.classList.toggle('hidden', !isActive);
+        if (el) el.classList.toggle('hidden', `section-${sec}` !== activeSecId);
+      });
+
+      ['home', 'detailed', 'power', 'pricelist', 'products', 'knowledge', 'celllib'].forEach((tKey) => {
+        const tabBtn = document.getElementById(`tab-${tKey}`);
+        const isActive = tKey === activeTabKey;
         if (tabBtn) {
           tabBtn.classList.toggle('nav-tab-active', isActive);
           tabBtn.classList.toggle('font-extrabold', isActive);
@@ -4628,6 +4870,10 @@
           tabBtn.classList.toggle('font-bold', !isActive);
         }
       });
+
+      if (activeTabKey === 'celllib') {
+        renderCellLibrary();
+      }
 
       const multiBar = document.getElementById('price-multi-bar');
       if (multiBar) {
@@ -6311,14 +6557,453 @@
       showToast('Đã xóa bài viết');
     }
 
+    function onCellSearchInput(val) {
+      cellSearchQuery = String(val || '').trim();
+      const clr = document.getElementById('btn-clear-cell-search');
+      if (clr) clr.classList.toggle('hidden', !cellSearchQuery);
+      renderCellLibraryCards();
+    }
+
+    function clearCellSearch() {
+      const inp = document.getElementById('input-search-cell-lib');
+      if (inp) inp.value = '';
+      onCellSearchInput('');
+    }
+
+    function onCellFilterChange(key, val) {
+      if (key === 'brand') cellBrandFilter = val || 'ALL';
+      else if (key === 'discharge') cellDischargeFilter = val || 'ALL';
+      else if (key === 'capacity') cellCapacityFilter = val || 'ALL';
+      else if (key === 'sort') cellSortBy = val || 'DEFAULT';
+      renderCellLibrary();
+    }
+
+    function matchesCellDischargeFilter(cell, key) {
+      const a = Number(cell.dischargeContA) || 0;
+      if (key === 'HIGH_30') return a >= 30;
+      if (key === 'MID_20_29') return a >= 20 && a < 30;
+      if (key === 'LOW_UNDER_20') return a < 20;
+      return true;
+    }
+
+    function matchesCellCapacityFilter(cell, key) {
+      const mah = Number(cell.capacityMah) || 0;
+      if (key === 'UNDER_2000') return mah < 2000;
+      if (key === '2000_2500') return mah >= 2000 && mah <= 2500;
+      if (key === '2500_3000') return mah > 2500 && mah <= 3000;
+      if (key === 'OVER_3000') return mah > 3000;
+      return true;
+    }
+
+    function getFilteredCellLibrary() {
+      const qNorm = normalizeVietnameseText(cellSearchQuery);
+      const list = storeCellLibrary.filter((c) => {
+        if (cellSizeFilter !== 'ALL' && String(c.size || '') !== cellSizeFilter) return false;
+        if (cellBrandFilter !== 'ALL' && String(c.brand || '') !== cellBrandFilter) return false;
+        if (!matchesCellDischargeFilter(c, cellDischargeFilter)) return false;
+        if (!matchesCellCapacityFilter(c, cellCapacityFilter)) return false;
+        if (qNorm) {
+          const hay = normalizeVietnameseText(`${c.name} ${c.shortName} ${c.brand} ${c.size} ${c.capacityMah}mah ${c.dischargeContA}a ${c.chemistry} ${c.shopNote}`);
+          if (!hay.includes(qNorm)) return false;
+        }
+        return true;
+      });
+
+      if (cellSortBy === 'DISCHARGE_DESC') {
+        list.sort((a, b) => (Number(b.dischargeContA) || 0) - (Number(a.dischargeContA) || 0));
+      } else if (cellSortBy === 'CAPACITY_DESC') {
+        list.sort((a, b) => (Number(b.capacityMah) || 0) - (Number(a.capacityMah) || 0));
+      } else if (cellSortBy === 'NAME_ASC') {
+        list.sort((a, b) => String(a.shortName || a.name || '').localeCompare(String(b.shortName || b.name || ''), 'vi'));
+      }
+      return list;
+    }
+
+    function renderCellLibraryVisual(cell, heightPx = 112) {
+      if (cell.image && String(cell.image).trim()) {
+        return `<div class="w-full rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden p-1.5" style="height:${heightPx}px;"><img src="${escapeHtmlSafe(cell.image)}" alt="" class="max-h-full max-w-full object-contain rounded-lg" /></div>`;
+      }
+      const wrapColor = cell.wrapColor || '#0d9488';
+      return `
+        <div class="w-full rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center p-2" style="height:${heightPx}px;">
+          <div class="relative h-16 w-44 max-w-full rounded-xl px-3 flex items-center justify-between text-white shadow-sm" style="background:linear-gradient(135deg, ${escapeHtmlSafe(wrapColor)} 0%, #0f172a 145%);">
+            <div class="min-w-0">
+              <div class="text-xs font-black truncate">${escapeHtmlSafe(cell.shortName || cell.name)}</div>
+              <div class="text-[10px] font-bold opacity-95">${escapeHtmlSafe(cell.capacityMah || 0)}mAh • ${escapeHtmlSafe(cell.dischargeContA || 0)}A</div>
+              <div class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-black/30 text-[9px] font-extrabold">${escapeHtmlSafe(cell.size || '18650')}</div>
+            </div>
+            <span class="w-2 h-6 rounded-r bg-slate-200 text-slate-900 text-[9px] font-black flex items-center justify-center">+</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCellLibrary() {
+      const sizePills = document.getElementById('cell-lib-size-pills');
+      const selBrand = document.getElementById('sel-cell-brand');
+      const selDis = document.getElementById('sel-cell-discharge');
+      const selCap = document.getElementById('sel-cell-capacity');
+      const selSort = document.getElementById('sel-cell-sort');
+      const cmpCount = document.getElementById('cell-lib-cmp-count');
+
+      cellCompareIds = cellCompareIds.filter((id) => storeCellLibrary.some((c) => c.id === id));
+      if (cmpCount) cmpCount.textContent = cellCompareIds.length;
+
+      const sizeCounts = {};
+      const brandCounts = {};
+      storeCellLibrary.forEach((c) => {
+        const s = String(c.size || '18650').trim() || '18650';
+        const b = String(c.brand || 'Khác').trim() || 'Khác';
+        sizeCounts[s] = (sizeCounts[s] || 0) + 1;
+        brandCounts[b] = (brandCounts[b] || 0) + 1;
+      });
+
+      if (sizePills) {
+        const sizes = ['ALL', ...Object.keys(sizeCounts)];
+        sizePills.innerHTML = sizes
+          .map((s) => {
+            const active = cellSizeFilter === s;
+            const label = s === 'ALL' ? `Tất cả (${storeCellLibrary.length})` : `Size ${s} (${sizeCounts[s]})`;
+            return `<button type="button" onclick="cellSizeFilter='${escapeHtmlSafe(s)}'; renderCellLibrary();" class="px-3 py-1 rounded-full ${active ? 'btn-primary-gradient' : 'bg-slate-100 text-slate-700'} font-extrabold text-[11px] whitespace-nowrap transition">${escapeHtmlSafe(label)}</button>`;
+          })
+          .join('');
+      }
+
+      if (selBrand) {
+        if (cellBrandFilter !== 'ALL' && !brandCounts[cellBrandFilter]) cellBrandFilter = 'ALL';
+        const brandOpts = ['<option value="ALL">Tất cả hãng (' + storeCellLibrary.length + ')</option>']
+          .concat(Object.keys(brandCounts).map((b) => `<option value="${escapeHtmlSafe(b)}">${escapeHtmlSafe(b)} (${brandCounts[b]})</option>`));
+        selBrand.innerHTML = brandOpts.join('');
+        selBrand.value = cellBrandFilter;
+      }
+
+      if (selDis) {
+        selDis.innerHTML =
+          '<option value="ALL">Mọi dòng xả</option>' +
+          '<option value="HIGH_30">Từ 30A trở lên (≥30A)</option>' +
+          '<option value="MID_20_29">20A – 29A</option>' +
+          '<option value="LOW_UNDER_20">Dưới 20A (&lt;20A)</option>';
+        selDis.value = cellDischargeFilter;
+      }
+
+      if (selCap) {
+        selCap.innerHTML =
+          '<option value="ALL">Mọi dung lượng</option>' +
+          '<option value="UNDER_2000">Dưới 2000 mAh (&lt;2000)</option>' +
+          '<option value="2000_2500">2000 – 2500 mAh</option>' +
+          '<option value="2500_3000">2500 – 3000 mAh</option>' +
+          '<option value="OVER_3000">Trên 3000 mAh (&gt;3000)</option>';
+        selCap.value = cellCapacityFilter;
+      }
+
+      if (selSort) {
+        selSort.innerHTML =
+          '<option value="DEFAULT">Mặc định</option>' +
+          '<option value="DISCHARGE_DESC">Dòng xả cao nhất</option>' +
+          '<option value="CAPACITY_DESC">Dung lượng lớn nhất</option>' +
+          '<option value="NAME_ASC">Tên A → Z</option>';
+        selSort.value = cellSortBy;
+      }
+
+      renderCellLibraryCards();
+    }
+
+    function renderCellLibraryCards() {
+      const grid = document.getElementById('cell-lib-grid');
+      const badge = document.getElementById('cell-lib-count-badge');
+      if (!grid) return;
+
+      const list = getFilteredCellLibrary();
+      if (badge) badge.textContent = `${list.length}/${storeCellLibrary.length} mẫu`;
+
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="rounded-2xl bg-white/95 p-6 text-center text-xs font-bold text-slate-400 border border-slate-200">Không tìm thấy cell pin phù hợp bộ lọc.</div>';
+        return;
+      }
+
+      const hideEdits = isCustomerPreviewActive || isQuickEditLocked;
+      grid.innerHTML = list
+        .map((c) => {
+          const isCmp = cellCompareIds.includes(c.id);
+          return `
+          <article class="bg-white/95 rounded-2xl p-3.5 border ${isCmp ? 'border-sky-500 ring-2 ring-sky-200' : 'border-slate-200/90'} modern-card-shadow space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-black text-[10px]">${escapeHtmlSafe(c.size || '18650')}</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-extrabold text-[10px]">${escapeHtmlSafe(c.chemistry || 'INR')}</span>
+            </div>
+
+            ${renderCellLibraryVisual(c, 108)}
+
+            <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold text-sky-700">
+              <span>${escapeHtmlSafe(c.brand || '')}</span>
+              <span class="text-slate-500">Xả tức thời: ${escapeHtmlSafe(c.dischargePulseA || '--')}A</span>
+            </div>
+
+            <h3 class="text-sm font-black text-slate-900 leading-snug">${escapeHtmlSafe(c.name)}</h3>
+
+            <div class="grid grid-cols-3 gap-1.5 text-center">
+              <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="text-[9px] font-extrabold text-slate-400 uppercase">Dung lượng</div>
+                <div class="text-xs font-black text-sky-700 mt-0.5">${escapeHtmlSafe(c.capacityMah || 0)} mAh</div>
+              </div>
+              <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="text-[9px] font-extrabold text-slate-400 uppercase">Xả liên tục</div>
+                <div class="text-xs font-black text-amber-600 mt-0.5">${escapeHtmlSafe(c.dischargeContA || 0)} A</div>
+              </div>
+              <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="text-[9px] font-extrabold text-slate-400 uppercase">Nội trở</div>
+                <div class="text-xs font-black text-emerald-700 mt-0.5">${escapeHtmlSafe(c.irText || '--')}</div>
+              </div>
+            </div>
+
+            ${c.shopNote ? `<div class="p-2.5 rounded-xl bg-slate-50 border-l-2 border-sky-500 text-[11px] text-slate-600 font-medium leading-relaxed">${escapeHtmlSafe(c.shopNote)}</div>` : ''}
+
+            <div class="flex items-center justify-between gap-1.5 pt-1 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openCellDetailModal('${c.id}')" class="px-2.5 py-1.5 rounded-xl btn-primary-gradient font-extrabold text-[11px]">Chi tiết</button>
+                <button type="button" onclick="toggleCellCompareId('${c.id}')" class="px-2.5 py-1.5 rounded-xl ${isCmp ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 text-slate-800'} font-extrabold text-[11px]">${isCmp ? '✓ Đang chọn' : '⚖️ So sánh'}</button>
+              </div>
+              ${
+                !hideEdits
+                  ? `<div class="flex items-center gap-1">
+                       <button type="button" onclick="openCellFormModal('${c.id}')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-bold text-[11px]">Sửa</button>
+                       <button type="button" onclick="deleteCellItem('${c.id}')" class="px-2 py-1.5 rounded-xl bg-rose-50 text-rose-600 font-bold text-[11px]">Xóa</button>
+                     </div>`
+                  : ''
+              }
+            </div>
+          </article>
+        `;
+        })
+        .join('');
+    }
+
+    function openCellModal(title, bodyHtml) {
+      const modal = document.getElementById('modal-cell-lib');
+      const tEl = document.getElementById('cell-modal-title');
+      const bEl = document.getElementById('cell-modal-body');
+      if (!modal || !bEl) return;
+      if (tEl) tEl.textContent = title;
+      bEl.innerHTML = bodyHtml;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCellModal() {
+      const modal = document.getElementById('modal-cell-lib');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function openCellDetailModal(id) {
+      const c = storeCellLibrary.find((item) => item.id === id);
+      if (!c) return;
+      const html = `
+        ${renderCellLibraryVisual(c, 130)}
+        <div class="space-y-1.5 pt-1">
+          <div class="text-[11px] font-extrabold text-sky-700">${escapeHtmlSafe(c.brand)} • Size ${escapeHtmlSafe(c.size)}</div>
+          <h4 class="text-sm font-black text-slate-900">${escapeHtmlSafe(c.name)}</h4>
+          <div class="rounded-xl border border-slate-200 overflow-hidden">
+            <div class="flex justify-between px-3 py-2 border-b border-slate-100"><span class="text-slate-500 font-bold">Dung lượng</span><strong class="text-slate-900">${escapeHtmlSafe(c.capacityMah)} mAh</strong></div>
+            <div class="flex justify-between px-3 py-2 border-b border-slate-100"><span class="text-slate-500 font-bold">Xả liên tục</span><strong class="text-amber-600">${escapeHtmlSafe(c.dischargeContA)} A</strong></div>
+            <div class="flex justify-between px-3 py-2 border-b border-slate-100"><span class="text-slate-500 font-bold">Xả tức thời</span><strong class="text-slate-900">${escapeHtmlSafe(c.dischargePulseA || '--')} A</strong></div>
+            <div class="flex justify-between px-3 py-2 border-b border-slate-100"><span class="text-slate-500 font-bold">Nội trở</span><strong class="text-emerald-700">${escapeHtmlSafe(c.irText || '--')}</strong></div>
+            <div class="flex justify-between px-3 py-2 border-b border-slate-100"><span class="text-slate-500 font-bold">Điện áp</span><strong class="text-slate-900">${escapeHtmlSafe(c.voltage || '--')}</strong></div>
+            <div class="flex justify-between px-3 py-2 border-b border-slate-100"><span class="text-slate-500 font-bold">Sạc chuẩn/nhanh</span><strong class="text-slate-900">${escapeHtmlSafe(c.chargeSpec || '--')}</strong></div>
+            <div class="flex justify-between px-3 py-2 border-b border-slate-100"><span class="text-slate-500 font-bold">Hóa học</span><strong class="text-slate-900">${escapeHtmlSafe(c.chemistry || '--')}</strong></div>
+            <div class="flex justify-between px-3 py-2 border-b border-slate-100"><span class="text-slate-500 font-bold">Trọng lượng</span><strong class="text-slate-900">${escapeHtmlSafe(c.weight || '--')}</strong></div>
+            <div class="flex justify-between px-3 py-2"><span class="text-slate-500 font-bold">Xuất xứ</span><strong class="text-slate-900">${escapeHtmlSafe(c.origin || '--')}</strong></div>
+          </div>
+          ${c.shopNote ? `<div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-slate-700 font-medium leading-relaxed">${escapeHtmlSafe(c.shopNote)}</div>` : ''}
+        </div>
+      `;
+      openCellModal(c.shortName || c.name, html);
+    }
+
+    function toggleCellCompareId(id) {
+      const idx = cellCompareIds.indexOf(id);
+      if (idx !== -1) {
+        cellCompareIds.splice(idx, 1);
+      } else {
+        if (cellCompareIds.length >= 2) cellCompareIds.shift();
+        cellCompareIds.push(id);
+      }
+      renderCellLibrary();
+      if (cellCompareIds.length === 2) {
+        openCellCompareModal();
+      }
+    }
+
+    function openCellCompareModal() {
+      const items = cellCompareIds.map((id) => storeCellLibrary.find((c) => c.id === id)).filter(Boolean);
+      if (items.length < 2) {
+        showToast('Hãy chọn đủ 2 cell pin để so sánh!');
+        return;
+      }
+      const c1 = items[0];
+      const c2 = items[1];
+      const html = `
+        <div class="grid grid-cols-2 gap-2">
+          <div>${renderCellLibraryVisual(c1, 88)}<div class="text-center font-black mt-1">${escapeHtmlSafe(c1.shortName || c1.name)}</div></div>
+          <div>${renderCellLibraryVisual(c2, 88)}<div class="text-center font-black mt-1">${escapeHtmlSafe(c2.shortName || c2.name)}</div></div>
+        </div>
+        <div class="rounded-xl border border-slate-200 overflow-hidden">
+          <div class="grid grid-cols-3 px-2.5 py-2 border-b border-slate-100 font-bold"><span class="text-slate-500">Hãng / Size</span><span>${escapeHtmlSafe(c1.brand + ' • ' + c1.size)}</span><span>${escapeHtmlSafe(c2.brand + ' • ' + c2.size)}</span></div>
+          <div class="grid grid-cols-3 px-2.5 py-2 border-b border-slate-100 font-extrabold"><span class="text-slate-500">Dung lượng</span><span class="${Number(c1.capacityMah) >= Number(c2.capacityMah) ? 'text-emerald-700' : ''}">${c1.capacityMah} mAh</span><span class="${Number(c2.capacityMah) >= Number(c1.capacityMah) ? 'text-emerald-700' : ''}">${c2.capacityMah} mAh</span></div>
+          <div class="grid grid-cols-3 px-2.5 py-2 border-b border-slate-100 font-extrabold"><span class="text-slate-500">Xả liên tục</span><span class="${Number(c1.dischargeContA) >= Number(c2.dischargeContA) ? 'text-emerald-700' : ''}">${c1.dischargeContA} A</span><span class="${Number(c2.dischargeContA) >= Number(c1.dischargeContA) ? 'text-emerald-700' : ''}">${c2.dischargeContA} A</span></div>
+          <div class="grid grid-cols-3 px-2.5 py-2 font-extrabold"><span class="text-slate-500">Nội trở</span><span>${escapeHtmlSafe(c1.irText || '--')}</span><span>${escapeHtmlSafe(c2.irText || '--')}</span></div>
+        </div>
+      `;
+      openCellModal('⚖️ So sánh 2 Cell Pin', html);
+    }
+
+    function openCellFormModal(id = '') {
+      if (isCustomerPreviewActive || isQuickEditLocked) {
+        showToast('Đang khóa chỉnh sửa hoặc ở chế độ Khách!');
+        return;
+      }
+      const existing = id ? storeCellLibrary.find((c) => c.id === id) : null;
+      editingCellId = existing ? existing.id : null;
+      formCellImageData = existing ? (existing.image || '') : '';
+      const c = existing || {
+        name: '',
+        shortName: '',
+        brand: 'Samsung',
+        size: '18650',
+        capacityMah: 2500,
+        dischargeContA: 25,
+        dischargePulseA: 35,
+        irText: '12 – 14 mΩ',
+        chemistry: 'INR',
+        wrapColor: '#0d9488',
+        shopNote: ''
+      };
+
+      const html = `
+        <div class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Tên đầy đủ *</label><input type="text" id="cf-name" value="${escapeHtmlSafe(c.name)}" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold" /></div>
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Tên ngắn *</label><input type="text" id="cf-short" value="${escapeHtmlSafe(c.shortName)}" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Hãng SX *</label><input type="text" id="cf-brand" value="${escapeHtmlSafe(c.brand)}" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold" /></div>
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Size *</label><select id="cf-size" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold"><option value="18650" ${c.size === '18650' ? 'selected' : ''}>18650</option><option value="21700" ${c.size === '21700' ? 'selected' : ''}>21700</option><option value="26650" ${c.size === '26650' ? 'selected' : ''}>26650</option><option value="32700" ${c.size === '32700' ? 'selected' : ''}>32700</option></select></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Dung lượng (mAh)</label><input type="number" id="cf-cap" value="${escapeHtmlSafe(c.capacityMah)}" class="w-full h-9 px-2 rounded-xl bg-slate-50 border border-slate-200 font-bold" /></div>
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Xả liên tục (A)</label><input type="number" id="cf-dis" value="${escapeHtmlSafe(c.dischargeContA)}" class="w-full h-9 px-2 rounded-xl bg-slate-50 border border-slate-200 font-bold" /></div>
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Xả tức thời (A)</label><input type="number" id="cf-pulse" value="${escapeHtmlSafe(c.dischargePulseA)}" class="w-full h-9 px-2 rounded-xl bg-slate-50 border border-slate-200 font-bold" /></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Nội trở</label><input type="text" id="cf-ir" value="${escapeHtmlSafe(c.irText)}" class="w-full h-9 px-2 rounded-xl bg-slate-50 border border-slate-200 font-bold" /></div>
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Hóa học</label><input type="text" id="cf-chem" value="${escapeHtmlSafe(c.chemistry)}" class="w-full h-9 px-2 rounded-xl bg-slate-50 border border-slate-200 font-bold" /></div>
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Màu vỏ</label><input type="color" id="cf-color" value="${escapeHtmlSafe(c.wrapColor || '#0d9488')}" class="w-full h-9 p-1 rounded-xl bg-slate-50 border border-slate-200" /></div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Ảnh cell (tự nén nhẹ)</label>
+            <input type="file" accept="image/*" onchange="handleCellFormImage(this)" class="text-[11px]" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Ghi chú của Shop</label>
+            <textarea rows="2" id="cf-note" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium">${escapeHtmlSafe(c.shopNote)}</textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="closeCellModal()" class="h-10 rounded-xl bg-slate-100 text-slate-700 font-extrabold">Hủy</button>
+            <button type="button" onclick="saveCellFormItem()" class="h-10 rounded-xl btn-primary-gradient font-extrabold">Lưu Cell</button>
+          </div>
+        </div>
+      `;
+      openCellModal(editingCellId ? '✏️ Sửa Cell Pin' : '➕ Thêm Cell Pin', html);
+    }
+
+    function handleCellFormImage(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      compressImageFileToDataUrl(file, 420, 0.78, (dataUrl) => {
+        formCellImageData = dataUrl;
+        showToast('Đã nén ảnh cell!');
+      });
+    }
+
+    function saveCellFormItem() {
+      const name = (document.getElementById('cf-name')?.value || '').trim();
+      const shortName = (document.getElementById('cf-short')?.value || '').trim() || name;
+      const brand = (document.getElementById('cf-brand')?.value || '').trim() || 'Khác';
+      const size = (document.getElementById('cf-size')?.value || '18650').trim();
+      const capacityMah = Number(document.getElementById('cf-cap')?.value) || 0;
+      const dischargeContA = Number(document.getElementById('cf-dis')?.value) || 0;
+      const dischargePulseA = Number(document.getElementById('cf-pulse')?.value) || 0;
+      const irText = (document.getElementById('cf-ir')?.value || '').trim();
+      const chemistry = (document.getElementById('cf-chem')?.value || '').trim() || 'INR';
+      const wrapColor = (document.getElementById('cf-color')?.value || '#0d9488').trim();
+      const shopNote = (document.getElementById('cf-note')?.value || '').trim();
+
+      if (!name) {
+        showToast('Vui lòng nhập tên cell!');
+        return;
+      }
+
+      const prevObj = editingCellId ? storeCellLibrary.find((x) => x.id === editingCellId) : null;
+      const record = {
+        id: editingCellId || ('cell_' + Date.now()),
+        name,
+        shortName,
+        brand,
+        size,
+        capacityMah,
+        dischargeContA,
+        dischargePulseA,
+        irText,
+        voltage: prevObj?.voltage || '3.6V (Sạc 4.2V • Ngắt 2.5V)',
+        chargeSpec: prevObj?.chargeSpec || 'Chuẩn 1.5A',
+        chemistry,
+        weight: prevObj?.weight || '45g',
+        cycleLife: prevObj?.cycleLife || '≥ 300 chu kỳ',
+        origin: prevObj?.origin || '',
+        wrapColor,
+        image: formCellImageData,
+        shopNote
+      };
+
+      if (editingCellId) {
+        storeCellLibrary = storeCellLibrary.map((x) => (x.id === editingCellId ? record : x));
+      } else {
+        storeCellLibrary.unshift(record);
+      }
+      saveCellLibraryToStorage();
+      renderCellLibrary();
+      closeCellModal();
+      showToast('Đã lưu cell pin!');
+    }
+
+    function deleteCellItem(id) {
+      if (isCustomerPreviewActive || isQuickEditLocked) return;
+      if (pendingDeleteCellId !== id) {
+        pendingDeleteCellId = id;
+        showToast('Bấm Xóa thêm 1 lần nữa để xác nhận!');
+        setTimeout(() => {
+          if (pendingDeleteCellId === id) pendingDeleteCellId = null;
+        }, 3500);
+        return;
+      }
+      pendingDeleteCellId = null;
+      storeCellLibrary = storeCellLibrary.filter((x) => x.id !== id);
+      cellCompareIds = cellCompareIds.filter((x) => x !== id);
+      saveCellLibraryToStorage();
+      renderCellLibrary();
+      showToast('Đã xóa cell pin');
+    }
+
     function openCustomerCartModal() {
       const modal = document.getElementById('modal-customer-cart');
       const listEl = document.getElementById('customer-cart-items-list');
       const totalEl = document.getElementById('customer-cart-modal-total');
       if (!modal || !listEl) return;
 
-      if (customerCart.length === 0) {
-        listEl.innerHTML = '<div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-center text-slate-400 font-bold">Giỏ hàng đang trống. Hãy chọn pin hoặc sản phẩm để thêm vào giỏ nhé!</div>';
+      if (!Array.isArray(customerCart) || customerCart.length === 0) {
+        listEl.innerHTML = '<div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs font-bold text-slate-400">Giỏ hàng hiện đang trống.</div>';
       } else {
         listEl.innerHTML = customerCart
           .map(
@@ -6326,11 +7011,11 @@
             <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="font-black text-slate-900 truncate">${escapeHtmlSafe(c.name)}</div>
-                <div class="text-[10px] font-bold text-sky-700">${formatVND(c.price)} ${c.spec ? '• ' + escapeHtmlSafe(c.spec) : ''}</div>
+                <div class="text-[11px] font-extrabold text-sky-700">${formatVND(c.price)} / món</div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" onclick="changeCartItemQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 font-black">-</button>
-                <span class="w-5 text-center font-black">${c.qty}</span>
+                <span class="min-w-[20px] text-center font-black">${Number(c.qty) || 1}</span>
                 <button type="button" onclick="changeCartItemQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 font-black">+</button>
               </div>
             </div>
@@ -6538,7 +7223,5 @@
       initApp();
     }
   </script>
-  <script src="./firebase-sync.js"></script>
-  <script src="./cell-library.js"></script>
 </body>
 </html>
