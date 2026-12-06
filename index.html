@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NTT Store" />
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest.json?v=4" />
   <link id="ntt-favicon-link" rel="icon" type="image/png" href="./logo.png" />
   <link id="ntt-apple-touch-icon" rel="apple-touch-icon" href="./logo.png" />
   <title>NTT Store - Chuyên Đóng Pin & Thiết Bị Công Cụ</title>
@@ -21,6 +21,14 @@
     * {
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
+    }
+    html {
+      background-color: #f8fafc;
+      color-scheme: light;
+    }
+    html.dark-workshop-html {
+      background-color: #000000;
+      color-scheme: dark;
     }
     body {
       background-color: #f1f5f9;
@@ -2826,10 +2834,20 @@
     }
 
     function updateSystemBarThemeColor(isDark) {
-      const metaTheme = document.getElementById('ntt-theme-color');
-      if (metaTheme) {
-        metaTheme.setAttribute('content', isDark ? '#000000' : '#f8fafc');
+      const targetColor = isDark ? '#000000' : '#f8fafc';
+      document.documentElement.classList.toggle('dark-workshop-html', isDark);
+      document.documentElement.style.backgroundColor = targetColor;
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+
+      const oldMeta = document.getElementById('ntt-theme-color');
+      if (oldMeta && oldMeta.parentNode) {
+        oldMeta.parentNode.removeChild(oldMeta);
       }
+      const newMeta = document.createElement('meta');
+      newMeta.id = 'ntt-theme-color';
+      newMeta.name = 'theme-color';
+      newMeta.content = targetColor;
+      document.head.appendChild(newMeta);
     }
 
     function initDarkWorkshopMode() {
