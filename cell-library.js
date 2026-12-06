@@ -1363,6 +1363,16 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
+      #${TAB_BTN_ID}:not(.ntt-cl-nav-active),
+      #${TAB_BTN_ID}:not(.ntt-cl-nav-active) .ntt-cl-nav-icon,
+      #${TAB_BTN_ID}:not(.ntt-cl-nav-active) .ntt-cl-nav-label {
+        color: #64748b !important;
+      }
+      body.dark-workshop #${TAB_BTN_ID}:not(.ntt-cl-nav-active),
+      body.dark-workshop #${TAB_BTN_ID}:not(.ntt-cl-nav-active) .ntt-cl-nav-icon,
+      body.dark-workshop #${TAB_BTN_ID}:not(.ntt-cl-nav-active) .ntt-cl-nav-label {
+        color: #94a3b8 !important;
+      }
       #${TAB_BTN_ID}.ntt-cl-nav-active {
         background: linear-gradient(135deg, #0284c7, #2563eb) !important;
         color: #ffffff !important;
@@ -2445,33 +2455,28 @@
       labelEl.innerHTML = 'Cell pin' + (locked ? ' <span class="ntt-cl-lock-icon">🔒</span>' : '');
     }
 
-    const activeRef = getReferenceTabStyle(true);
-    const idleRef = getReferenceTabStyle(false);
-
     if (isTabOpen && !locked) {
       tabBtn.classList.add('ntt-cl-nav-active');
       tabBtn.style.setProperty('background', 'linear-gradient(135deg, #0284c7, #2563eb)', 'important');
       tabBtn.style.setProperty('color', '#ffffff', 'important');
       tabBtn.style.setProperty('border-radius', '16px', 'important');
-      tabBtn.style.setProperty('font-weight', (activeRef && activeRef.fontWeight) || '700', 'important');
+      tabBtn.style.setProperty('font-weight', '700', 'important');
       if (labelEl) {
         labelEl.style.setProperty('color', '#ffffff', 'important');
         labelEl.style.setProperty('font-size', '10px', 'important');
-        labelEl.style.setProperty('font-weight', (activeRef && activeRef.fontWeight) || '700', 'important');
+        labelEl.style.setProperty('font-weight', '700', 'important');
       }
     } else {
       tabBtn.classList.remove('ntt-cl-nav-active');
       tabBtn.style.removeProperty('background');
       tabBtn.style.removeProperty('border-radius');
-      const idleColor = isDarkModeActive() ? '#cbd5e1' : '#334155';
-      const resolvedColor =
-        idleRef && idleRef.color && idleRef.color.indexOf('255, 255, 255') === -1 ? idleRef.color : idleColor;
-      tabBtn.style.setProperty('color', resolvedColor, 'important');
-      tabBtn.style.setProperty('font-weight', (idleRef && idleRef.fontWeight) || '700', 'important');
+      const idleColor = isDarkModeActive() ? '#94a3b8' : '#64748b';
+      tabBtn.style.setProperty('color', idleColor, 'important');
+      tabBtn.style.setProperty('font-weight', '700', 'important');
       if (labelEl) {
-        labelEl.style.setProperty('color', resolvedColor, 'important');
+        labelEl.style.setProperty('color', idleColor, 'important');
         labelEl.style.setProperty('font-size', '10px', 'important');
-        labelEl.style.setProperty('font-weight', (idleRef && idleRef.fontWeight) || '700', 'important');
+        labelEl.style.setProperty('font-weight', '700', 'important');
       }
     }
   }
