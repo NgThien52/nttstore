@@ -1,4 +1,5 @@
-const CACHE_NAME = 'ntt-store-offline-v1';
+const CACHE_NAME = 'ntt-store-offline-v2';
+
 
 self.addEventListener('install', function (event) {
   // Kích hoạt bản cập nhật mới ngay lập tức không chờ đóng app
