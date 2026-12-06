@@ -4722,8 +4722,21 @@
         }
 
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+          let isReloadingForUpdate = false;
+          navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (isReloadingForUpdate) return;
+            isReloadingForUpdate = true;
+            window.location.reload();
+          });
+
           navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
             reg.update();
+            // Tự động kiểm tra bản cập nhật mới mỗi khi khách mở lại app từ nền
+            document.addEventListener('visibilitychange', function () {
+              if (document.visibilityState === 'visible') {
+                reg.update();
+              }
+            });
           }).catch(function() {});
         }
       } catch (e) {}
