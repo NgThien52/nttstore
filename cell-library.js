@@ -1363,16 +1363,6 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      #${TAB_BTN_ID}:not(.ntt-cl-nav-active),
-      #${TAB_BTN_ID}:not(.ntt-cl-nav-active) .ntt-cl-nav-icon,
-      #${TAB_BTN_ID}:not(.ntt-cl-nav-active) .ntt-cl-nav-label {
-        color: #64748b !important;
-      }
-      body.dark-workshop #${TAB_BTN_ID}:not(.ntt-cl-nav-active),
-      body.dark-workshop #${TAB_BTN_ID}:not(.ntt-cl-nav-active) .ntt-cl-nav-icon,
-      body.dark-workshop #${TAB_BTN_ID}:not(.ntt-cl-nav-active) .ntt-cl-nav-label {
-        color: #94a3b8 !important;
-      }
       #${TAB_BTN_ID}.ntt-cl-nav-active {
         background: linear-gradient(135deg, #0284c7, #2563eb) !important;
         color: #ffffff !important;
@@ -2455,28 +2445,37 @@
       labelEl.innerHTML = 'Cell pin' + (locked ? ' <span class="ntt-cl-lock-icon">🔒</span>' : '');
     }
 
+    const idleRef = getReferenceTabStyle(false);
+    const activeRef = getReferenceTabStyle(true);
+
     if (isTabOpen && !locked) {
       tabBtn.classList.add('ntt-cl-nav-active');
       tabBtn.style.setProperty('background', 'linear-gradient(135deg, #0284c7, #2563eb)', 'important');
       tabBtn.style.setProperty('color', '#ffffff', 'important');
       tabBtn.style.setProperty('border-radius', '16px', 'important');
-      tabBtn.style.setProperty('font-weight', '700', 'important');
       if (labelEl) {
         labelEl.style.setProperty('color', '#ffffff', 'important');
-        labelEl.style.setProperty('font-size', '10px', 'important');
-        labelEl.style.setProperty('font-weight', '700', 'important');
+        labelEl.style.setProperty('font-size', (activeRef && activeRef.fontSize) || '', 'important');
+        labelEl.style.setProperty('font-weight', (activeRef && activeRef.fontWeight) || '', 'important');
       }
     } else {
       tabBtn.classList.remove('ntt-cl-nav-active');
       tabBtn.style.removeProperty('background');
       tabBtn.style.removeProperty('border-radius');
-      const idleColor = isDarkModeActive() ? '#94a3b8' : '#64748b';
-      tabBtn.style.setProperty('color', idleColor, 'important');
-      tabBtn.style.setProperty('font-weight', '700', 'important');
+      const targetColor = (idleRef && idleRef.color) || (isDarkModeActive() ? '#94a3b8' : '#64748b');
+      tabBtn.style.setProperty('color', targetColor, 'important');
       if (labelEl) {
-        labelEl.style.setProperty('color', idleColor, 'important');
-        labelEl.style.setProperty('font-size', '10px', 'important');
-        labelEl.style.setProperty('font-weight', '700', 'important');
+        labelEl.style.setProperty('color', targetColor, 'important');
+        if (idleRef && idleRef.fontSize) {
+          labelEl.style.setProperty('font-size', idleRef.fontSize, 'important');
+        } else {
+          labelEl.style.removeProperty('font-size');
+        }
+        if (idleRef && idleRef.fontWeight) {
+          labelEl.style.setProperty('font-weight', idleRef.fontWeight, 'important');
+        } else {
+          labelEl.style.removeProperty('font-weight');
+        }
       }
     }
   }
