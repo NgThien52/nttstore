@@ -1,0 +1,2619 @@
+/**
+ * NTT Store - Module Thư viện Thông tin Cell Pin (cell-library.js)
+ * Tính năng:
+ * - Lối vào 1: Chèn thẻ nổi bật "Thư viện Cell Pin" ngay tại Trang chủ (App Shop & App Khách).
+ * - Đầy đủ thông số chuyên sâu (Dung lượng, Dòng xả, Nội trở, Điện áp, Sạc, Trọng lượng, Chu kỳ, Phù hợp máy, Đánh giá Shop).
+ * - Hỗ trợ tải ảnh thật từ điện thoại/máy tính kèm tự động nén nhẹ (~25–45KB/ảnh) hoặc dán link ảnh.
+ * - Tìm kiếm, lọc nhanh theo Size / Hãng / Nhu cầu và So sánh 2 Cell cạnh nhau (tự tô xanh thông số trội hơn).
+ * - Tự động đồng bộ thời gian thực qua Firebase Realtime Database (Bảo mật Mức 2, dùng chung phiên đăng nhập với firebase-sync.js).
+ */
+(function () {
+  'use strict';
+
+  // ===== CẤU HÌNH FIREBASE & LƯU TRỮ (DÙNG CHUNG VỚI FIREBASE-SYNC.JS) =====
+  const FIREBASE_DB_URL = 'https://ntt-store-44e54-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const FIREBASE_API_KEY = 'AIzaSyBBTXzFWJMZBQWv0SQRYjgAcR9yuJIz6LY';
+  const FIREBASE_ROOT_NODE = 'ntt_store_v1';
+  const FIREBASE_CELLS_NODE = 'cells';
+  const AUTH_STORAGE_KEY = 'ntt_store_fb_auth_v1';
+  const LOCAL_CELLS_KEY = 'ntt_store_cell_library_v1';
+
+  // ===== DANH SÁCH 7 CELL MẪU NẠP SẴN BAN ĐẦU =====
+  const DEFAULT_CELLS = [
+    {
+      id: 'cell_samsung_25r',
+      name: 'Samsung INR18650-25R',
+      shortName: 'Samsung 25R',
+      brand: 'Samsung',
+      size: '18650',
+      capacityMah: 2500,
+      dischargeContA: 20,
+      dischargePulseA: 30,
+      irMin: 12,
+      irMax: 14,
+      irText: '12 – 14 mΩ',
+      voltage: '3.6V / 4.2V / 2.5V',
+      chargeSpec: 'Chuẩn 1.25A / Nhanh 4A',
+      chemistry: 'INR (NMC)',
+      weight: '~45g',
+      cycleLife: '500 – 800 chu kỳ',
+      origin: 'Hàn Quốc / Malaysia (Vỏ xanh lá)',
+      purposes: ['Khoan / Bắn vít', 'Cưa / Bù lông vừa'],
+      status: 'available',
+      wrapColor: '#16a34a',
+      image: '',
+      shopNote: 'Cell quốc dân cực kỳ bền bỉ, ít tụt áp, tuổi thọ rất cao. Rất phù hợp đóng pin 10 cell - 15 cell cho máy khoan, bắn vít và máy gia đình.'
+    },
+    {
+      id: 'cell_eve_25p',
+      name: 'EVE INR18650-25P',
+      shortName: 'EVE 25P',
+      brand: 'EVE',
+      size: '18650',
+      capacityMah: 2500,
+      dischargeContA: 30,
+      dischargePulseA: 40,
+      irMin: 11,
+      irMax: 13,
+      irText: '11 – 13 mΩ',
+      voltage: '3.6V / 4.2V / 2.5V',
+      chargeSpec: 'Chuẩn 1.25A / Nhanh 4A',
+      chemistry: 'INR (Xả siêu cao)',
+      weight: '~46g',
+      cycleLife: '500 – 700 chu kỳ',
+      origin: 'Trung Quốc chính hãng EVE (Vỏ xanh ngọc)',
+      purposes: ['Máy mài / Cắt tải nặng', 'Khoan / Bắn vít', 'Bù lông / Bê tông'],
+      status: 'available',
+      wrapColor: '#0d9488',
+      image: '',
+      shopNote: 'Dòng xả liên tục lên tới 30A, nội trở rất thấp, chạy máy mài góc hay khoan rút lõi ít nóng và không bị ngắt mạch. Giá thành cực tốt trong phân khúc xả cao.'
+    },
+    {
+      id: 'cell_sony_vtc6',
+      name: 'Sony / Murata US18650VTC6',
+      shortName: 'Sony VTC6',
+      brand: 'Sony / Murata',
+      size: '18650',
+      capacityMah: 3000,
+      dischargeContA: 20,
+      dischargePulseA: 30,
+      irMin: 12,
+      irMax: 14,
+      irText: '12 – 14 mΩ',
+      voltage: '3.6V / 4.2V / 2.0V',
+      chargeSpec: 'Chuẩn 1.5A / Nhanh 3A',
+      chemistry: 'INR (NMC cao cấp)',
+      weight: '~46.5g',
+      cycleLife: '600 – 1000 chu kỳ',
+      origin: 'Nhật Bản / Singapore (Vỏ xanh đậm)',
+      purposes: ['Khoan / Bắn vít', 'Quạt / Đèn / Loa', 'Cưa / Bù lông vừa'],
+      status: 'available',
+      wrapColor: '#15803d',
+      image: '',
+      shopNote: 'Dung lượng 3000mAh thật kết hợp dòng xả tốt (15A liên tục, tối đa 30A khi có kiểm soát nhiệt). Cực kỳ trâu bò cho khách cần dùng lâu cả ngày.'
+    },
+    {
+      id: 'cell_eve_20p',
+      name: 'EVE INR18650-20P',
+      shortName: 'EVE 20P',
+      brand: 'EVE',
+      size: '18650',
+      capacityMah: 2000,
+      dischargeContA: 30,
+      dischargePulseA: 40,
+      irMin: 11,
+      irMax: 13,
+      irText: '11 – 13 mΩ',
+      voltage: '3.6V / 4.2V / 2.5V',
+      chargeSpec: 'Chuẩn 1A / Nhanh 4A',
+      chemistry: 'INR (Xả siêu cao)',
+      weight: '~44g',
+      cycleLife: '600 – 800 chu kỳ',
+      origin: 'Trung Quốc chính hãng EVE (Vỏ xanh xám)',
+      purposes: ['Máy mài / Cắt tải nặng', 'Khoan / Bắn vít', 'Bù lông / Bê tông'],
+      status: 'available',
+      wrapColor: '#0284c7',
+      image: '',
+      shopNote: 'Chuyên trị tải nặng với chi phí tiết kiệm. Khối 10 cell đạt 4Ah nhưng xả cực khỏe, rất hợp cho anh em thợ dùng máy mài, máy cắt cầm tay.'
+    },
+    {
+      id: 'cell_lishen_2000',
+      name: 'Lishen LR18650LA (Xám 2000mAh)',
+      shortName: 'Lishen Xám 2000',
+      brand: 'Lishen',
+      size: '18650',
+      capacityMah: 2000,
+      dischargeContA: 20,
+      dischargePulseA: 30,
+      irMin: 13,
+      irMax: 15,
+      irText: '13 – 15 mΩ',
+      voltage: '3.6V / 4.2V / 2.5V',
+      chargeSpec: 'Chuẩn 1A / Nhanh 2A',
+      chemistry: 'INR (Xả cao phổ thông)',
+      weight: '~44g',
+      cycleLife: '500 – 600 chu kỳ',
+      origin: 'Trung Quốc chính hãng Lishen (Vỏ xám)',
+      purposes: ['Khoan / Bắn vít', 'Quạt / Đèn / Loa'],
+      status: 'available',
+      wrapColor: '#64748b',
+      image: '',
+      shopNote: 'Lựa chọn ngon - bổ - rẻ được nhiều khách tin dùng nhất cho máy khoan bắn vít phổ thông, pin 5 cell - 10 cell chi phí mềm mà độ ổn định rất tốt.'
+    },
+    {
+      id: 'cell_samsung_40t',
+      name: 'Samsung INR21700-40T',
+      shortName: 'Samsung 40T',
+      brand: 'Samsung',
+      size: '21700',
+      capacityMah: 4000,
+      dischargeContA: 35,
+      dischargePulseA: 45,
+      irMin: 10,
+      irMax: 12,
+      irText: '10 – 12 mΩ',
+      voltage: '3.6V / 4.2V / 2.5V',
+      chargeSpec: 'Chuẩn 2A / Nhanh 6A',
+      chemistry: 'INR (21700 Xả cao)',
+      weight: '~68g',
+      cycleLife: '500 – 800 chu kỳ',
+      origin: 'Hàn Quốc / Malaysia (Vỏ xanh tím nhạt)',
+      purposes: ['Máy mài / Cắt tải nặng', 'Bù lông / Bê tông', 'Khoan / Bắn vít'],
+      status: 'available',
+      wrapColor: '#6366f1',
+      image: '',
+      shopNote: 'Đóng khối 5 cell 21700 gọn nhẹ nhưng dung lượng đạt ngay 4Ah và xả 35A mạnh mẽ. Cực kỳ mát pin khi lắp máy mài, máy đục bê tông pin.'
+    },
+    {
+      id: 'cell_molicel_p42a',
+      name: 'Molicel INR21700-P42A',
+      shortName: 'Molicel P42A',
+      brand: 'Molicel',
+      size: '21700',
+      capacityMah: 4200,
+      dischargeContA: 45,
+      dischargePulseA: 60,
+      irMin: 9,
+      irMax: 11,
+      irText: '9 – 11 mΩ',
+      voltage: '3.6V / 4.2V / 2.5V',
+      chargeSpec: 'Chuẩn 4.2A / Nhanh 8.4A',
+      chemistry: 'INR (Hiệu năng đỉnh cao)',
+      weight: '~67g',
+      cycleLife: '600 – 800 chu kỳ',
+      origin: 'Đài Loan chính hãng Molicel (Vỏ xám trắng)',
+      purposes: ['Máy mài / Cắt tải nặng', 'Bù lông / Bê tông'],
+      status: 'preorder',
+      wrapColor: '#475569',
+      image: '',
+      shopNote: 'Vua dòng xả trong phân khúc 21700 (xả thật 45A liên tục, nội trở siêu thấp dưới 11mΩ). Chuyên đóng pin siêu tải cho máy công cụ hạng nặng và cưa xích pin.'
+    }
+  ];
+
+  const ALL_PURPOSES = [
+    'Khoan / Bắn vít',
+    'Máy mài / Cắt tải nặng',
+    'Bù lông / Bê tông',
+    'Cưa / Bù lông vừa',
+    'Quạt / Đèn / Loa',
+    'Xe điện / Lưu trữ'
+  ];
+
+  const STATUS_META = {
+    available: { label: 'Sẵn hàng đóng', cls: 'ntt-cl-status-ok' },
+    preorder: { label: 'Đặt trước', cls: 'ntt-cl-status-warn' },
+    out: { label: 'Tạm hết hàng', cls: 'ntt-cl-status-out' }
+  };
+
+  // ===== TRẠNG THÁI ỨNG DỤNG =====
+  let cellsList = [];
+  let searchQuery = '';
+  let filterSize = 'ALL';
+  let filterBrand = 'ALL';
+  let filterNeed = 'ALL';
+  let compareIds = [];
+  let activeDetailId = null;
+  let editingCellId = null;
+  let formImageData = '';
+  let deleteConfirmId = null;
+  let deleteResetTimer = null;
+  let cellsEventSource = null;
+  let cellsReconnectTimer = null;
+  let isApplyingCloud = false;
+  let syncStatusText = 'Đang đồng bộ...';
+  let syncStatusKind = 'info';
+
+  // ===== TIỆN ÍCH CƠ BẢN =====
+  function isCustomerMode() {
+    try {
+      if (typeof window.isCustomerPreviewActive !== 'undefined' && window.isCustomerPreviewActive) {
+        return true;
+      }
+      const params = new URLSearchParams(window.location.search);
+      return params.get('khach') === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str === null || str === undefined ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeToast(msg) {
+    try {
+      if (typeof window.showToast === 'function') {
+        window.showToast(msg);
+        return;
+      }
+    } catch (e) {}
+
+    // Toast dự phòng nếu trang chính không có showToast
+    let box = document.getElementById('ntt-cl-fallback-toast');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ntt-cl-fallback-toast';
+      box.className = 'ntt-cl-toast';
+      document.body.appendChild(box);
+    }
+    box.textContent = msg;
+    box.classList.add('show');
+    clearTimeout(box._t);
+    box._t = setTimeout(function () {
+      box.classList.remove('show');
+    }, 2800);
+  }
+
+  function normalizeFirebaseArray(val) {
+    if (val === false || val === null || val === undefined) return [];
+    if (Array.isArray(val)) return val.filter(function (x) { return x && typeof x === 'object'; });
+    if (typeof val === 'object') {
+      return Object.values(val).filter(function (x) { return x && typeof x === 'object'; });
+    }
+    return [];
+  }
+
+  function parseAvgIr(cell) {
+    const minV = parseFloat(cell.irMin);
+    const maxV = parseFloat(cell.irMax);
+    if (!isNaN(minV) && !isNaN(maxV)) return (minV + maxV) / 2;
+    if (!isNaN(minV)) return minV;
+    const m = String(cell.irText || '').match(/(\d+(?:\.\d+)?)/g);
+    if (m && m.length >= 2) return (parseFloat(m[0]) + parseFloat(m[1])) / 2;
+    if (m && m.length === 1) return parseFloat(m[0]);
+    return NaN;
+  }
+
+  function getCellIrDisplay(cell) {
+    if (cell.irText && String(cell.irText).trim()) return String(cell.irText).trim();
+    const minV = parseFloat(cell.irMin);
+    const maxV = parseFloat(cell.irMax);
+    if (!isNaN(minV) && !isNaN(maxV)) return minV + ' – ' + maxV + ' mΩ';
+    if (!isNaN(minV)) return minV + ' mΩ';
+    return 'Đang cập nhật';
+  }
+
+  function cloneDefaults() {
+    return JSON.parse(JSON.stringify(DEFAULT_CELLS));
+  }
+
+  function loadLocalCells() {
+    try {
+      const raw = localStorage.getItem(LOCAL_CELLS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          cellsList = parsed;
+          return;
+        }
+      }
+    } catch (e) {}
+    cellsList = cloneDefaults();
+    saveLocalCellsOnly();
+  }
+
+  function saveLocalCellsOnly() {
+    try {
+      localStorage.setItem(LOCAL_CELLS_KEY, JSON.stringify(cellsList));
+    } catch (e) {}
+    updateHomeEntryCount();
+  }
+
+  // ===== ĐỒNG BỘ FIREBASE BẢO MẬT MỨC 2 (DÙNG CHUNG PHIÊN ĐĂNG NHẬP) =====
+  function getStoredShopAuth() {
+    try {
+      const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && parsed.refreshToken ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function getValidAuthToken(forceRefresh) {
+    const auth = getStoredShopAuth();
+    if (!auth) return null;
+    if (!forceRefresh && auth.idToken && auth.expiresAt && Date.now() < auth.expiresAt - 120000) {
+      return auth.idToken;
+    }
+    try {
+      const res = await fetch(
+        'https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(FIREBASE_API_KEY),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(auth.refreshToken)
+        }
+      );
+      const data = await res.json();
+      if (!res.ok || !data || !data.id_token) return null;
+      const expiresInSec = parseInt(data.expires_in, 10) || 3600;
+      const updated = Object.assign({}, auth, {
+        idToken: data.id_token,
+        refreshToken: data.refresh_token || auth.refreshToken,
+        expiresAt: Date.now() + expiresInSec * 1000
+      });
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(updated));
+      return updated.idToken;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setCellsSyncStatus(text, kind) {
+    syncStatusText = text;
+    syncStatusKind = kind || 'info';
+    const badge = document.getElementById('ntt-cl-sync-badge');
+    if (badge) {
+      badge.textContent = text;
+      badge.className = 'ntt-cl-sync-badge ntt-cl-sync-' + syncStatusKind;
+    }
+  }
+
+  async function syncCellsToFirebase(showNotice) {
+    if (isApplyingCloud || isCustomerMode()) return;
+    try {
+      let token = await getValidAuthToken(false);
+      if (!token) {
+        setCellsSyncStatus('🔒 Chưa đăng nhập Shop (lưu máy)', 'warn');
+        if (showNotice) {
+          safeToast('🔒 Đã lưu trên máy! Hãy đăng nhập Chủ Shop ở cuối Trang chủ để đẩy lên Cloud.');
+        }
+        return;
+      }
+
+      setCellsSyncStatus('Đang đồng bộ...', 'info');
+      const payload = cellsList.length === 0 ? false : cellsList;
+      const buildUrl = function (tk) {
+        return FIREBASE_DB_URL + '/' + FIREBASE_ROOT_NODE + '/' + FIREBASE_CELLS_NODE + '.json?auth=' + encodeURIComponent(tk);
+      };
+
+      let res = await fetch(buildUrl(token), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.status === 401) {
+        token = await getValidAuthToken(true);
+        if (token) {
+          res = await fetch(buildUrl(token), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        }
+      }
+
+      if (res.status === 401 || res.status === 403) {
+        setCellsSyncStatus('🔒 Cần đăng nhập lại Shop', 'warn');
+        if (showNotice) safeToast('🔒 Phiên đăng nhập hết hạn, hãy đăng nhập lại Chủ Shop!');
+        return;
+      }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+
+      const now = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      setCellsSyncStatus('✓ Cloud ' + now, 'ok');
+    } catch (err) {
+      setCellsSyncStatus('Offline (đã lưu máy)', 'err');
+    }
+  }
+
+  function applyCloudCellsData(val) {
+    if (val === undefined) return;
+    // Nếu trên Cloud chưa từng có nhánh cells
+    if (val === null) {
+      if (!isCustomerMode() && getStoredShopAuth()) {
+        // Tự động đẩy danh sách mẫu hiện tại lên Cloud lần đầu
+        syncCellsToFirebase(false);
+      } else {
+        setCellsSyncStatus('Sẵn sàng (dữ liệu mẫu)', 'ok');
+      }
+      return;
+    }
+
+    const list = normalizeFirebaseArray(val);
+    isApplyingCloud = true;
+    try {
+      cellsList = list;
+      saveLocalCellsOnly();
+      renderIfOpen();
+      const now = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      setCellsSyncStatus('✓ Cloud ' + now, 'ok');
+    } finally {
+      isApplyingCloud = false;
+    }
+  }
+
+  async function fetchCellsFromFirebase() {
+    try {
+      const res = await fetch(
+        FIREBASE_DB_URL + '/' + FIREBASE_ROOT_NODE + '/' + FIREBASE_CELLS_NODE + '.json',
+        { cache: 'no-store' }
+      );
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      applyCloudCellsData(data);
+    } catch (e) {
+      setCellsSyncStatus('Offline (dùng dữ liệu máy)', 'err');
+    }
+  }
+
+  function startCellsRealtimeSync() {
+    fetchCellsFromFirebase();
+    if (typeof EventSource === 'undefined') return;
+    if (cellsEventSource) {
+      try { cellsEventSource.close(); } catch (e) {}
+    }
+
+    try {
+      cellsEventSource = new EventSource(
+        FIREBASE_DB_URL + '/' + FIREBASE_ROOT_NODE + '/' + FIREBASE_CELLS_NODE + '.json'
+      );
+
+      cellsEventSource.addEventListener('put', function (ev) {
+        try {
+          const payload = JSON.parse(ev.data);
+          if (!payload) return;
+          if (payload.path === '/') {
+            applyCloudCellsData(payload.data);
+          } else {
+            fetchCellsFromFirebase();
+          }
+        } catch (e) {}
+      });
+
+      cellsEventSource.addEventListener('patch', function () {
+        fetchCellsFromFirebase();
+      });
+
+      cellsEventSource.onerror = function () {
+        try { cellsEventSource.close(); } catch (e) {}
+        cellsEventSource = null;
+        if (cellsReconnectTimer) clearTimeout(cellsReconnectTimer);
+        cellsReconnectTimer = setTimeout(function () {
+          if (navigator.onLine) startCellsRealtimeSync();
+        }, 6000);
+      };
+    } catch (e) {}
+  }
+
+  /**
+   * Gắn móc an toàn vào nút "Đẩy lên Cloud" & "Tải từ Cloud" của firebase-sync.js
+   * để đảm bảo khi bấm Đẩy toàn bộ không bao giờ bị mất nhánh Thư viện Cell Pin.
+   */
+  function hookMainCloudButtons() {
+    if (typeof window.pushAllDataToFirebase === 'function' && !window.pushAllDataToFirebase.__cellsWrapped) {
+      const origPush = window.pushAllDataToFirebase;
+      const wrappedPush = async function () {
+        const res = await origPush.apply(this, arguments);
+        await syncCellsToFirebase(false);
+        return res;
+      };
+      wrappedPush.__cellsWrapped = true;
+      window.pushAllDataToFirebase = wrappedPush;
+    }
+
+    if (typeof window.fetchAllDataFromFirebase === 'function' && !window.fetchAllDataFromFirebase.__cellsWrapped) {
+      const origFetch = window.fetchAllDataFromFirebase;
+      const wrappedFetch = async function () {
+        const res = await origFetch.apply(this, arguments);
+        await fetchCellsFromFirebase();
+        return res;
+      };
+      wrappedFetch.__cellsWrapped = true;
+      window.fetchAllDataFromFirebase = wrappedFetch;
+    }
+  }
+
+  // ===== TẠO ẢNH CELL VECTOR SẮC NÉT KHI CHƯA TẢI ẢNH THẬT =====
+  function buildCellIllustration(cell, large) {
+    if (cell.image && String(cell.image).trim()) {
+      return (
+        '<img src="' + escapeHtml(cell.image) + '" alt="' + escapeHtml(cell.name) + '" ' +
+        'class="ntt-cl-photo' + (large ? ' ntt-cl-photo-lg' : '') + '" loading="lazy" />'
+      );
+    }
+    const wrap = escapeHtml(cell.wrapColor || '#0d9488');
+    const code = escapeHtml(cell.shortName || cell.name || 'CELL');
+    const spec = escapeHtml((cell.capacityMah || 0) + 'mAh • ' + (cell.dischargeContA || 0) + 'A');
+    const size = escapeHtml(cell.size || '18650');
+
+    return (
+      '<div class="ntt-cl-vector-wrap' + (large ? ' ntt-cl-vector-lg' : '') + '">' +
+        '<svg viewBox="0 0 220 110" class="ntt-cl-vector-svg" aria-hidden="true">' +
+          '<defs>' +
+            '<linearGradient id="g_' + escapeHtml(cell.id) + '_' + (large ? 'l' : 's') + '" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>' +
+              '<stop offset="28%" stop-color="' + wrap + '" stop-opacity="1"/>' +
+              '<stop offset="72%" stop-color="' + wrap + '" stop-opacity="1"/>' +
+              '<stop offset="100%" stop-color="#0f172a" stop-opacity="0.45"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<rect x="14" y="28" width="8" height="54" rx="2" fill="#94a3b8"/>' +
+          '<rect x="20" y="22" width="174" height="66" rx="10" fill="' + wrap + '"/>' +
+          '<rect x="20" y="22" width="174" height="66" rx="10" fill="url(#g_' + escapeHtml(cell.id) + '_' + (large ? 'l' : 's') + ')"/>' +
+          '<rect x="192" y="34" width="11" height="42" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/>' +
+          '<rect x="176" y="22" width="6" height="66" fill="#ffffff" fill-opacity="0.35"/>' +
+          '<text x="34" y="48" fill="#ffffff" font-size="13" font-weight="800" font-family="system-ui,sans-serif">' + code.slice(0, 18) + '</text>' +
+          '<text x="34" y="66" fill="#f8fafc" font-size="10.5" font-weight="700" font-family="system-ui,sans-serif" opacity="0.92">' + spec + '</text>' +
+          '<rect x="34" y="72" width="44" height="11" rx="4" fill="#0f172a" fill-opacity="0.28"/>' +
+          '<text x="56" y="80.5" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="system-ui,sans-serif">' + size + '</text>' +
+          '<text x="184" y="59" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900" font-family="system-ui,sans-serif">+</text>' +
+        '</svg>' +
+      '</div>'
+    );
+  }
+
+  // ===== TỰ ĐỘNG NÉN ẢNH CELL PIN NHẸ TÊNH (~25–45KB) =====
+  function compressImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !file.type || !file.type.startsWith('image/')) {
+        reject(new Error('Vui lòng chọn tệp hình ảnh hợp lệ (JPG, PNG, WEBP)!'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = function () { reject(new Error('Không đọc được tệp ảnh!')); };
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onerror = function () { reject(new Error('Ảnh bị lỗi hoặc không hỗ trợ!')); };
+        img.onload = function () {
+          try {
+            const maxDim = 480;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            resolve(dataUrl);
+          } catch (err) {
+            reject(new Error('Lỗi xử lý nén ảnh!'));
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ===== CHÈN CSS RIÊNG BIỆT (HỖ TRỢ SÁNG / TỐI & MỌI MÀN HÌNH) =====
+  function injectStyles() {
+    if (document.getElementById('ntt-cell-lib-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'ntt-cell-lib-styles';
+    style.textContent = `
+      /* ===== THẺ LỐI VÀO 1 TRÊN TRANG CHỦ ===== */
+      .ntt-cl-home-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 16px;
+        padding: 14px 16px;
+        background: linear-gradient(135deg, #0f766e 0%, #0284c7 60%, #1d4ed8 100%);
+        color: #ffffff;
+        box-shadow: 0 8px 20px -6px rgba(2, 132, 199, 0.42);
+        cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
+        user-select: none;
+        width: 100%;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 10px;
+        margin-bottom: 10px;
+      }
+      .ntt-cl-home-card:hover {
+        box-shadow: 0 12px 24px -6px rgba(2, 132, 199, 0.55);
+      }
+      .ntt-cl-home-card:active {
+        transform: scale(0.985);
+      }
+      .ntt-cl-home-card::after {
+        content: '';
+        position: absolute;
+        right: -24px;
+        top: -24px;
+        width: 110px;
+        height: 110px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 70%);
+        pointer-events: none;
+      }
+      .ntt-cl-home-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        flex: 1;
+      }
+      .ntt-cl-home-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+      }
+      .ntt-cl-home-title-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .ntt-cl-home-title {
+        font-size: 14.5px;
+        font-weight: 800;
+        line-height: 1.25;
+        color: #ffffff;
+      }
+      .ntt-cl-home-count {
+        font-size: 10px;
+        font-weight: 800;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+      }
+      .ntt-cl-home-sub {
+        font-size: 11.5px;
+        color: rgba(240, 249, 255, 0.92);
+        margin-top: 2px;
+        line-height: 1.35;
+      }
+      .ntt-cl-home-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 6px;
+      }
+      .ntt-cl-home-chip {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: rgba(15, 23, 42, 0.22);
+        color: #e0f2fe;
+      }
+      .ntt-cl-home-arrow {
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 15px;
+        flex-shrink: 0;
+      }
+
+      /* ===== MÀN HÌNH THƯ VIỆN CELL PIN (FULLSCREEN APP VIEW) ===== */
+      #ntt-cell-lib-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9500;
+        background: #f1f5f9;
+        color: #0f172a;
+        display: none;
+        flex-direction: column;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }
+      #ntt-cell-lib-overlay.open {
+        display: flex;
+        animation: nttClFadeIn 0.18s ease-out;
+      }
+      @keyframes nttClFadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .ntt-cl-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
+        color: #ffffff;
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+      }
+      .ntt-cl-header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .ntt-cl-back-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .ntt-cl-back-btn:active { transform: scale(0.94); }
+      .ntt-cl-header-title {
+        font-size: 15px;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+      .ntt-cl-header-sub {
+        font-size: 11px;
+        color: #bae6fd;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 2px;
+      }
+      .ntt-cl-sync-badge {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 6px;
+      }
+      .ntt-cl-sync-ok { background: rgba(16, 185, 129, 0.25); color: #d1fae5; }
+      .ntt-cl-sync-warn { background: rgba(245, 158, 11, 0.28); color: #fef3c7; }
+      .ntt-cl-sync-err { background: rgba(244, 63, 94, 0.28); color: #ffe4e6; }
+      .ntt-cl-sync-info { background: rgba(56, 189, 248, 0.25); color: #e0f2fe; }
+
+      .ntt-cl-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .ntt-cl-btn-top {
+        height: 34px;
+        padding: 0 11px;
+        border-radius: 10px;
+        border: none;
+        font-size: 11.5px;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: transform 0.12s ease;
+      }
+      .ntt-cl-btn-top:active { transform: scale(0.95); }
+      .ntt-cl-btn-add {
+        background: #10b981;
+        color: #ffffff;
+      }
+      .ntt-cl-btn-compare-top {
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+      }
+
+      /* ===== THÂN CUỘN ===== */
+      .ntt-cl-body {
+        flex: 1;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 12px 12px 92px 12px;
+      }
+      .ntt-cl-container {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+
+      /* ===== TÌM KIẾM & BỘ LỌC ===== */
+      .ntt-cl-filter-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 12px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      }
+      .ntt-cl-search-wrap {
+        position: relative;
+        margin-bottom: 10px;
+      }
+      .ntt-cl-search-input {
+        width: 100%;
+        height: 40px;
+        padding: 0 36px 0 36px;
+        border-radius: 12px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 600;
+        outline: none;
+        box-sizing: border-box;
+      }
+      .ntt-cl-search-input:focus {
+        border-color: #0284c7;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+      }
+      .ntt-cl-search-icon {
+        position: absolute;
+        left: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 14px;
+        opacity: 0.65;
+        pointer-events: none;
+      }
+      .ntt-cl-search-clear {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        border: none;
+        background: #e2e8f0;
+        color: #334155;
+        font-weight: 800;
+        font-size: 13px;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+      .ntt-cl-search-clear.show { display: flex; }
+
+      .ntt-cl-pills-row {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+      }
+      .ntt-cl-pills-row::-webkit-scrollbar { display: none; }
+      .ntt-cl-pills-row + .ntt-cl-pills-row { margin-top: 6px; }
+
+      .ntt-cl-pill {
+        flex-shrink: 0;
+        padding: 5px 11px;
+        border-radius: 999px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: #334155;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.14s ease;
+      }
+      .ntt-cl-pill.active {
+        background: #0284c7;
+        border-color: #0284c7;
+        color: #ffffff;
+      }
+
+      /* ===== LƯỚI THẺ CELL PIN ===== */
+      .ntt-cl-grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 12px;
+      }
+      @media (min-width: 560px) {
+        .ntt-cl-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .ntt-cl-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.14s ease, border-color 0.14s ease;
+      }
+      .ntt-cl-card.selected-compare {
+        border-color: #0284c7;
+        box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25);
+      }
+
+      .ntt-cl-card-media {
+        position: relative;
+        height: 132px;
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        cursor: pointer;
+      }
+      .ntt-cl-photo {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .ntt-cl-photo-lg {
+        width: 100%;
+        max-height: 240px;
+        object-fit: contain;
+        background: #0f172a;
+        border-radius: 14px;
+      }
+      .ntt-cl-vector-wrap {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 18px;
+        box-sizing: border-box;
+      }
+      .ntt-cl-vector-lg {
+        height: 150px;
+        background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+        border-radius: 14px;
+      }
+      .ntt-cl-vector-svg {
+        width: 100%;
+        max-width: 220px;
+        height: auto;
+        filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.18));
+      }
+
+      .ntt-cl-media-badges {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        pointer-events: none;
+      }
+      .ntt-cl-size-badge {
+        background: rgba(15, 23, 42, 0.78);
+        color: #ffffff;
+        font-size: 10.5px;
+        font-weight: 800;
+        padding: 3px 8px;
+        border-radius: 8px;
+        backdrop-filter: blur(4px);
+      }
+      .ntt-cl-status-pill {
+        font-size: 10px;
+        font-weight: 800;
+        padding: 3px 8px;
+        border-radius: 999px;
+      }
+      .ntt-cl-status-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+      .ntt-cl-status-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+      .ntt-cl-status-out { background: #ffe4e6; color: #9f1239; border: 1px solid #fda4af; }
+
+      .ntt-cl-card-body {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+      }
+      .ntt-cl-brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #0284c7;
+      }
+      .ntt-cl-card-name {
+        font-size: 15px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.25;
+        cursor: pointer;
+      }
+      .ntt-cl-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .ntt-cl-metric-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 6px 4px;
+        text-align: center;
+      }
+      .ntt-cl-metric-lbl {
+        font-size: 9.5px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+      }
+      .ntt-cl-metric-val {
+        font-size: 12px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-top: 2px;
+      }
+      .ntt-cl-metric-val.highlight-a { color: #d97706; }
+      .ntt-cl-metric-val.highlight-cap { color: #0284c7; }
+      .ntt-cl-metric-val.highlight-ir { color: #059669; }
+
+      .ntt-cl-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .ntt-cl-tag {
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #dbeafe;
+      }
+
+      .ntt-cl-card-note {
+        font-size: 11.5px;
+        color: #475569;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .ntt-cl-card-actions {
+        margin-top: auto;
+        padding-top: 8px;
+        border-top: 1px solid #f1f5f9;
+        display: flex;
+        gap: 6px;
+      }
+      .ntt-cl-btn {
+        height: 34px;
+        border-radius: 10px;
+        border: none;
+        font-size: 11.5px;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 0 10px;
+        transition: transform 0.12s ease;
+      }
+      .ntt-cl-btn:active { transform: scale(0.96); }
+      .ntt-cl-btn-primary {
+        flex: 1;
+        background: #0284c7;
+        color: #ffffff;
+      }
+      .ntt-cl-btn-outline {
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+      }
+      .ntt-cl-btn-outline.active {
+        background: #e0f2fe;
+        color: #0369a1;
+        border-color: #38bdf8;
+      }
+      .ntt-cl-btn-edit {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fcd34d;
+      }
+      .ntt-cl-btn-danger {
+        background: #ffe4e6;
+        color: #be123c;
+        border: 1px solid #fda4af;
+      }
+
+      /* ===== THANH SO SÁNH NỔI Ở ĐÁY ===== */
+      .ntt-cl-compare-bar {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: 14px;
+        z-index: 9520;
+        max-width: 756px;
+        margin: 0 auto;
+        background: #0f172a;
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 10px 12px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .ntt-cl-compare-bar.show { display: flex; }
+      .ntt-cl-compare-bar-info {
+        font-size: 12px;
+        font-weight: 700;
+        min-width: 0;
+        flex: 1;
+        line-height: 1.35;
+      }
+      .ntt-cl-compare-bar-btns {
+        display: flex;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      /* ===== MODAL CHI TIẾT / SO SÁNH / THÊM SỬA ===== */
+      .ntt-cl-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 9600;
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 0;
+      }
+      @media (min-width: 600px) {
+        .ntt-cl-modal {
+          align-items: center;
+          padding: 16px;
+        }
+      }
+      .ntt-cl-modal.open { display: flex; }
+
+      .ntt-cl-modal-box {
+        width: 100%;
+        max-width: 640px;
+        max-height: 92vh;
+        background: #ffffff;
+        color: #0f172a;
+        border-radius: 20px 20px 0 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+      }
+      @media (min-width: 600px) {
+        .ntt-cl-modal-box { border-radius: 20px; }
+      }
+
+      .ntt-cl-modal-head {
+        padding: 13px 16px;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: #f8fafc;
+      }
+      .ntt-cl-modal-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: #0f172a;
+      }
+      .ntt-cl-modal-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-size: 18px;
+        font-weight: 800;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .ntt-cl-modal-content {
+        padding: 14px 16px 20px 16px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        flex: 1;
+      }
+
+      /* Bảng thông số chi tiết */
+      .ntt-cl-spec-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+        margin-top: 10px;
+      }
+      .ntt-cl-spec-table tr {
+        border-bottom: 1px solid #f1f5f9;
+      }
+      .ntt-cl-spec-table td {
+        padding: 8px 4px;
+        vertical-align: top;
+      }
+      .ntt-cl-spec-table td:first-child {
+        color: #64748b;
+        font-weight: 700;
+        width: 42%;
+      }
+      .ntt-cl-spec-table td:last-child {
+        color: #0f172a;
+        font-weight: 700;
+        text-align: right;
+      }
+
+      .ntt-cl-review-box {
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: 14px;
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+      }
+      .ntt-cl-review-title {
+        font-size: 12px;
+        font-weight: 800;
+        color: #0369a1;
+        margin-bottom: 4px;
+      }
+      .ntt-cl-review-text {
+        font-size: 12.5px;
+        color: #0c4a6e;
+        line-height: 1.5;
+      }
+
+      /* Bảng so sánh 2 cell */
+      .ntt-cl-cmp-selects {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .ntt-cl-select, .ntt-cl-input, .ntt-cl-textarea {
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: #0f172a;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 8px 10px;
+        box-sizing: border-box;
+        outline: none;
+      }
+      .ntt-cl-input:focus, .ntt-cl-select:focus, .ntt-cl-textarea:focus {
+        border-color: #0284c7;
+        background: #ffffff;
+      }
+      .ntt-cl-cmp-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      .ntt-cl-cmp-table th, .ntt-cl-cmp-table td {
+        padding: 8px 6px;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: center;
+        vertical-align: middle;
+      }
+      .ntt-cl-cmp-table th:first-child, .ntt-cl-cmp-table td:first-child {
+        text-align: left;
+        font-weight: 700;
+        color: #64748b;
+        width: 28%;
+      }
+      .ntt-cl-cmp-win {
+        background: #ecfdf5;
+        color: #047857 !important;
+        font-weight: 800 !important;
+        border-radius: 8px;
+      }
+      .ntt-cl-cmp-verdict {
+        margin-top: 12px;
+        padding: 11px 12px;
+        border-radius: 12px;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #065f46;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.5;
+      }
+
+      /* Form thêm / sửa cell */
+      .ntt-cl-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .ntt-cl-form-full { grid-column: 1 / -1; }
+      .ntt-cl-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 800;
+        color: #475569;
+        margin-bottom: 4px;
+      }
+      .ntt-cl-purpose-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .ntt-cl-purpose-chk {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 9px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .ntt-cl-img-preview-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px dashed #94a3b8;
+      }
+      .ntt-cl-img-thumb {
+        width: 74px;
+        height: 74px;
+        border-radius: 10px;
+        object-fit: cover;
+        background: #e2e8f0;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        font-size: 26px;
+      }
+
+      .ntt-cl-empty {
+        text-align: center;
+        padding: 36px 16px;
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px dashed #cbd5e1;
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .ntt-cl-toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%) translateY(16px);
+        background: #0f172a;
+        color: #ffffff;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-size: 12.5px;
+        font-weight: 700;
+        z-index: 99999;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.2s ease;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        max-width: 90vw;
+        text-align: center;
+      }
+      .ntt-cl-toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* ===== HỖ TRỢ CHẾ ĐỘ XƯỞNG TỐI (DARK WORKSHOP MODE) ===== */
+      body.dark #ntt-cell-lib-overlay,
+      html.dark #ntt-cell-lib-overlay,
+      body.dark-mode #ntt-cell-lib-overlay,
+      body.workshop-dark #ntt-cell-lib-overlay {
+        background: #0b1120;
+        color: #f1f5f9;
+      }
+      body.dark .ntt-cl-filter-card,
+      html.dark .ntt-cl-filter-card,
+      body.dark-mode .ntt-cl-filter-card,
+      body.workshop-dark .ntt-cl-filter-card,
+      body.dark .ntt-cl-card,
+      html.dark .ntt-cl-card,
+      body.dark-mode .ntt-cl-card,
+      body.workshop-dark .ntt-cl-card,
+      body.dark .ntt-cl-modal-box,
+      html.dark .ntt-cl-modal-box,
+      body.dark-mode .ntt-cl-modal-box,
+      body.workshop-dark .ntt-cl-modal-box,
+      body.dark .ntt-cl-empty,
+      html.dark .ntt-cl-empty,
+      body.dark-mode .ntt-cl-empty,
+      body.workshop-dark .ntt-cl-empty {
+        background: #1e293b;
+        border-color: #334155;
+        color: #f1f5f9;
+      }
+      body.dark .ntt-cl-modal-head,
+      html.dark .ntt-cl-modal-head,
+      body.dark-mode .ntt-cl-modal-head,
+      body.workshop-dark .ntt-cl-modal-head {
+        background: #0f172a;
+        border-color: #334155;
+      }
+      body.dark .ntt-cl-card-name,
+      html.dark .ntt-cl-card-name,
+      body.dark-mode .ntt-cl-card-name,
+      body.workshop-dark .ntt-cl-card-name,
+      body.dark .ntt-cl-modal-title,
+      html.dark .ntt-cl-modal-title,
+      body.dark-mode .ntt-cl-modal-title,
+      body.workshop-dark .ntt-cl-modal-title,
+      body.dark .ntt-cl-metric-val,
+      html.dark .ntt-cl-metric-val,
+      body.dark-mode .ntt-cl-metric-val,
+      body.workshop-dark .ntt-cl-metric-val,
+      body.dark .ntt-cl-spec-table td:last-child,
+      html.dark .ntt-cl-spec-table td:last-child,
+      body.dark-mode .ntt-cl-spec-table td:last-child,
+      body.workshop-dark .ntt-cl-spec-table td:last-child {
+        color: #f8fafc;
+      }
+      body.dark .ntt-cl-metric-box,
+      html.dark .ntt-cl-metric-box,
+      body.dark-mode .ntt-cl-metric-box,
+      body.workshop-dark .ntt-cl-metric-box,
+      body.dark .ntt-cl-search-input,
+      html.dark .ntt-cl-search-input,
+      body.dark-mode .ntt-cl-search-input,
+      body.workshop-dark .ntt-cl-search-input,
+      body.dark .ntt-cl-input,
+      html.dark .ntt-cl-input,
+      body.dark-mode .ntt-cl-input,
+      body.workshop-dark .ntt-cl-input,
+      body.dark .ntt-cl-select,
+      html.dark .ntt-cl-select,
+      body.dark-mode .ntt-cl-select,
+      body.workshop-dark .ntt-cl-select,
+      body.dark .ntt-cl-textarea,
+      html.dark .ntt-cl-textarea,
+      body.dark-mode .ntt-cl-textarea,
+      body.workshop-dark .ntt-cl-textarea,
+      body.dark .ntt-cl-pill,
+      html.dark .ntt-cl-pill,
+      body.dark-mode .ntt-cl-pill,
+      body.workshop-dark .ntt-cl-pill,
+      body.dark .ntt-cl-purpose-chk,
+      html.dark .ntt-cl-purpose-chk,
+      body.dark-mode .ntt-cl-purpose-chk,
+      body.workshop-dark .ntt-cl-purpose-chk {
+        background: #0f172a;
+        border-color: #334155;
+        color: #e2e8f0;
+      }
+      body.dark .ntt-cl-card-media,
+      html.dark .ntt-cl-card-media,
+      body.dark-mode .ntt-cl-card-media,
+      body.workshop-dark .ntt-cl-card-media {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      }
+      body.dark .ntt-cl-card-note,
+      html.dark .ntt-cl-card-note,
+      body.dark-mode .ntt-cl-card-note,
+      body.workshop-dark .ntt-cl-card-note {
+        color: #cbd5e1;
+      }
+      body.dark .ntt-cl-btn-outline,
+      html.dark .ntt-cl-btn-outline,
+      body.dark-mode .ntt-cl-btn-outline,
+      body.workshop-dark .ntt-cl-btn-outline {
+        background: #0f172a;
+        color: #e2e8f0;
+        border-color: #475569;
+      }
+      body.dark .ntt-cl-review-box,
+      html.dark .ntt-cl-review-box,
+      body.dark-mode .ntt-cl-review-box,
+      body.workshop-dark .ntt-cl-review-box {
+        background: rgba(2, 132, 199, 0.16);
+        border-color: rgba(56, 189, 248, 0.35);
+      }
+      body.dark .ntt-cl-review-title,
+      html.dark .ntt-cl-review-title,
+      body.dark-mode .ntt-cl-review-title,
+      body.workshop-dark .ntt-cl-review-title {
+        color: #7dd3fc;
+      }
+      body.dark .ntt-cl-review-text,
+      html.dark .ntt-cl-review-text,
+      body.dark-mode .ntt-cl-review-text,
+      body.workshop-dark .ntt-cl-review-text {
+        color: #e0f2fe;
+      }
+      body.dark .ntt-cl-cmp-win,
+      html.dark .ntt-cl-cmp-win,
+      body.dark-mode .ntt-cl-cmp-win,
+      body.workshop-dark .ntt-cl-cmp-win {
+        background: rgba(16, 185, 129, 0.22);
+        color: #6ee7b7 !important;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // ===== CHÈN LỐI VÀO 1 (THẺ NỔI BẬT NGAY TẠI TRANG CHỦ) =====
+  function findHomeViewContainer() {
+    // 1. Kiểm tra các ID phổ biến của màn hình Trang chủ
+    const candidateIds = ['mode-home', 'view-home', 'panel-home', 'tab-home', 'section-home', 'home-section', 'home-view', 'home-panel'];
+    for (let i = 0; i < candidateIds.length; i++) {
+      const el = document.getElementById(candidateIds[i]);
+      if (el) return el;
+    }
+
+    // 2. Dò ngược từ mục Tiện ích & Bảo mật (#ai-config-status-text luôn nằm trong Trang chủ)
+    const aiEl = document.getElementById('ai-config-status-text');
+    if (aiEl) {
+      const utilSec = aiEl.closest('section');
+      if (utilSec && utilSec.parentElement && utilSec.parentElement !== document.body) {
+        return utilSec.parentElement;
+      }
+    }
+
+    // 3. Dự phòng: chọn phần tử <main>
+    return document.querySelector('main') || document.body;
+  }
+
+  function injectHomeEntryCard() {
+    if (document.getElementById('ntt-cl-home-entry')) return;
+
+    const homeContainer = findHomeViewContainer();
+    if (!homeContainer) return;
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.id = 'ntt-cl-home-entry';
+    card.className = 'ntt-cl-home-card';
+    card.innerHTML =
+      '<div class="ntt-cl-home-left">' +
+        '<div class="ntt-cl-home-icon">🔋</div>' +
+        '<div style="min-width:0;flex:1;">' +
+          '<div class="ntt-cl-home-title-row">' +
+            '<span class="ntt-cl-home-title">Thư viện Thông tin Cell Pin</span>' +
+            '<span id="ntt-cl-home-count" class="ntt-cl-home-count">' + cellsList.length + ' mẫu</span>' +
+          '</div>' +
+          '<div class="ntt-cl-home-sub">Tra cứu dung lượng, dòng xả, nội trở, ảnh thật & so sánh 2 cell</div>' +
+          '<div class="ntt-cl-home-chips">' +
+            '<span class="ntt-cl-home-chip">18650 / 21700</span>' +
+            '<span class="ntt-cl-home-chip">Samsung • EVE • Sony</span>' +
+            '<span class="ntt-cl-home-chip">⚖️ So sánh trực tiếp</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ntt-cl-home-arrow">›</div>';
+
+    card.addEventListener('click', function () {
+      openCellLibrary();
+    });
+
+    // Chèn ngay sau khối đầu tiên (thường là banner thông tin Shop / menu nhanh đầu Trang chủ)
+    // để người dùng mở App lên là thấy nổi bật ngay mà không che tiêu đề Shop
+    const children = Array.from(homeContainer.children).filter(function (c) {
+      return c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE';
+    });
+
+    if (children.length >= 2) {
+      // Nếu phần tử thứ 2 là lưới nút nhanh trên Trang chủ, đặt ngay sau nó (vị trí đẹp nhất)
+      const second = children[1];
+      if (second && second.nextSibling) {
+        homeContainer.insertBefore(card, second.nextSibling);
+      } else {
+        homeContainer.insertBefore(card, children[1]);
+      }
+    } else if (children.length === 1) {
+      homeContainer.appendChild(card);
+    } else {
+      homeContainer.prepend(card);
+    }
+  }
+
+  function updateHomeEntryCount() {
+    const el = document.getElementById('ntt-cl-home-count');
+    if (el) {
+      el.textContent = cellsList.length + ' mẫu';
+    }
+  }
+
+  // ===== KHỞI TẠO KHUNG GIAO DIỆN THƯ VIỆN =====
+  function ensureLibraryOverlay() {
+    if (document.getElementById('ntt-cell-lib-overlay')) return;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'ntt-cell-lib-overlay';
+    overlay.innerHTML =
+      '<header class="ntt-cl-header">' +
+        '<div class="ntt-cl-header-left">' +
+          '<button type="button" id="ntt-cl-close-btn" class="ntt-cl-back-btn" title="Quay lại Trang chủ">←</button>' +
+          '<div style="min-width:0;">' +
+            '<div class="ntt-cl-header-title">🔋 Thư viện Cell Pin</div>' +
+            '<div class="ntt-cl-header-sub">' +
+              '<span id="ntt-cl-total-count">0 mẫu cell</span>' +
+              '<span id="ntt-cl-sync-badge" class="ntt-cl-sync-badge ntt-cl-sync-info">Đang đồng bộ...</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ntt-cl-header-actions">' +
+          '<button type="button" id="ntt-cl-top-compare-btn" class="ntt-cl-btn-top ntt-cl-btn-compare-top">⚖️ So sánh</button>' +
+          '<button type="button" id="ntt-cl-top-add-btn" class="ntt-cl-btn-top ntt-cl-btn-add" style="display:none;">➕ Thêm cell</button>' +
+        '</div>' +
+      '</header>' +
+
+      '<div class="ntt-cl-body">' +
+        '<div class="ntt-cl-container">' +
+          '<div class="ntt-cl-filter-card">' +
+            '<div class="ntt-cl-search-wrap">' +
+              '<span class="ntt-cl-search-icon">🔍</span>' +
+              '<input type="text" id="ntt-cl-search" class="ntt-cl-search-input" placeholder="Tìm Samsung 25R, EVE 25P, VTC6, máy mài, 21700..." />' +
+              '<button type="button" id="ntt-cl-search-clear" class="ntt-cl-search-clear" title="Xóa từ khóa">×</button>' +
+            '</div>' +
+            '<div id="ntt-cl-size-pills" class="ntt-cl-pills-row"></div>' +
+            '<div id="ntt-cl-brand-pills" class="ntt-cl-pills-row"></div>' +
+            '<div id="ntt-cl-need-pills" class="ntt-cl-pills-row"></div>' +
+          '</div>' +
+          '<div id="ntt-cl-grid" class="ntt-cl-grid"></div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div id="ntt-cl-compare-bar" class="ntt-cl-compare-bar">' +
+        '<div id="ntt-cl-compare-bar-text" class="ntt-cl-compare-bar-info"></div>' +
+        '<div class="ntt-cl-compare-bar-btns">' +
+          '<button type="button" id="ntt-cl-compare-clear" class="ntt-cl-btn" style="background:rgba(255,255,255,0.14);color:#fff;">Hủy</button>' +
+          '<button type="button" id="ntt-cl-compare-go" class="ntt-cl-btn" style="background:#0ea5e9;color:#fff;">So sánh ngay</button>' +
+        '</div>' +
+      '</div>' +
+
+      // Modal Chi tiết Cell
+      '<div id="ntt-cl-modal-detail" class="ntt-cl-modal">' +
+        '<div class="ntt-cl-modal-box">' +
+          '<div class="ntt-cl-modal-head">' +
+            '<div id="ntt-cl-detail-title" class="ntt-cl-modal-title">Chi tiết Cell Pin</div>' +
+            '<button type="button" id="ntt-cl-detail-close" class="ntt-cl-modal-close">×</button>' +
+          '</div>' +
+          '<div id="ntt-cl-detail-body" class="ntt-cl-modal-content"></div>' +
+        '</div>' +
+      '</div>' +
+
+      // Modal So sánh 2 Cell
+      '<div id="ntt-cl-modal-compare" class="ntt-cl-modal">' +
+        '<div class="ntt-cl-modal-box">' +
+          '<div class="ntt-cl-modal-head">' +
+            '<div class="ntt-cl-modal-title">⚖️ So sánh 2 Cell Pin</div>' +
+            '<button type="button" id="ntt-cl-compare-close" class="ntt-cl-modal-close">×</button>' +
+          '</div>' +
+          '<div id="ntt-cl-compare-body" class="ntt-cl-modal-content"></div>' +
+        '</div>' +
+      '</div>' +
+
+      // Modal Thêm / Sửa Cell (Chỉ Shop)
+      '<div id="ntt-cl-modal-form" class="ntt-cl-modal">' +
+        '<div class="ntt-cl-modal-box">' +
+          '<div class="ntt-cl-modal-head">' +
+            '<div id="ntt-cl-form-title" class="ntt-cl-modal-title">➕ Thêm Cell Pin mới</div>' +
+            '<button type="button" id="ntt-cl-form-close" class="ntt-cl-modal-close">×</button>' +
+          '</div>' +
+          '<div id="ntt-cl-form-body" class="ntt-cl-modal-content"></div>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+    bindOverlayEvents();
+  }
+
+  function bindOverlayEvents() {
+    document.getElementById('ntt-cl-close-btn').addEventListener('click', closeCellLibrary);
+
+    const searchInput = document.getElementById('ntt-cl-search');
+    const clearBtn = document.getElementById('ntt-cl-search-clear');
+    searchInput.addEventListener('input', function () {
+      searchQuery = searchInput.value || '';
+      clearBtn.classList.toggle('show', searchQuery.trim().length > 0);
+      renderCellsGrid();
+    });
+    clearBtn.addEventListener('click', function () {
+      searchQuery = '';
+      searchInput.value = '';
+      clearBtn.classList.remove('show');
+      renderCellsGrid();
+      searchInput.focus();
+    });
+
+    document.getElementById('ntt-cl-top-compare-btn').addEventListener('click', function () {
+      openCompareModal();
+    });
+    document.getElementById('ntt-cl-top-add-btn').addEventListener('click', function () {
+      openCellFormModal(null);
+    });
+    document.getElementById('ntt-cl-compare-clear').addEventListener('click', function () {
+      compareIds = [];
+      updateCompareBar();
+      renderCellsGrid();
+    });
+    document.getElementById('ntt-cl-compare-go').addEventListener('click', function () {
+      openCompareModal();
+    });
+
+    // Đóng các modal con khi bấm X hoặc nền mờ
+    [
+      { modalId: 'ntt-cl-modal-detail', closeId: 'ntt-cl-detail-close' },
+      { modalId: 'ntt-cl-modal-compare', closeId: 'ntt-cl-compare-close' },
+      { modalId: 'ntt-cl-modal-form', closeId: 'ntt-cl-form-close' }
+    ].forEach(function (m) {
+      const modal = document.getElementById(m.modalId);
+      const btn = document.getElementById(m.closeId);
+      btn.addEventListener('click', function () { modal.classList.remove('open'); });
+      modal.addEventListener('click', function (ev) {
+        if (ev.target === modal) modal.classList.remove('open');
+      });
+    });
+  }
+
+  // ===== MỞ / ĐÓNG THƯ VIỆN =====
+  function openCellLibrary() {
+    ensureLibraryOverlay();
+    const overlay = document.getElementById('ntt-cell-lib-overlay');
+    const addBtn = document.getElementById('ntt-cl-top-add-btn');
+    if (addBtn) {
+      addBtn.style.display = isCustomerMode() ? 'none' : 'inline-flex';
+    }
+    setCellsSyncStatus(syncStatusText, syncStatusKind);
+    renderFilters();
+    renderCellsGrid();
+    updateCompareBar();
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeCellLibrary() {
+    const overlay = document.getElementById('ntt-cell-lib-overlay');
+    if (overlay) overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function renderIfOpen() {
+    const overlay = document.getElementById('ntt-cell-lib-overlay');
+    if (!overlay || !overlay.classList.contains('open')) return;
+    renderFilters();
+    renderCellsGrid();
+    updateCompareBar();
+    const detailModal = document.getElementById('ntt-cl-modal-detail');
+    if (detailModal && detailModal.classList.contains('open') && activeDetailId) {
+      const stillExists = cellsList.some(function (c) { return c.id === activeDetailId; });
+      if (stillExists) {
+        openDetailModal(activeDetailId);
+      } else {
+        detailModal.classList.remove('open');
+      }
+    }
+  }
+
+  // ===== RENDER BỘ LỌC =====
+  function renderFilters() {
+    const sizeRow = document.getElementById('ntt-cl-size-pills');
+    const brandRow = document.getElementById('ntt-cl-brand-pills');
+    const needRow = document.getElementById('ntt-cl-need-pills');
+    if (!sizeRow || !brandRow || !needRow) return;
+
+    const sizes = ['ALL'];
+    const brands = ['ALL'];
+    cellsList.forEach(function (c) {
+      if (c.size && sizes.indexOf(c.size) === -1) sizes.push(c.size);
+      if (c.brand && brands.indexOf(c.brand) === -1) brands.push(c.brand);
+    });
+
+    sizeRow.innerHTML = sizes.map(function (s) {
+      const label = s === 'ALL' ? '📏 Mọi kích thước' : 'Size ' + s;
+      return '<button type="button" class="ntt-cl-pill' + (filterSize === s ? ' active' : '') + '" data-size="' + escapeHtml(s) + '">' + escapeHtml(label) + '</button>';
+    }).join('');
+
+    brandRow.innerHTML = brands.map(function (b) {
+      const label = b === 'ALL' ? '🏭 Tất cả hãng' : b;
+      return '<button type="button" class="ntt-cl-pill' + (filterBrand === b ? ' active' : '') + '" data-brand="' + escapeHtml(b) + '">' + escapeHtml(label) + '</button>';
+    }).join('');
+
+    const needs = [
+      { key: 'ALL', label: '⚡ Mọi nhu cầu' },
+      { key: 'HIGH_DISCHARGE', label: '🔥 Xả siêu cao (≥30A • Máy mài/Cắt)' },
+      { key: 'BALANCED', label: '🔧 Cân bằng (20–25A • Khoan/Vít)' },
+      { key: 'HIGH_CAP', label: '🔋 Dung lượng cao (≥3000mAh)' }
+    ];
+    needRow.innerHTML = needs.map(function (n) {
+      return '<button type="button" class="ntt-cl-pill' + (filterNeed === n.key ? ' active' : '') + '" data-need="' + n.key + '">' + n.label + '</button>';
+    }).join('');
+
+    sizeRow.querySelectorAll('[data-size]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        filterSize = btn.getAttribute('data-size');
+        renderFilters();
+        renderCellsGrid();
+      });
+    });
+    brandRow.querySelectorAll('[data-brand]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        filterBrand = btn.getAttribute('data-brand');
+        renderFilters();
+        renderCellsGrid();
+      });
+    });
+    needRow.querySelectorAll('[data-need]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        filterNeed = btn.getAttribute('data-need');
+        renderFilters();
+        renderCellsGrid();
+      });
+    });
+  }
+
+  function getFilteredCells() {
+    const q = searchQuery.trim().toLowerCase();
+    return cellsList.filter(function (c) {
+      if (filterSize !== 'ALL' && c.size !== filterSize) return false;
+      if (filterBrand !== 'ALL' && c.brand !== filterBrand) return false;
+      if (filterNeed === 'HIGH_DISCHARGE' && (parseFloat(c.dischargeContA) || 0) < 30) return false;
+      if (filterNeed === 'BALANCED') {
+        const a = parseFloat(c.dischargeContA) || 0;
+        if (a < 15 || a > 25) return false;
+      }
+      if (filterNeed === 'HIGH_CAP' && (parseFloat(c.capacityMah) || 0) < 3000) return false;
+
+      if (q) {
+        const haystack = [
+          c.name, c.shortName, c.brand, c.size, c.origin, c.shopNote,
+          (c.purposes || []).join(' '),
+          String(c.capacityMah || ''),
+          String(c.dischargeContA || '') + 'a'
+        ].join(' ').toLowerCase();
+        if (haystack.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  // ===== RENDER DANH SÁCH THẺ CELL PIN =====
+  function renderCellsGrid() {
+    const grid = document.getElementById('ntt-cl-grid');
+    const countEl = document.getElementById('ntt-cl-total-count');
+    if (!grid) return;
+
+    const filtered = getFilteredCells();
+    if (countEl) {
+      countEl.textContent = filtered.length + '/' + cellsList.length + ' mẫu cell';
+    }
+
+    if (filtered.length === 0) {
+      grid.innerHTML =
+        '<div class="ntt-cl-empty" style="grid-column:1/-1;">' +
+          '<div style="font-size:28px;margin-bottom:6px;">🔎</div>' +
+          '<div>Không tìm thấy cell pin nào khớp bộ lọc hiện tại.</div>' +
+          '<button type="button" id="ntt-cl-reset-filters" class="ntt-cl-btn ntt-cl-btn-primary" style="margin-top:10px;">Hiện tất cả Cell Pin</button>' +
+        '</div>';
+      const resetBtn = document.getElementById('ntt-cl-reset-filters');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          searchQuery = '';
+          filterSize = 'ALL';
+          filterBrand = 'ALL';
+          filterNeed = 'ALL';
+          const input = document.getElementById('ntt-cl-search');
+          if (input) input.value = '';
+          const clr = document.getElementById('ntt-cl-search-clear');
+          if (clr) clr.classList.remove('show');
+          renderFilters();
+          renderCellsGrid();
+        });
+      }
+      return;
+    }
+
+    const isShop = !isCustomerMode();
+
+    grid.innerHTML = filtered.map(function (cell) {
+      const st = STATUS_META[cell.status] || STATUS_META.available;
+      const isSelected = compareIds.indexOf(cell.id) !== -1;
+      const tagsHtml = (cell.purposes || []).slice(0, 3).map(function (p) {
+        return '<span class="ntt-cl-tag">' + escapeHtml(p) + '</span>';
+      }).join('');
+
+      return (
+        '<article class="ntt-cl-card' + (isSelected ? ' selected-compare' : '') + '">' +
+          '<div class="ntt-cl-card-media" data-open-detail="' + escapeHtml(cell.id) + '">' +
+            buildCellIllustration(cell, false) +
+            '<div class="ntt-cl-media-badges">' +
+              '<span class="ntt-cl-size-badge">' + escapeHtml(cell.size || '18650') + '</span>' +
+              '<span class="ntt-cl-status-pill ' + st.cls + '">' + escapeHtml(st.label) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ntt-cl-card-body">' +
+            '<div class="ntt-cl-brand-row">' +
+              '<span>' + escapeHtml(cell.brand || 'Chính hãng') + '</span>' +
+              '<span style="color:#64748b;font-weight:700;">' + escapeHtml(cell.chemistry || 'INR') + '</span>' +
+            '</div>' +
+            '<div class="ntt-cl-card-name" data-open-detail="' + escapeHtml(cell.id) + '">' + escapeHtml(cell.name) + '</div>' +
+            '<div class="ntt-cl-metrics">' +
+              '<div class="ntt-cl-metric-box">' +
+                '<div class="ntt-cl-metric-lbl">Dung lượng</div>' +
+                '<div class="ntt-cl-metric-val highlight-cap">' + escapeHtml(cell.capacityMah || 0) + ' mAh</div>' +
+              '</div>' +
+              '<div class="ntt-cl-metric-box">' +
+                '<div class="ntt-cl-metric-lbl">Xả liên tục</div>' +
+                '<div class="ntt-cl-metric-val highlight-a">' + escapeHtml(cell.dischargeContA || 0) + 'A</div>' +
+              '</div>' +
+              '<div class="ntt-cl-metric-box">' +
+                '<div class="ntt-cl-metric-lbl">Nội trở</div>' +
+                '<div class="ntt-cl-metric-val highlight-ir">' + escapeHtml(getCellIrDisplay(cell)) + '</div>' +
+              '</div>' +
+            '</div>' +
+            (tagsHtml ? '<div class="ntt-cl-tags">' + tagsHtml + '</div>' : '') +
+            (cell.shopNote ? '<div class="ntt-cl-card-note">💬 ' + escapeHtml(cell.shopNote) + '</div>' : '') +
+            '<div class="ntt-cl-card-actions">' +
+              '<button type="button" class="ntt-cl-btn ntt-cl-btn-primary" data-open-detail="' + escapeHtml(cell.id) + '">Xem chi tiết</button>' +
+              '<button type="button" class="ntt-cl-btn ntt-cl-btn-outline' + (isSelected ? ' active' : '') + '" data-toggle-compare="' + escapeHtml(cell.id) + '">' +
+                (isSelected ? '✓ Đã chọn' : '⚖️ So sánh') +
+              '</button>' +
+              (isShop ? '<button type="button" class="ntt-cl-btn ntt-cl-btn-edit" data-edit-cell="' + escapeHtml(cell.id) + '" title="Chỉnh sửa">✏️</button>' : '') +
+            '</div>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+
+    grid.querySelectorAll('[data-open-detail]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        openDetailModal(el.getAttribute('data-open-detail'));
+      });
+    });
+    grid.querySelectorAll('[data-toggle-compare]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        toggleCompareCell(el.getAttribute('data-toggle-compare'));
+      });
+    });
+    grid.querySelectorAll('[data-edit-cell]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        openCellFormModal(el.getAttribute('data-edit-cell'));
+      });
+    });
+  }
+
+  // ===== CHỌN & SO SÁNH 2 CELL =====
+  function toggleCompareCell(cellId) {
+    const idx = compareIds.indexOf(cellId);
+    if (idx !== -1) {
+      compareIds.splice(idx, 1);
+    } else {
+      if (compareIds.length >= 2) {
+        compareIds.shift();
+      }
+      compareIds.push(cellId);
+    }
+    updateCompareBar();
+    renderCellsGrid();
+  }
+
+  function updateCompareBar() {
+    const bar = document.getElementById('ntt-cl-compare-bar');
+    const txt = document.getElementById('ntt-cl-compare-bar-text');
+    const topBtn = document.getElementById('ntt-cl-top-compare-btn');
+    if (!bar || !txt) return;
+
+    // Loại bỏ ID không còn tồn tại
+    compareIds = compareIds.filter(function (id) {
+      return cellsList.some(function (c) { return c.id === id; });
+    });
+
+    if (topBtn) {
+      topBtn.textContent = compareIds.length > 0 ? ('⚖️ So sánh (' + compareIds.length + ')') : '⚖️ So sánh';
+    }
+
+    if (compareIds.length === 0) {
+      bar.classList.remove('show');
+      return;
+    }
+
+    const names = compareIds.map(function (id) {
+      const c = cellsList.find(function (x) { return x.id === id; });
+      return c ? (c.shortName || c.name) : '';
+    });
+
+    if (compareIds.length === 1) {
+      txt.innerHTML = '⚖️ Đã chọn <strong>' + escapeHtml(names[0]) + '</strong> — chọn thêm 1 cell nữa để so sánh!';
+    } else {
+      txt.innerHTML = '⚖️ <strong>' + escapeHtml(names[0]) + '</strong> vs <strong>' + escapeHtml(names[1]) + '</strong>';
+    }
+    bar.classList.add('show');
+  }
+
+  // ===== MODAL CHI TIẾT CELL PIN =====
+  function openDetailModal(cellId) {
+    const cell = cellsList.find(function (c) { return c.id === cellId; });
+    if (!cell) return;
+    activeDetailId = cellId;
+    deleteConfirmId = null;
+
+    const modal = document.getElementById('ntt-cl-modal-detail');
+    const titleEl = document.getElementById('ntt-cl-detail-title');
+    const bodyEl = document.getElementById('ntt-cl-detail-body');
+    const st = STATUS_META[cell.status] || STATUS_META.available;
+    const isShop = !isCustomerMode();
+    const isSelected = compareIds.indexOf(cell.id) !== -1;
+
+    titleEl.textContent = cell.name;
+
+    const tagsHtml = (cell.purposes || []).map(function (p) {
+      return '<span class="ntt-cl-tag">' + escapeHtml(p) + '</span>';
+    }).join('');
+
+    bodyEl.innerHTML =
+      '<div style="position:relative;margin-bottom:12px;">' +
+        buildCellIllustration(cell, true) +
+        '<div class="ntt-cl-media-badges">' +
+          '<span class="ntt-cl-size-badge">' + escapeHtml(cell.size || '18650') + ' • ' + escapeHtml(cell.brand || '') + '</span>' +
+          '<span class="ntt-cl-status-pill ' + st.cls + '">' + escapeHtml(st.label) + '</span>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="ntt-cl-metrics" style="margin-bottom:10px;">' +
+        '<div class="ntt-cl-metric-box" style="padding:10px 6px;">' +
+          '<div class="ntt-cl-metric-lbl">Dung lượng</div>' +
+          '<div class="ntt-cl-metric-val highlight-cap" style="font-size:14.5px;">' + escapeHtml(cell.capacityMah || 0) + ' mAh</div>' +
+        '</div>' +
+        '<div class="ntt-cl-metric-box" style="padding:10px 6px;">' +
+          '<div class="ntt-cl-metric-lbl">Xả liên tục</div>' +
+          '<div class="ntt-cl-metric-val highlight-a" style="font-size:14.5px;">' + escapeHtml(cell.dischargeContA || 0) + 'A</div>' +
+        '</div>' +
+        '<div class="ntt-cl-metric-box" style="padding:10px 6px;">' +
+          '<div class="ntt-cl-metric-lbl">Nội trở chuẩn</div>' +
+          '<div class="ntt-cl-metric-val highlight-ir" style="font-size:13.5px;">' + escapeHtml(getCellIrDisplay(cell)) + '</div>' +
+        '</div>' +
+      '</div>' +
+
+      (tagsHtml ? '<div style="margin-bottom:8px;"><div class="ntt-cl-label">Phù hợp với máy:</div><div class="ntt-cl-tags">' + tagsHtml + '</div></div>' : '') +
+
+      '<table class="ntt-cl-spec-table">' +
+        '<tr><td>Hãng sản xuất</td><td>' + escapeHtml(cell.brand || '—') + '</td></tr>' +
+        '<tr><td>Kích thước chuẩn</td><td>' + escapeHtml(cell.size || '—') + '</td></tr>' +
+        '<tr><td>Dòng xả tức thời (Max)</td><td>' + (cell.dischargePulseA ? escapeHtml(cell.dischargePulseA) + 'A' : '—') + '</td></tr>' +
+        '<tr><td>Điện áp (Danh định/Đầy/Ngắt)</td><td>' + escapeHtml(cell.voltage || '3.6V / 4.2V / 2.5V') + '</td></tr>' +
+        '<tr><td>Dòng sạc chuẩn / nhanh</td><td>' + escapeHtml(cell.chargeSpec || '—') + '</td></tr>' +
+        '<tr><td>Hóa học cell</td><td>' + escapeHtml(cell.chemistry || 'INR') + '</td></tr>' +
+        '<tr><td>Trọng lượng</td><td>' + escapeHtml(cell.weight || '—') + '</td></tr>' +
+        '<tr><td>Tuổi thọ chu kỳ</td><td>' + escapeHtml(cell.cycleLife || '—') + '</td></tr>' +
+        '<tr><td>Xuất xứ & nhận biết</td><td>' + escapeHtml(cell.origin || '—') + '</td></tr>' +
+      '</table>' +
+
+      (cell.shopNote
+        ? '<div class="ntt-cl-review-box">' +
+            '<div class="ntt-cl-review-title">⭐ Đánh giá thực tế từ NTT Store</div>' +
+            '<div class="ntt-cl-review-text">' + escapeHtml(cell.shopNote) + '</div>' +
+          '</div>'
+        : '') +
+
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">' +
+        '<button type="button" id="ntt-cl-detail-zalo" class="ntt-cl-btn ntt-cl-btn-primary" style="flex:1;min-width:170px;height:40px;">💬 Hỏi đóng pin cell này</button>' +
+        '<button type="button" id="ntt-cl-detail-cmp" class="ntt-cl-btn ntt-cl-btn-outline' + (isSelected ? ' active' : '') + '" style="height:40px;">' + (isSelected ? '✓ Đã chọn so sánh' : '⚖️ So sánh') + '</button>' +
+      '</div>' +
+
+      (isShop
+        ? '<div style="display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;">' +
+            '<button type="button" id="ntt-cl-detail-edit" class="ntt-cl-btn ntt-cl-btn-edit" style="flex:1;height:38px;">✏️ Sửa thông tin</button>' +
+            '<button type="button" id="ntt-cl-detail-delete" class="ntt-cl-btn ntt-cl-btn-danger" style="flex:1;height:38px;">🗑️ Xóa cell này</button>' +
+          '</div>'
+        : '');
+
+    document.getElementById('ntt-cl-detail-zalo').addEventListener('click', function () {
+      consultViaZalo(cell);
+    });
+    document.getElementById('ntt-cl-detail-cmp').addEventListener('click', function () {
+      toggleCompareCell(cell.id);
+      openDetailModal(cell.id);
+    });
+
+    if (isShop) {
+      document.getElementById('ntt-cl-detail-edit').addEventListener('click', function () {
+        modal.classList.remove('open');
+        openCellFormModal(cell.id);
+      });
+      const delBtn = document.getElementById('ntt-cl-detail-delete');
+      delBtn.addEventListener('click', function () {
+        if (deleteConfirmId !== cell.id) {
+          deleteConfirmId = cell.id;
+          delBtn.textContent = '⚠️ Bấm lại để xác nhận xóa';
+          clearTimeout(deleteResetTimer);
+          deleteResetTimer = setTimeout(function () {
+            deleteConfirmId = null;
+            delBtn.textContent = '🗑️ Xóa cell này';
+          }, 3500);
+          return;
+        }
+        deleteCellById(cell.id);
+        modal.classList.remove('open');
+      });
+    }
+
+    modal.classList.add('open');
+  }
+
+  function consultViaZalo(cell) {
+    const msg = 'Chào NTT Store, mình muốn tư vấn đóng pin sử dụng cell ' + cell.name +
+      ' (' + (cell.capacityMah || 0) + 'mAh, xả ' + (cell.dischargeContA || 0) + 'A).';
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).catch(function () {});
+      }
+    } catch (e) {}
+
+    // Lấy số Zalo / SĐT từ cấu hình Shop của index.html nếu có
+    let phone = '';
+    try {
+      if (typeof window.storeInfo !== 'undefined' && window.storeInfo) {
+        phone = String(window.storeInfo.zalo || window.storeInfo.phone || '').replace(/\D/g, '');
+      }
+    } catch (e) {}
+
+    if (phone) {
+      safeToast('📋 Đã chép tên cell! Đang mở Zalo tư vấn...');
+      window.open('https://zalo.me/' + phone, '_blank', 'noopener');
+    } else {
+      safeToast('📋 Đã chép tin nhắn hỏi đóng pin "' + (cell.shortName || cell.name) + '"!');
+    }
+  }
+
+  // ===== MODAL SO SÁNH 2 CELL CẠNH NHAU =====
+  function openCompareModal(idA, idB) {
+    if (cellsList.length < 2) {
+      safeToast('Cần ít nhất 2 mẫu cell trong thư viện để so sánh!');
+      return;
+    }
+    const selA = idA || compareIds[0] || cellsList[0].id;
+    const selB = idB || compareIds[1] || (cellsList.find(function (c) { return c.id !== selA; }) || cellsList[0]).id;
+
+    const modal = document.getElementById('ntt-cl-modal-compare');
+    const bodyEl = document.getElementById('ntt-cl-compare-body');
+
+    const optionsHtml = function (selectedId) {
+      return cellsList.map(function (c) {
+        return '<option value="' + escapeHtml(c.id) + '"' + (c.id === selectedId ? ' selected' : '') + '>' +
+          escapeHtml((c.shortName || c.name) + ' (' + c.size + ')') +
+        '</option>';
+      }).join('');
+    };
+
+    const a = cellsList.find(function (c) { return c.id === selA; }) || cellsList[0];
+    const b = cellsList.find(function (c) { return c.id === selB; }) || cellsList[1];
+
+    const capA = parseFloat(a.capacityMah) || 0;
+    const capB = parseFloat(b.capacityMah) || 0;
+    const disA = parseFloat(a.dischargeContA) || 0;
+    const disB = parseFloat(b.dischargeContA) || 0;
+    const pulA = parseFloat(a.dischargePulseA) || 0;
+    const pulB = parseFloat(b.dischargePulseA) || 0;
+    const irA = parseAvgIr(a);
+    const irB = parseAvgIr(b);
+
+    // Kết luận gợi ý thông minh
+    const notes = [];
+    if (capA > capB) notes.push('• ' + (a.shortName || a.name) + ' trâu pin hơn (+' + (capA - capB) + ' mAh).');
+    else if (capB > capA) notes.push('• ' + (b.shortName || b.name) + ' trâu pin hơn (+' + (capB - capA) + ' mAh).');
+
+    if (disA > disB) notes.push('• ' + (a.shortName || a.name) + ' chịu tải nặng khỏe hơn (xả ' + disA + 'A vs ' + disB + 'A).');
+    else if (disB > disA) notes.push('• ' + (b.shortName || b.name) + ' chịu tải nặng khỏe hơn (xả ' + disB + 'A vs ' + disA + 'A).');
+
+    if (!isNaN(irA) && !isNaN(irB) && irA !== irB) {
+      const winnerIr = irA < irB ? (a.shortName || a.name) : (b.shortName || b.name);
+      notes.push('• ' + winnerIr + ' có nội trở thấp hơn → ít nóng và ít tụt áp khi tải nặng.');
+    }
+    if (notes.length === 0) {
+      notes.push('• Hai mẫu cell này có thông số tương đương nhau, bạn có thể chọn theo tình trạng sẵn hàng và mức giá đóng pin.');
+    }
+
+    bodyEl.innerHTML =
+      '<div class="ntt-cl-cmp-selects">' +
+        '<div><label class="ntt-cl-label">Cell thứ 1</label><select id="ntt-cl-cmp-sel-a" class="ntt-cl-select">' + optionsHtml(a.id) + '</select></div>' +
+        '<div><label class="ntt-cl-label">Cell thứ 2</label><select id="ntt-cl-cmp-sel-b" class="ntt-cl-select">' + optionsHtml(b.id) + '</select></div>' +
+      '</div>' +
+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">' +
+        '<div style="height:86px;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;background:#f8fafc;">' + buildCellIllustration(a, false) + '</div>' +
+        '<div style="height:86px;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;background:#f8fafc;">' + buildCellIllustration(b, false) + '</div>' +
+      '</div>' +
+
+      '<table class="ntt-cl-cmp-table">' +
+        '<thead><tr><th>Thông số</th><th>' + escapeHtml(a.shortName || a.name) + '</th><th>' + escapeHtml(b.shortName || b.name) + '</th></tr></thead>' +
+        '<tbody>' +
+          '<tr><td>Kích thước</td><td>' + escapeHtml(a.size) + '</td><td>' + escapeHtml(b.size) + '</td></tr>' +
+          '<tr><td>Dung lượng</td><td class="' + (capA > capB ? 'ntt-cl-cmp-win' : '') + '">' + capA + ' mAh' + (capA > capB ? ' ✓' : '') + '</td><td class="' + (capB > capA ? 'ntt-cl-cmp-win' : '') + '">' + capB + ' mAh' + (capB > capA ? ' ✓' : '') + '</td></tr>' +
+          '<tr><td>Xả liên tục</td><td class="' + (disA > disB ? 'ntt-cl-cmp-win' : '') + '">' + disA + 'A' + (disA > disB ? ' ✓' : '') + '</td><td class="' + (disB > disA ? 'ntt-cl-cmp-win' : '') + '">' + disB + 'A' + (disB > disA ? ' ✓' : '') + '</td></tr>' +
+          '<tr><td>Xả tức thời</td><td class="' + (pulA > pulB ? 'ntt-cl-cmp-win' : '') + '">' + (pulA ? pulA + 'A' : '—') + (pulA > pulB ? ' ✓' : '') + '</td><td class="' + (pulB > pulA ? 'ntt-cl-cmp-win' : '') + '">' + (pulB ? pulB + 'A' : '—') + (pulB > pulA ? ' ✓' : '') + '</td></tr>' +
+          '<tr><td>Nội trở (nhỏ tốt hơn)</td><td class="' + (!isNaN(irA) && !isNaN(irB) && irA < irB ? 'ntt-cl-cmp-win' : '') + '">' + escapeHtml(getCellIrDisplay(a)) + (!isNaN(irA) && !isNaN(irB) && irA < irB ? ' ✓' : '') + '</td><td class="' + (!isNaN(irA) && !isNaN(irB) && irB < irA ? 'ntt-cl-cmp-win' : '') + '">' + escapeHtml(getCellIrDisplay(b)) + (!isNaN(irA) && !isNaN(irB) && irB < irA ? ' ✓' : '') + '</td></tr>' +
+          '<tr><td>Dòng sạc</td><td>' + escapeHtml(a.chargeSpec || '—') + '</td><td>' + escapeHtml(b.chargeSpec || '—') + '</td></tr>' +
+          '<tr><td>Trọng lượng</td><td>' + escapeHtml(a.weight || '—') + '</td><td>' + escapeHtml(b.weight || '—') + '</td></tr>' +
+          '<tr><td>Chu kỳ sạc</td><td>' + escapeHtml(a.cycleLife || '—') + '</td><td>' + escapeHtml(b.cycleLife || '—') + '</td></tr>' +
+          '<tr><td>Phù hợp máy</td><td>' + escapeHtml((a.purposes || []).join(', ') || '—') + '</td><td>' + escapeHtml((b.purposes || []).join(', ') || '—') + '</td></tr>' +
+          '<tr><td>Trạng thái</td><td>' + escapeHtml((STATUS_META[a.status] || STATUS_META.available).label) + '</td><td>' + escapeHtml((STATUS_META[b.status] || STATUS_META.available).label) + '</td></tr>' +
+        '</tbody>' +
+      '</table>' +
+
+      '<div class="ntt-cl-cmp-verdict">' +
+        '<div style="margin-bottom:4px;">💡 Gợi ý nhanh từ thông số:</div>' +
+        notes.map(escapeHtml).join('<br/>') +
+      '</div>';
+
+    document.getElementById('ntt-cl-cmp-sel-a').addEventListener('change', function (ev) {
+      openCompareModal(ev.target.value, b.id);
+    });
+    document.getElementById('ntt-cl-cmp-sel-b').addEventListener('change', function (ev) {
+      openCompareModal(a.id, ev.target.value);
+    });
+
+    modal.classList.add('open');
+  }
+
+  // ===== MODAL THÊM / SỬA CELL PIN (CHỈ APP SHOP) =====
+  function openCellFormModal(cellId) {
+    if (isCustomerMode()) return;
+    editingCellId = cellId;
+    const cell = cellId ? cellsList.find(function (c) { return c.id === cellId; }) : null;
+    formImageData = cell ? (cell.image || '') : '';
+
+    const modal = document.getElementById('ntt-cl-modal-form');
+    const titleEl = document.getElementById('ntt-cl-form-title');
+    const bodyEl = document.getElementById('ntt-cl-form-body');
+
+    titleEl.textContent = cell ? ('✏️ Sửa Cell: ' + (cell.shortName || cell.name)) : '➕ Thêm Cell Pin mới';
+
+    const selectedPurposes = cell && Array.isArray(cell.purposes) ? cell.purposes : ['Khoan / Bắn vít'];
+    const authLoggedIn = Boolean(getStoredShopAuth());
+
+    bodyEl.innerHTML =
+      (!authLoggedIn
+        ? '<div style="margin-bottom:10px;padding:9px 11px;border-radius:10px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+            '<span>🔒 Bạn chưa đăng nhập Chủ Shop (chỉ lưu máy, chưa đẩy Cloud).</span>' +
+            '<button type="button" id="ntt-cl-form-login-btn" class="ntt-cl-btn" style="background:#f59e0b;color:#fff;height:28px;font-size:11px;">Đăng nhập</button>' +
+          '</div>'
+        : '') +
+      '<form id="ntt-cl-cell-form" class="ntt-cl-form-grid">' +
+        '<div class="ntt-cl-form-full">' +
+          '<label class="ntt-cl-label">Ảnh thật của Cell Pin (tự nén siêu nhẹ ~30KB)</label>' +
+          '<div class="ntt-cl-img-preview-box">' +
+            '<div id="ntt-cl-form-thumb" class="ntt-cl-img-thumb">' +
+              (formImageData ? '<img src="' + escapeHtml(formImageData) + '" style="width:100%;height:100%;object-fit:cover;"/>' : '🔋') +
+            '</div>' +
+            '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;">' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                '<label class="ntt-cl-btn ntt-cl-btn-primary" style="flex:none;height:32px;cursor:pointer;">📷 Chọn ảnh từ máy<input type="file" id="ntt-cl-img-file" accept="image/*" style="display:none;"/></label>' +
+                '<button type="button" id="ntt-cl-img-remove" class="ntt-cl-btn ntt-cl-btn-outline" style="height:32px;">Xóa ảnh</button>' +
+              '</div>' +
+              '<input type="url" id="ntt-cl-img-url" class="ntt-cl-input" placeholder="Hoặc dán đường link ảnh https://..." value="' + (formImageData && formImageData.startsWith('http') ? escapeHtml(formImageData) : '') + '" />' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="ntt-cl-form-full">' +
+          '<label class="ntt-cl-label">Tên đầy đủ của Cell *</label>' +
+          '<input type="text" id="ntt-cl-f-name" class="ntt-cl-input" required placeholder="VD: Samsung INR18650-25R" value="' + escapeHtml(cell ? cell.name : '') + '" />' +
+        '</div>' +
+
+        '<div>' +
+          '<label class="ntt-cl-label">Tên gọi ngắn</label>' +
+          '<input type="text" id="ntt-cl-f-short" class="ntt-cl-input" placeholder="VD: Samsung 25R" value="' + escapeHtml(cell ? cell.shortName : '') + '" />' +
+        '</div>' +
+        '<div>' +
+          '<label class="ntt-cl-label">Hãng sản xuất *</label>' +
+          '<input type="text" id="ntt-cl-f-brand" class="ntt-cl-input" required placeholder="VD: Samsung, EVE, Sony..." value="' + escapeHtml(cell ? cell.brand : '') + '" />' +
+        '</div>' +
+
+        '<div>' +
+          '<label class="ntt-cl-label">Kích thước (Size) *</label>' +
+          '<select id="ntt-cl-f-size" class="ntt-cl-select">' +
+            ['18650', '21700', '26650', '32650', '32700', 'Khác'].map(function (sz) {
+              return '<option value="' + sz + '"' + ((cell ? cell.size : '18650') === sz ? ' selected' : '') + '>' + sz + '</option>';
+            }).join('') +
+          '</select>' +
+        '</div>' +
+        '<div>' +
+          '<label class="ntt-cl-label">Trạng thái tại Shop</label>' +
+          '<select id="ntt-cl-f-status" class="ntt-cl-select">' +
+            '<option value="available"' + (!cell || cell.status === 'available' ? ' selected' : '') + '>Sẵn hàng đóng</option>' +
+            '<option value="preorder"' + (cell && cell.status === 'preorder' ? ' selected' : '') + '>Đặt trước</option>' +
+            '<option value="out"' + (cell && cell.status === 'out' ? ' selected' : '') + '>Tạm hết hàng</option>' +
+          '</select>' +
+        '</div>' +
+
+        '<div>' +
+          '<label class="ntt-cl-label">Dung lượng (mAh) *</label>' +
+          '<input type="number" id="ntt-cl-f-cap" class="ntt-cl-input" required min="100" step="50" placeholder="VD: 2500" value="' + escapeHtml(cell ? cell.capacityMah : '') + '" />' +
+        '</div>' +
+        '<div>' +
+          '<label class="ntt-cl-label">Dòng xả liên tục (A) *</label>' +
+          '<input type="number" id="ntt-cl-f-dis" class="ntt-cl-input" required min="1" step="1" placeholder="VD: 20" value="' + escapeHtml(cell ? cell.dischargeContA : '') + '" />' +
+        '</div>' +
+
+        '<div>' +
+          '<label class="ntt-cl-label">Dòng xả tức thời / Max (A)</label>' +
+          '<input type="number" id="ntt-cl-f-pulse" class="ntt-cl-input" min="1" step="1" placeholder="VD: 30" value="' + escapeHtml(cell ? cell.dischargePulseA : '') + '" />' +
+        '</div>' +
+        '<div>' +
+          '<label class="ntt-cl-label">Nội trở chuẩn (mΩ)</label>' +
+          '<input type="text" id="ntt-cl-f-ir" class="ntt-cl-input" placeholder="VD: 12 – 14 mΩ" value="' + escapeHtml(cell ? getCellIrDisplay(cell) : '') + '" />' +
+        '</div>' +
+
+        '<div>' +
+          '<label class="ntt-cl-label">Điện áp (Danh định/Đầy/Ngắt)</label>' +
+          '<input type="text" id="ntt-cl-f-volt" class="ntt-cl-input" placeholder="3.6V / 4.2V / 2.5V" value="' + escapeHtml(cell ? cell.voltage : '3.6V / 4.2V / 2.5V') + '" />' +
+        '</div>' +
+        '<div>' +
+          '<label class="ntt-cl-label">Dòng sạc chuẩn / nhanh</label>' +
+          '<input type="text" id="ntt-cl-f-charge" class="ntt-cl-input" placeholder="Chuẩn 1.25A / Nhanh 4A" value="' + escapeHtml(cell ? cell.chargeSpec : '') + '" />' +
+        '</div>' +
+
+        '<div>' +
+          '<label class="ntt-cl-label">Hóa học cell</label>' +
+          '<input type="text" id="ntt-cl-f-chem" class="ntt-cl-input" placeholder="INR (NMC) / LiFePO4..." value="' + escapeHtml(cell ? cell.chemistry : 'INR (NMC)') + '" />' +
+        '</div>' +
+        '<div>' +
+          '<label class="ntt-cl-label">Trọng lượng</label>' +
+          '<input type="text" id="ntt-cl-f-weight" class="ntt-cl-input" placeholder="VD: ~45g" value="' + escapeHtml(cell ? cell.weight : '') + '" />' +
+        '</div>' +
+
+        '<div>' +
+          '<label class="ntt-cl-label">Tuổi thọ chu kỳ</label>' +
+          '<input type="text" id="ntt-cl-f-cycle" class="ntt-cl-input" placeholder="VD: 500 – 800 chu kỳ" value="' + escapeHtml(cell ? cell.cycleLife : '') + '" />' +
+        '</div>' +
+        '<div>' +
+          '<label class="ntt-cl-label">Màu vỏ cell (khi chưa có ảnh)</label>' +
+          '<input type="color" id="ntt-cl-f-color" class="ntt-cl-input" style="height:36px;padding:3px;" value="' + escapeHtml(cell ? (cell.wrapColor || '#0d9488') : '#0d9488') + '" />' +
+        '</div>' +
+
+        '<div class="ntt-cl-form-full">' +
+          '<label class="ntt-cl-label">Xuất xứ & Đặc điểm nhận biết</label>' +
+          '<input type="text" id="ntt-cl-f-origin" class="ntt-cl-input" placeholder="VD: Hàn Quốc / Malaysia (Vỏ xanh lá)" value="' + escapeHtml(cell ? cell.origin : '') + '" />' +
+        '</div>' +
+
+        '<div class="ntt-cl-form-full">' +
+          '<label class="ntt-cl-label">Phù hợp với máy gì?</label>' +
+          '<div class="ntt-cl-purpose-grid">' +
+            ALL_PURPOSES.map(function (p) {
+              const checked = selectedPurposes.indexOf(p) !== -1;
+              return '<label class="ntt-cl-purpose-chk"><input type="checkbox" name="ntt-cl-purpose" value="' + escapeHtml(p) + '"' + (checked ? ' checked' : '') + '/><span>' + escapeHtml(p) + '</span></label>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+
+        '<div class="ntt-cl-form-full">' +
+          '<label class="ntt-cl-label">Đánh giá thực tế & Khuyên dùng từ NTT Store</label>' +
+          '<textarea id="ntt-cl-f-note" class="ntt-cl-textarea" rows="3" placeholder="Ghi chú trải nghiệm thực tế của shop về độ bền, dòng xả, máy nên dùng...">' + escapeHtml(cell ? cell.shopNote : '') + '</textarea>' +
+        '</div>' +
+
+        '<div class="ntt-cl-form-full" style="display:flex;gap:8px;margin-top:4px;">' +
+          '<button type="submit" class="ntt-cl-btn ntt-cl-btn-primary" style="flex:1;height:42px;font-size:13px;">💾 Lưu & Đồng bộ Cloud</button>' +
+        '</div>' +
+      '</form>';
+
+    const loginBtn = document.getElementById('ntt-cl-form-login-btn');
+    if (loginBtn) {
+      loginBtn.addEventListener('click', function () {
+        if (typeof window.openShopCloudAuthModal === 'function') {
+          window.openShopCloudAuthModal(false);
+        } else {
+          safeToast('Hãy kéo xuống cuối Trang chủ để đăng nhập Chủ Shop!');
+        }
+      });
+    }
+
+    const fileInput = document.getElementById('ntt-cl-img-file');
+    const urlInput = document.getElementById('ntt-cl-img-url');
+    const thumbBox = document.getElementById('ntt-cl-form-thumb');
+    const removeBtn = document.getElementById('ntt-cl-img-remove');
+
+    function updateThumb(src) {
+      formImageData = src || '';
+      thumbBox.innerHTML = formImageData
+        ? '<img src="' + escapeHtml(formImageData) + '" style="width:100%;height:100%;object-fit:cover;"/>'
+        : '🔋';
+    }
+
+    fileInput.addEventListener('change', async function () {
+      const f = fileInput.files && fileInput.files[0];
+      if (!f) return;
+      try {
+        safeToast('⏳ Đang nén ảnh tối ưu...');
+        const compressed = await compressImageFile(f);
+        urlInput.value = '';
+        updateThumb(compressed);
+        const kb = Math.round((compressed.length * 3) / 4 / 1024);
+        safeToast('✓ Đã nén ảnh siêu nhẹ (~' + kb + ' KB)!');
+      } catch (err) {
+        safeToast(err.message || 'Không xử lý được ảnh!');
+      }
+    });
+
+    urlInput.addEventListener('input', function () {
+      const v = urlInput.value.trim();
+      if (v.startsWith('http://') || v.startsWith('https://')) {
+        updateThumb(v);
+      } else if (!v) {
+        updateThumb('');
+      }
+    });
+
+    removeBtn.addEventListener('click', function () {
+      fileInput.value = '';
+      urlInput.value = '';
+      updateThumb('');
+    });
+
+    document.getElementById('ntt-cl-cell-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      const nameVal = document.getElementById('ntt-cl-f-name').value.trim();
+      const brandVal = document.getElementById('ntt-cl-f-brand').value.trim();
+      if (!nameVal || !brandVal) {
+        safeToast('Vui lòng nhập Tên Cell và Hãng sản xuất!');
+        return;
+      }
+
+      const irRaw = document.getElementById('ntt-cl-f-ir').value.trim();
+      const irNums = irRaw.match(/(\d+(?:\.\d+)?)/g);
+      const irMin = irNums && irNums[0] ? parseFloat(irNums[0]) : '';
+      const irMax = irNums && irNums[1] ? parseFloat(irNums[1]) : irMin;
+
+      const purposes = [];
+      bodyEl.querySelectorAll('input[name="ntt-cl-purpose"]:checked').forEach(function (chk) {
+        purposes.push(chk.value);
+      });
+
+      const newObj = {
+        id: editingCellId || ('cell_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        name: nameVal,
+        shortName: document.getElementById('ntt-cl-f-short').value.trim() || nameVal,
+        brand: brandVal,
+        size: document.getElementById('ntt-cl-f-size').value,
+        status: document.getElementById('ntt-cl-f-status').value,
+        capacityMah: parseFloat(document.getElementById('ntt-cl-f-cap').value) || 0,
+        dischargeContA: parseFloat(document.getElementById('ntt-cl-f-dis').value) || 0,
+        dischargePulseA: parseFloat(document.getElementById('ntt-cl-f-pulse').value) || 0,
+        irMin: irMin,
+        irMax: irMax,
+        irText: irRaw || (irMin !== '' ? (irMin + ' mΩ') : ''),
+        voltage: document.getElementById('ntt-cl-f-volt').value.trim(),
+        chargeSpec: document.getElementById('ntt-cl-f-charge').value.trim(),
+        chemistry: document.getElementById('ntt-cl-f-chem').value.trim(),
+        weight: document.getElementById('ntt-cl-f-weight').value.trim(),
+        cycleLife: document.getElementById('ntt-cl-f-cycle').value.trim(),
+        wrapColor: document.getElementById('ntt-cl-f-color').value || '#0d9488',
+        origin: document.getElementById('ntt-cl-f-origin').value.trim(),
+        purposes: purposes,
+        shopNote: document.getElementById('ntt-cl-f-note').value.trim(),
+        image: formImageData || ''
+      };
+
+      if (editingCellId) {
+        const idx = cellsList.findIndex(function (c) { return c.id === editingCellId; });
+        if (idx !== -1) cellsList[idx] = newObj;
+        else cellsList.unshift(newObj);
+      } else {
+        cellsList.unshift(newObj);
+      }
+
+      saveLocalCellsOnly();
+      modal.classList.remove('open');
+      renderFilters();
+      renderCellsGrid();
+      syncCellsToFirebase(true);
+      safeToast(editingCellId ? '✓ Đã cập nhật thông tin cell!' : '✓ Đã thêm cell pin mới!');
+    });
+
+    modal.classList.add('open');
+  }
+
+  function deleteCellById(cellId) {
+    if (isCustomerMode()) return;
+    cellsList = cellsList.filter(function (c) { return c.id !== cellId; });
+    compareIds = compareIds.filter(function (id) { return id !== cellId; });
+    saveLocalCellsOnly();
+    renderFilters();
+    renderCellsGrid();
+    updateCompareBar();
+    syncCellsToFirebase(true);
+    safeToast('🗑️ Đã xóa mẫu cell khỏi thư viện!');
+  }
+
+  // ===== KHỞI CHẠY MODULE =====
+  function bootCellLibrary() {
+    try {
+      injectStyles();
+      loadLocalCells();
+      injectHomeEntryCard();
+      // Đợi nhẹ để firebase-sync.js gắn hàm toàn cục xong rồi bọc thêm nhánh cells
+      setTimeout(function () {
+        hookMainCloudButtons();
+        startCellsRealtimeSync();
+      }, 280);
+    } catch (err) {
+      console.error('Lỗi khởi động Thư viện Cell Pin:', err);
+    }
+  }
+
+  // Mở API toàn cục nếu cần gọi từ nút khác
+  window.openCellLibrary = openCellLibrary;
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') {
+      fetchCellsFromFirebase();
+    }
+  });
+
+  window.addEventListener('online', function () {
+    startCellsRealtimeSync();
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootCellLibrary);
+  } else {
+    bootCellLibrary();
+  }
+})();
