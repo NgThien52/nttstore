@@ -199,19 +199,13 @@
     'Xe điện / Lưu trữ'
   ];
 
-  const STATUS_META = {
-    available: { label: 'Sẵn hàng đóng', cls: 'ntt-cl-status-ok' },
-    preorder: { label: 'Đặt trước', cls: 'ntt-cl-status-warn' },
-    out: { label: 'Tạm hết hàng', cls: 'ntt-cl-status-out' }
-  };
-
   // ===== TRẠNG THÁI ỨNG DỤNG =====
   let cellsList = [];
   let searchQuery = '';
   let filterSize = 'ALL';
   let filterBrand = 'ALL';
   let filterNeed = 'ALL';
-  let filterStatusChem = 'ALL';
+  let filterCap = 'ALL';
   let sortBy = 'DEFAULT';
   let compareIds = [];
   let activeDetailId = null;
@@ -2200,8 +2194,8 @@
               '<select id="ntt-cl-sel-need" class="ntt-cl-filter-select"></select>' +
             '</div>' +
             '<div class="ntt-cl-filter-field">' +
-              '<label class="ntt-cl-filter-lbl" for="ntt-cl-sel-status">📦 Trạng thái / Loại</label>' +
-              '<select id="ntt-cl-sel-status" class="ntt-cl-filter-select"></select>' +
+              '<label class="ntt-cl-filter-lbl" for="ntt-cl-sel-cap">🔋 Dung lượng</label>' +
+              '<select id="ntt-cl-sel-cap" class="ntt-cl-filter-select"></select>' +
             '</div>' +
             '<div class="ntt-cl-filter-field">' +
               '<label class="ntt-cl-filter-lbl" for="ntt-cl-sel-sort">↕️ Sắp xếp</label>' +
@@ -2283,7 +2277,7 @@
 
     const selBrand = document.getElementById('ntt-cl-sel-brand');
     const selNeed = document.getElementById('ntt-cl-sel-need');
-    const selStatus = document.getElementById('ntt-cl-sel-status');
+    const selCap = document.getElementById('ntt-cl-sel-cap');
     const selSort = document.getElementById('ntt-cl-sel-sort');
 
     if (selBrand) {
@@ -2300,9 +2294,9 @@
         renderCellsGrid();
       });
     }
-    if (selStatus) {
-      selStatus.addEventListener('change', function () {
-        filterStatusChem = selStatus.value || 'ALL';
+    if (selCap) {
+      selCap.addEventListener('change', function () {
+        filterCap = selCap.value || 'ALL';
         renderFilters();
         renderCellsGrid();
       });
@@ -2357,13 +2351,13 @@
     });
   }
 
-  // ===== RENDER BỘ LỌC PHÂN LOẠI CHỈNH CHU =====
+  // ===== RENDER BỘ LỌC PHÂN LOẠI CHỈNH CHU (KHÔNG CÓ TÌNH TRẠNG / TRẠNG THÁI) =====
   function resetAllFilters() {
     searchQuery = '';
     filterSize = 'ALL';
     filterBrand = 'ALL';
     filterNeed = 'ALL';
-    filterStatusChem = 'ALL';
+    filterCap = 'ALL';
     sortBy = 'DEFAULT';
     const input = document.getElementById('ntt-cl-search');
     if (input) input.value = '';
@@ -2377,10 +2371,10 @@
     const sizeRow = document.getElementById('ntt-cl-size-pills');
     const selBrand = document.getElementById('ntt-cl-sel-brand');
     const selNeed = document.getElementById('ntt-cl-sel-need');
-    const selStatus = document.getElementById('ntt-cl-sel-status');
+    const selCap = document.getElementById('ntt-cl-sel-cap');
     const selSort = document.getElementById('ntt-cl-sel-sort');
     const activeRow = document.getElementById('ntt-cl-active-filters');
-    if (!sizeRow || !selBrand || !selNeed || !selStatus || !selSort) return;
+    if (!sizeRow || !selBrand || !selNeed || !selCap || !selSort) return;
 
     // 1. Thống kê số lượng theo Size & Hãng
     const sizeCounts = {};
@@ -2446,20 +2440,18 @@
     selNeed.value = filterNeed;
     selNeed.classList.toggle('is-filtered', filterNeed !== 'ALL');
 
-    // 4. Dropdown Trạng thái & Hóa học cell
-    const statusOptions = [
-      { key: 'ALL', label: 'Tất cả' },
-      { key: 'STATUS_available', label: '✅ Sẵn hàng đóng' },
-      { key: 'STATUS_preorder', label: '⏳ Đặt trước' },
-      { key: 'STATUS_out', label: '⛔ Tạm hết hàng' },
-      { key: 'CHEM_LIION', label: '⚡ Li-ion 3.7V (INR/NMC)' },
-      { key: 'CHEM_LFP', label: '🛡️ Sắt LiFePO4 (3.2V)' }
+    // 4. Dropdown Dung lượng
+    const capOptions = [
+      { key: 'ALL', label: 'Mọi dung lượng' },
+      { key: 'CAP_LOW', label: '🔋 Dưới 2200 mAh' },
+      { key: 'CAP_MID', label: '🔋 2200 – 2800 mAh' },
+      { key: 'CAP_HIGH', label: '🔋 Từ 3000 mAh+' }
     ];
-    selStatus.innerHTML = statusOptions.map(function (st) {
-      return '<option value="' + st.key + '">' + st.label + '</option>';
+    selCap.innerHTML = capOptions.map(function (cp) {
+      return '<option value="' + cp.key + '">' + cp.label + '</option>';
     }).join('');
-    selStatus.value = filterStatusChem;
-    selStatus.classList.toggle('is-filtered', filterStatusChem !== 'ALL');
+    selCap.value = filterCap;
+    selCap.classList.toggle('is-filtered', filterCap !== 'ALL');
 
     // 5. Dropdown Sắp xếp
     const sortOptions = [
@@ -2488,9 +2480,9 @@
         const foundN = needOptions.find(function (x) { return x.key === filterNeed; });
         chips.push({ key: 'need', text: foundN ? foundN.label : filterNeed });
       }
-      if (filterStatusChem !== 'ALL') {
-        const foundS = statusOptions.find(function (x) { return x.key === filterStatusChem; });
-        chips.push({ key: 'status', text: foundS ? foundS.label : filterStatusChem });
+      if (filterCap !== 'ALL') {
+        const foundC = capOptions.find(function (x) { return x.key === filterCap; });
+        chips.push({ key: 'cap', text: foundC ? foundC.label : filterCap });
       }
       if (sortBy !== 'DEFAULT') {
         const foundSo = sortOptions.find(function (x) { return x.key === sortBy; });
@@ -2516,7 +2508,7 @@
             if (k === 'size') filterSize = 'ALL';
             else if (k === 'brand') filterBrand = 'ALL';
             else if (k === 'need') filterNeed = 'ALL';
-            else if (k === 'status') filterStatusChem = 'ALL';
+            else if (k === 'cap') filterCap = 'ALL';
             else if (k === 'sort') sortBy = 'DEFAULT';
             renderFilters();
             renderCellsGrid();
@@ -2552,15 +2544,9 @@
         if (!isStorage) return false;
       }
 
-      if (filterStatusChem !== 'ALL') {
-        const chemStr = (String(c.chemistry || '') + ' ' + String(c.voltage || '')).toLowerCase();
-        const isLfp = chemStr.indexOf('lifepo4') !== -1 || chemStr.indexOf('lfp') !== -1 || chemStr.indexOf('3.2v') !== -1 || chemStr.indexOf('sắt') !== -1;
-        if (filterStatusChem === 'STATUS_available' && (c.status || 'available') !== 'available') return false;
-        if (filterStatusChem === 'STATUS_preorder' && c.status !== 'preorder') return false;
-        if (filterStatusChem === 'STATUS_out' && c.status !== 'out') return false;
-        if (filterStatusChem === 'CHEM_LFP' && !isLfp) return false;
-        if (filterStatusChem === 'CHEM_LIION' && isLfp) return false;
-      }
+      if (filterCap === 'CAP_LOW' && cap >= 2200) return false;
+      if (filterCap === 'CAP_MID' && (cap < 2200 || cap > 2800)) return false;
+      if (filterCap === 'CAP_HIGH' && cap < 3000) return false;
 
       if (q) {
         const haystack = [
@@ -2682,88 +2668,6 @@
     }
   }
 
-  // ===== RENDER BỘ LỌC =====
-  function renderFilters() {
-    const sizeRow = document.getElementById('ntt-cl-size-pills');
-    const brandRow = document.getElementById('ntt-cl-brand-pills');
-    const needRow = document.getElementById('ntt-cl-need-pills');
-    if (!sizeRow || !brandRow || !needRow) return;
-
-    const sizes = ['ALL'];
-    const brands = ['ALL'];
-    cellsList.forEach(function (c) {
-      if (c.size && sizes.indexOf(c.size) === -1) sizes.push(c.size);
-      if (c.brand && brands.indexOf(c.brand) === -1) brands.push(c.brand);
-    });
-
-    sizeRow.innerHTML = sizes.map(function (s) {
-      const label = s === 'ALL' ? '📏 Mọi kích thước' : 'Size ' + s;
-      return '<button type="button" class="ntt-cl-pill' + (filterSize === s ? ' active' : '') + '" data-size="' + escapeHtml(s) + '">' + escapeHtml(label) + '</button>';
-    }).join('');
-
-    brandRow.innerHTML = brands.map(function (b) {
-      const label = b === 'ALL' ? '🏭 Tất cả hãng' : b;
-      return '<button type="button" class="ntt-cl-pill' + (filterBrand === b ? ' active' : '') + '" data-brand="' + escapeHtml(b) + '">' + escapeHtml(label) + '</button>';
-    }).join('');
-
-    const needs = [
-      { key: 'ALL', label: '⚡ Mọi nhu cầu' },
-      { key: 'HIGH_DISCHARGE', label: '🔥 Xả siêu cao (≥30A • Máy mài/Cắt)' },
-      { key: 'BALANCED', label: '🔧 Cân bằng (20–25A • Khoan/Vít)' },
-      { key: 'HIGH_CAP', label: '🔋 Dung lượng cao (≥3000mAh)' }
-    ];
-    needRow.innerHTML = needs.map(function (n) {
-      return '<button type="button" class="ntt-cl-pill' + (filterNeed === n.key ? ' active' : '') + '" data-need="' + n.key + '">' + n.label + '</button>';
-    }).join('');
-
-    sizeRow.querySelectorAll('[data-size]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        filterSize = btn.getAttribute('data-size');
-        renderFilters();
-        renderCellsGrid();
-      });
-    });
-    brandRow.querySelectorAll('[data-brand]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        filterBrand = btn.getAttribute('data-brand');
-        renderFilters();
-        renderCellsGrid();
-      });
-    });
-    needRow.querySelectorAll('[data-need]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        filterNeed = btn.getAttribute('data-need');
-        renderFilters();
-        renderCellsGrid();
-      });
-    });
-  }
-
-  function getFilteredCells() {
-    const q = searchQuery.trim().toLowerCase();
-    return cellsList.filter(function (c) {
-      if (filterSize !== 'ALL' && c.size !== filterSize) return false;
-      if (filterBrand !== 'ALL' && c.brand !== filterBrand) return false;
-      if (filterNeed === 'HIGH_DISCHARGE' && (parseFloat(c.dischargeContA) || 0) < 30) return false;
-      if (filterNeed === 'BALANCED') {
-        const a = parseFloat(c.dischargeContA) || 0;
-        if (a < 15 || a > 25) return false;
-      }
-      if (filterNeed === 'HIGH_CAP' && (parseFloat(c.capacityMah) || 0) < 3000) return false;
-
-      if (q) {
-        const haystack = [
-          c.name, c.shortName, c.brand, c.size, c.origin, c.shopNote,
-          (c.purposes || []).join(' '),
-          String(c.capacityMah || ''),
-          String(c.dischargeContA || '') + 'a'
-        ].join(' ').toLowerCase();
-        if (haystack.indexOf(q) === -1) return false;
-      }
-      return true;
-    });
-  }
-
   // ===== RENDER DANH SÁCH THẺ CELL PIN =====
   function renderCellsGrid() {
     const grid = document.getElementById('ntt-cl-grid');
@@ -2792,7 +2696,6 @@
     const isShop = !isCustomerMode();
 
     grid.innerHTML = filtered.map(function (cell) {
-      const st = STATUS_META[cell.status] || STATUS_META.available;
       const isSelected = compareIds.indexOf(cell.id) !== -1;
       const tagsHtml = (cell.purposes || []).slice(0, 3).map(function (p) {
         return '<span class="ntt-cl-tag">' + escapeHtml(p) + '</span>';
@@ -2804,7 +2707,6 @@
             buildCellIllustration(cell, false) +
             '<div class="ntt-cl-media-badges">' +
               '<span class="ntt-cl-size-badge">' + escapeHtml(cell.size || '18650') + '</span>' +
-              '<span class="ntt-cl-status-pill ' + st.cls + '">' + escapeHtml(st.label) + '</span>' +
             '</div>' +
           '</div>' +
           '<div class="ntt-cl-card-body">' +
@@ -2916,7 +2818,6 @@
     const modal = document.getElementById('ntt-cl-modal-detail');
     const titleEl = document.getElementById('ntt-cl-detail-title');
     const bodyEl = document.getElementById('ntt-cl-detail-body');
-    const st = STATUS_META[cell.status] || STATUS_META.available;
     const isShop = !isCustomerMode();
     const isSelected = compareIds.indexOf(cell.id) !== -1;
 
@@ -2931,7 +2832,6 @@
         buildCellIllustration(cell, true) +
         '<div class="ntt-cl-media-badges">' +
           '<span class="ntt-cl-size-badge">' + escapeHtml(cell.size || '18650') + ' • ' + escapeHtml(cell.brand || '') + '</span>' +
-          '<span class="ntt-cl-status-pill ' + st.cls + '">' + escapeHtml(st.label) + '</span>' +
         '</div>' +
       '</div>' +
 
@@ -3113,7 +3013,6 @@
           '<tr><td>Trọng lượng</td><td>' + escapeHtml(a.weight || '—') + '</td><td>' + escapeHtml(b.weight || '—') + '</td></tr>' +
           '<tr><td>Chu kỳ sạc</td><td>' + escapeHtml(a.cycleLife || '—') + '</td><td>' + escapeHtml(b.cycleLife || '—') + '</td></tr>' +
           '<tr><td>Phù hợp máy</td><td>' + escapeHtml((a.purposes || []).join(', ') || '—') + '</td><td>' + escapeHtml((b.purposes || []).join(', ') || '—') + '</td></tr>' +
-          '<tr><td>Trạng thái</td><td>' + escapeHtml((STATUS_META[a.status] || STATUS_META.available).label) + '</td><td>' + escapeHtml((STATUS_META[b.status] || STATUS_META.available).label) + '</td></tr>' +
         '</tbody>' +
       '</table>' +
 
@@ -3195,12 +3094,8 @@
           '</select>' +
         '</div>' +
         '<div>' +
-          '<label class="ntt-cl-label">Trạng thái tại Shop</label>' +
-          '<select id="ntt-cl-f-status" class="ntt-cl-select">' +
-            '<option value="available"' + (!cell || cell.status === 'available' ? ' selected' : '') + '>Sẵn hàng đóng</option>' +
-            '<option value="preorder"' + (cell && cell.status === 'preorder' ? ' selected' : '') + '>Đặt trước</option>' +
-            '<option value="out"' + (cell && cell.status === 'out' ? ' selected' : '') + '>Tạm hết hàng</option>' +
-          '</select>' +
+          '<label class="ntt-cl-label">Hóa học cell</label>' +
+          '<input type="text" id="ntt-cl-f-chem" class="ntt-cl-input" placeholder="INR (NMC) / LiFePO4..." value="' + escapeHtml(cell ? cell.chemistry : 'INR (NMC)') + '" />' +
         '</div>' +
 
         '<div>' +
@@ -3231,19 +3126,15 @@
         '</div>' +
 
         '<div>' +
-          '<label class="ntt-cl-label">Hóa học cell</label>' +
-          '<input type="text" id="ntt-cl-f-chem" class="ntt-cl-input" placeholder="INR (NMC) / LiFePO4..." value="' + escapeHtml(cell ? cell.chemistry : 'INR (NMC)') + '" />' +
-        '</div>' +
-        '<div>' +
           '<label class="ntt-cl-label">Trọng lượng</label>' +
           '<input type="text" id="ntt-cl-f-weight" class="ntt-cl-input" placeholder="VD: ~45g" value="' + escapeHtml(cell ? cell.weight : '') + '" />' +
         '</div>' +
-
         '<div>' +
           '<label class="ntt-cl-label">Tuổi thọ chu kỳ</label>' +
           '<input type="text" id="ntt-cl-f-cycle" class="ntt-cl-input" placeholder="VD: 500 – 800 chu kỳ" value="' + escapeHtml(cell ? cell.cycleLife : '') + '" />' +
         '</div>' +
-        '<div>' +
+
+        '<div class="ntt-cl-form-full">' +
           '<label class="ntt-cl-label">Màu vỏ cell (khi chưa có ảnh)</label>' +
           '<input type="color" id="ntt-cl-f-color" class="ntt-cl-input" style="height:36px;padding:3px;" value="' + escapeHtml(cell ? (cell.wrapColor || '#0d9488') : '#0d9488') + '" />' +
         '</div>' +
@@ -3351,7 +3242,6 @@
         shortName: document.getElementById('ntt-cl-f-short').value.trim() || nameVal,
         brand: brandVal,
         size: document.getElementById('ntt-cl-f-size').value,
-        status: document.getElementById('ntt-cl-f-status').value,
         capacityMah: parseFloat(document.getElementById('ntt-cl-f-cap').value) || 0,
         dischargeContA: parseFloat(document.getElementById('ntt-cl-f-dis').value) || 0,
         dischargePulseA: parseFloat(document.getElementById('ntt-cl-f-pulse').value) || 0,
