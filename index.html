@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0284c7" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta id="ntt-theme-color" name="theme-color" content="#f8fafc" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -942,7 +942,7 @@
             id="input-shipping-price"
             placeholder="VD: 30000"
             oninput="recalculateAll()"
-            class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-sky-500 focus:bg-white focus:outline-none font-extrabold text-slate-900"
+            class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-sky-500 focus:bg-white focus:outline-none font-extrabold text-slate-900"
           />
           <div id="presets-shippingPrice" class="flex flex-wrap gap-1.5"></div>
         </div>
@@ -2825,9 +2825,17 @@
         .toLowerCase();
     }
 
+    function updateSystemBarThemeColor(isDark) {
+      const metaTheme = document.getElementById('ntt-theme-color');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', isDark ? '#000000' : '#f8fafc');
+      }
+    }
+
     function initDarkWorkshopMode() {
       const isDark = localStorage.getItem(STORAGE_KEYS.DARK_MODE) === '1';
       document.body.classList.toggle('dark-workshop', isDark);
+      updateSystemBarThemeColor(isDark);
       document.querySelectorAll('.theme-mode-icon').forEach((el) => {
         el.textContent = isDark ? '☀️' : '🌙';
       });
@@ -2836,6 +2844,7 @@
     function toggleDarkWorkshopMode() {
       const nextDark = !document.body.classList.contains('dark-workshop');
       document.body.classList.toggle('dark-workshop', nextDark);
+      updateSystemBarThemeColor(nextDark);
       try {
         localStorage.setItem(STORAGE_KEYS.DARK_MODE, nextDark ? '1' : '0');
       } catch (e) {}
@@ -4694,7 +4703,6 @@
           if (appleEl) appleEl.href = customLogo;
         }
 
-        // Giữ nguyên <link rel="manifest" href="./manifest.json" /> để Chrome Android tải file manifest thật trên HTTPS và đóng gói WebAPK
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
           navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
             reg.update();
