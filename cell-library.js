@@ -2316,6 +2316,47 @@
     }
 
     document.getElementById('ntt-cl-top-compare-btn').addEventListener('click', function () {
+      openCompareModal();
+    });
+
+    const addBtn = document.getElementById('ntt-cl-top-add-btn');
+    if (addBtn) {
+      addBtn.addEventListener('click', function () {
+        openCellFormModal(null);
+      });
+    }
+
+    document.getElementById('ntt-cl-compare-clear').addEventListener('click', function () {
+      compareIds = [];
+      updateCompareBar();
+      renderCellsGrid();
+    });
+
+    document.getElementById('ntt-cl-compare-go').addEventListener('click', function () {
+      openCompareModal(compareIds[0], compareIds[1]);
+    });
+
+    // Đóng 3 modal khi bấm nút X hoặc bấm ra ngoài nền mờ
+    [
+      { modalId: 'ntt-cl-modal-detail', closeId: 'ntt-cl-detail-close' },
+      { modalId: 'ntt-cl-modal-compare', closeId: 'ntt-cl-compare-close' },
+      { modalId: 'ntt-cl-modal-form', closeId: 'ntt-cl-form-close' }
+    ].forEach(function (cfg) {
+      const m = document.getElementById(cfg.modalId);
+      const cBtn = document.getElementById(cfg.closeId);
+      if (cBtn && m) {
+        cBtn.addEventListener('click', function () {
+          m.classList.remove('open');
+        });
+      }
+      if (m) {
+        m.addEventListener('click', function (ev) {
+          if (ev.target === m) m.classList.remove('open');
+        });
+      }
+    });
+  }
+
   // ===== RENDER BỘ LỌC PHÂN LOẠI CHỈNH CHU =====
   function resetAllFilters() {
     searchQuery = '';
