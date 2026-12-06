@@ -1,5 +1,4 @@
-const CACHE_NAME = 'ntt-store-offline-v2';
-
+const CACHE_NAME = 'ntt-store-offline-v3';
 
 self.addEventListener('install', function (event) {
   // Kích hoạt bản cập nhật mới ngay lập tức không chờ đóng app
@@ -22,7 +21,7 @@ self.addEventListener('activate', function (event) {
 self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
 
-  // Luôn ưu tiên tải bản mới nhất từ mạng (bỏ qua cache trình duyệt), chỉ dùng cache khi mất mạng
+  // Luôn ưu tiên tải bản mới nhất từ mạng, chỉ dùng cache khi mất mạng
   event.respondWith(
     fetch(event.request, { cache: 'no-store' })
       .then(function (networkResponse) {
