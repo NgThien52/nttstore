@@ -1362,11 +1362,19 @@
         font-size: inherit;
         font-weight: inherit;
         line-height: inherit;
-        color: inherit;
+        color: inherit !important;
         white-space: nowrap;
         max-width: 100%;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+      #${TAB_BTN_ID}:not(.ntt-cl-nav-active) {
+        background: transparent !important;
+        color: #475569 !important;
+      }
+      body.dark-workshop #${TAB_BTN_ID}:not(.ntt-cl-nav-active) {
+        background: transparent !important;
+        color: #cbd5e1 !important;
       }
       #${TAB_BTN_ID}.ntt-cl-nav-active {
         background: linear-gradient(135deg, #0284c7, #2563eb) !important;
@@ -2344,20 +2352,20 @@
 
     if (isTabOpen && !locked) {
       tabBtn.classList.add('ntt-cl-nav-active');
-      tabBtn.style.background = 'linear-gradient(135deg, #0284c7, #2563eb)';
-      tabBtn.style.color = '#ffffff';
+      tabBtn.style.setProperty('background', 'linear-gradient(135deg, #0284c7, #2563eb)', 'important');
+      tabBtn.style.setProperty('color', '#ffffff', 'important');
       tabBtn.style.borderRadius = '16px';
       tabBtn.style.fontWeight = '700';
     } else {
       tabBtn.classList.remove('ntt-cl-nav-active');
-      tabBtn.style.background = 'transparent';
+      tabBtn.style.setProperty('background', 'transparent', 'important');
       tabBtn.style.borderRadius = '';
+      const idleColor = isDarkModeActive() ? '#cbd5e1' : '#475569';
+      tabBtn.style.setProperty('color', idleColor, 'important');
       if (siblingBtn) {
         const sibStyle = window.getComputedStyle ? window.getComputedStyle(siblingBtn) : null;
-        tabBtn.style.color = sibStyle ? sibStyle.color : (isDarkModeActive() ? '#cbd5e1' : '#475569');
         tabBtn.style.fontWeight = sibStyle ? sibStyle.fontWeight : '600';
       } else {
-        tabBtn.style.color = isDarkModeActive() ? '#cbd5e1' : '#475569';
         tabBtn.style.fontWeight = '600';
       }
     }
@@ -2382,6 +2390,13 @@
           el.classList.remove(c);
         }
       });
+      if (el.style) {
+        el.style.removeProperty('background');
+        el.style.removeProperty('background-image');
+        el.style.removeProperty('background-color');
+        el.style.removeProperty('color');
+        el.style.removeProperty('box-shadow');
+      }
     });
   }
 
@@ -2408,12 +2423,14 @@
     renderCellsGrid();
     updateCompareBar();
     updateBottomTabAppearance();
-    setTimeout(function () {
-      if (isTabOpen) {
-        deactivateOtherBottomTabs();
-        updateBottomTabAppearance();
-      }
-    }, 60);
+    [60, 140].forEach(function (delayMs) {
+      setTimeout(function () {
+        if (isTabOpen) {
+          deactivateOtherBottomTabs();
+          updateBottomTabAppearance();
+        }
+      }, delayMs);
+    });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -2546,12 +2563,18 @@
     Array.prototype.forEach.call(container.children, function (sibling) {
       if (!sibling || sibling.id === TAB_BTN_ID || sibling.__clClickBound) return;
       sibling.__clClickBound = true;
-      sibling.addEventListener('click', function () {
+      const onSiblingSelect = function () {
         if (isTabOpen) {
           exitCellTabToAppTab(null);
         }
-        setTimeout(updateBottomTabAppearance, 30);
-      });
+        [30, 120].forEach(function (ms) {
+          setTimeout(function () {
+            if (!isTabOpen) updateBottomTabAppearance();
+          }, ms);
+        });
+      };
+      sibling.addEventListener('pointerdown', onSiblingSelect);
+      sibling.addEventListener('click', onSiblingSelect);
     });
 
     updateBottomTabAppearance();
