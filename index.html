@@ -791,7 +791,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h3 id="home-faq-section-title" class="text-xs sm:text-sm font-black text-slate-900">Cam kết & Câu hỏi thường gặp</h3>
-            <p class="text-[11px] font-medium text-slate-500">Nội dung hiển thị cho khách xem ở Trang chủ</p>
+            <p id="home-faq-section-subtitle" class="text-[11px] font-medium text-slate-500">Nội dung hiển thị cho khách xem ở Trang chủ</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <span id="home-faq-section-badge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold text-[10px]">Uy tín 100%</span>
@@ -3127,10 +3127,16 @@
 
     function renderHomeFaqCard() {
       const titleEl = document.getElementById('home-faq-section-title');
+      const subEl = document.getElementById('home-faq-section-subtitle');
       const badgeEl = document.getElementById('home-faq-section-badge');
       const listEl = document.getElementById('home-faq-list');
       const editBtn = document.getElementById('btn-edit-faq-info');
       if (titleEl) titleEl.textContent = storeInfo.faqSectionTitle || 'Cam kết & Câu hỏi thường gặp';
+      if (subEl) {
+        subEl.textContent = isCustomerPreviewActive
+          ? 'Chính sách bảo hành & giải đáp thắc mắc cho quý khách'
+          : 'Nội dung hiển thị cho khách xem ở Trang chủ';
+      }
       if (badgeEl) badgeEl.textContent = storeInfo.faqSectionBadge || 'Uy tín 100%';
       if (editBtn) {
         if (isCustomerPreviewActive || isQuickEditLocked) editBtn.classList.add('hidden');
@@ -4518,6 +4524,7 @@
       const machineAssistPin = document.getElementById('customer-machine-assistant-card');
       const addPriceBtn = document.getElementById('btn-add-price-item');
       const addProdBtn = document.getElementById('btn-add-product-item');
+      const prodSubDesc = document.getElementById('products-subtitle-desc');
       const addKnowBtn = document.getElementById('btn-add-knowledge-item');
       const aiFab = document.getElementById('btn-ai-chat-fab');
       const profitRulesBtn = document.getElementById('btn-open-profit-rules');
@@ -4568,6 +4575,12 @@
         if (addKnowBtn) addKnowBtn.classList.toggle('hidden', isQuickEditLocked);
         if (aiFab) aiFab.classList.add('hidden');
         if (profitRulesBtn) profitRulesBtn.classList.toggle('hidden', isQuickEditLocked);
+      }
+
+      if (prodSubDesc) {
+        prodSubDesc.textContent = isCustomerPreviewActive
+          ? 'Phụ kiện, cục sạc, vỏ mạch chính hãng đi kèm pin máy công cụ'
+          : 'Quản lý & báo nhanh các món phụ kiện, sạc, vỏ mạch...';
       }
 
       updateHeaderPresetButtonVisibility();
@@ -5998,7 +6011,12 @@
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="col-span-2 rounded-2xl bg-white/95 p-6 text-center text-xs font-bold text-slate-400 border border-slate-200">${storeProducts.length === 0 ? 'Chưa có sản phẩm phụ kiện nào. Shop có thể bấm "+ Thêm món" để đăng sạc, vỏ mạch...' : 'Không tìm thấy sản phẩm phù hợp.'}</div>`;
+        const emptyText = storeProducts.length === 0
+          ? (isCustomerPreviewActive
+              ? 'Hiện shop đang cập nhật thêm sản phẩm phụ kiện. Quý khách vui lòng quay lại sau hoặc nhắn Zalo Shop để được tư vấn ạ!'
+              : 'Chưa có sản phẩm phụ kiện nào. Shop có thể bấm "+ Thêm món" để đăng sạc, vỏ mạch...')
+          : 'Không tìm thấy sản phẩm phù hợp.';
+        container.innerHTML = `<div class="col-span-2 rounded-2xl bg-white/95 p-6 text-center text-xs font-bold text-slate-400 border border-slate-200">${emptyText}</div>`;
         return;
       }
 
