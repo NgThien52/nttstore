@@ -1330,6 +1330,7 @@
         border: none;
         background: transparent;
         font-family: inherit;
+        color: inherit;
         flex: 1 1 0;
         min-width: 0;
         padding: 6px 4px;
@@ -1341,6 +1342,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        color: inherit;
       }
       #${TAB_BTN_ID} .ntt-cl-nav-icon svg {
         width: 19px;
@@ -1356,9 +1358,11 @@
         align-items: center;
         justify-content: center;
         gap: 2px;
-        font-size: 10px;
-        font-weight: 700;
-        line-height: 1.1;
+        font-family: inherit;
+        font-size: inherit;
+        font-weight: inherit;
+        line-height: inherit;
+        color: inherit;
         white-space: nowrap;
         max-width: 100%;
         overflow: hidden;
@@ -1370,9 +1374,9 @@
         border-radius: 16px;
         box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
       }
+      #${TAB_BTN_ID}.ntt-cl-nav-active .ntt-cl-nav-icon,
       #${TAB_BTN_ID}.ntt-cl-nav-active .ntt-cl-nav-label {
         color: #ffffff !important;
-        font-weight: 800;
       }
       .ntt-cl-single-row-bar {
         display: flex !important;
@@ -1395,7 +1399,7 @@
         min-width: 0 !important;
         padding-left: 1px !important;
         padding-right: 1px !important;
-        font-size: 9.5px !important;
+        font-size: 10px !important;
         white-space: nowrap !important;
       }
       .ntt-cl-single-row-bar > button *,
@@ -2331,16 +2335,31 @@
       labelEl.innerHTML = 'Cell pin' + (locked ? ' <span class="ntt-cl-lock-icon">🔒</span>' : '');
     }
 
+    const parentBar = tabBtn.parentElement;
+    const siblingBtn = parentBar
+      ? Array.prototype.slice.call(parentBar.children).find(function (el) {
+          return el && el.id !== TAB_BTN_ID && (el.tagName === 'BUTTON' || el.getAttribute('role') === 'tab');
+        })
+      : null;
+
     if (isTabOpen && !locked) {
       tabBtn.classList.add('ntt-cl-nav-active');
       tabBtn.style.background = 'linear-gradient(135deg, #0284c7, #2563eb)';
       tabBtn.style.color = '#ffffff';
       tabBtn.style.borderRadius = '16px';
+      tabBtn.style.fontWeight = '700';
     } else {
       tabBtn.classList.remove('ntt-cl-nav-active');
-      tabBtn.style.background = '';
-      tabBtn.style.color = '';
+      tabBtn.style.background = 'transparent';
       tabBtn.style.borderRadius = '';
+      if (siblingBtn) {
+        const sibStyle = window.getComputedStyle ? window.getComputedStyle(siblingBtn) : null;
+        tabBtn.style.color = sibStyle ? sibStyle.color : (isDarkModeActive() ? '#cbd5e1' : '#475569');
+        tabBtn.style.fontWeight = sibStyle ? sibStyle.fontWeight : '600';
+      } else {
+        tabBtn.style.color = isDarkModeActive() ? '#cbd5e1' : '#475569';
+        tabBtn.style.fontWeight = '600';
+      }
     }
   }
 
@@ -2353,6 +2372,16 @@
       if (!el || el.id === TAB_BTN_ID) return;
       el.classList.remove('active', 'is-active', 'selected');
       el.setAttribute('aria-selected', 'false');
+      if (el.getAttribute('data-active') === 'true') {
+        el.setAttribute('data-active', 'false');
+      }
+      // Xóa các lớp nền xanh active nếu tab gốc gắn trực tiếp trên button
+      const clsList = Array.prototype.slice.call(el.classList || []);
+      clsList.forEach(function (c) {
+        if (/^(bg-sky-|bg-blue-|bg-indigo-|from-sky-|from-blue-|to-blue-|to-indigo-|text-white)/.test(c)) {
+          el.classList.remove(c);
+        }
+      });
     });
   }
 
@@ -2379,6 +2408,12 @@
     renderCellsGrid();
     updateCompareBar();
     updateBottomTabAppearance();
+    setTimeout(function () {
+      if (isTabOpen) {
+        deactivateOtherBottomTabs();
+        updateBottomTabAppearance();
+      }
+    }, 60);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
