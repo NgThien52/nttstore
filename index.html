@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta id="ntt-color-scheme" name="color-scheme" content="light" />
   <meta id="ntt-theme-color" name="theme-color" content="#f8fafc" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -2835,9 +2836,23 @@
 
     function updateSystemBarThemeColor(isDark) {
       const targetColor = isDark ? '#000000' : '#f8fafc';
+      const schemeValue = isDark ? 'dark' : 'light';
       document.documentElement.classList.toggle('dark-workshop-html', isDark);
       document.documentElement.style.backgroundColor = targetColor;
-      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+      document.documentElement.style.colorScheme = schemeValue;
+      if (document.body) {
+        document.body.style.backgroundColor = targetColor;
+      }
+
+      const oldScheme = document.getElementById('ntt-color-scheme');
+      if (oldScheme && oldScheme.parentNode) {
+        oldScheme.parentNode.removeChild(oldScheme);
+      }
+      const newScheme = document.createElement('meta');
+      newScheme.id = 'ntt-color-scheme';
+      newScheme.name = 'color-scheme';
+      newScheme.content = schemeValue;
+      document.head.appendChild(newScheme);
 
       const oldMeta = document.getElementById('ntt-theme-color');
       if (oldMeta && oldMeta.parentNode) {
@@ -4731,7 +4746,6 @@
 
           navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
             reg.update();
-            // Tự động kiểm tra bản cập nhật mới mỗi khi khách mở lại app từ nền
             document.addEventListener('visibilitychange', function () {
               if (document.visibilityState === 'visible') {
                 reg.update();
