@@ -230,13 +230,210 @@
   // ===== TIỆN ÍCH CƠ BẢN =====
   function isCustomerMode() {
     try {
+      // Đọc trực tiếp biến global let isCustomerPreviewActive từ index.html
+      if (typeof isCustomerPreviewActive !== 'undefined' && isCustomerPreviewActive) {
+        return true;
+      }
       if (typeof window.isCustomerPreviewActive !== 'undefined' && window.isCustomerPreviewActive) {
         return true;
       }
       const params = new URLSearchParams(window.location.search);
-      return params.get('khach') === '1';
+      if (params.get('khach') === '1') {
+        return true;
+      }
+      // Dự phòng: kiểm tra nút tab "Định giá" bị ẩn ở chế độ Khách
+      if (cachedTabContainer) {
+        const calcBtn = Array.from(cachedTabContainer.children).find(function (b) {
+          return b.tagName === 'BUTTON' && (b.textContent || '').indexOf('Định giá') !== -1;
+        });
+        if (calcBtn && (calcBtn.classList.contains('hidden') || window.getComputedStyle(calcBtn).display === 'none')) {
+          return true;
+        }
+      }
+      return false;
     } catch (e) {
       return false;
+    }
+  }
+
+  function isElementVisible(el) {
+    if (!el) return false;
+    if (el.classList && el.classList.contains('hidden')) return false;
+    const st = window.getComputedStyle(el);
+    return st.display !== 'none' && st.visibility !== 'hidden';
+  }
+
+  function hasVisibleLockInButton(btn) {
+    if (!btn || !isElementVisible(btn)) return false;
+    const walker = document.createTreeWalker(btn, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && (node.nodeValue.indexOf('🔒') !== -1 || node.nodeValue.indexOf('🔐') !== -1)) {
+        let cur = node.parentElement;
+        let visible = true;
+        while (cur && cur !== btn) {
+          if (!isElementVisible(cur)) {
+            visible = false;
+            break;
+          }
+          cur = cur.parentElement;
+        }
+        if (visible) return true;
+      }
+    }
+    return false;
+  }
+
+  function isCustomerVipActive() {
+    // 1. Kiểm tra hàm VIP gốc trong index.html nếu có
+    try {
+      if (typeof isCustomerVipUnlocked === 'function') return Boolean(isCustomerVipUnlocked());
+    } catch (e) {}
+    try {
+      if (typeof isVipUnlocked === 'function') return Boolean(isVipUnlocked());
+    } catch (e) {}
+    try {
+      if (typeof hasActiveCustomerVipSession === 'function') return Boolean(hasActiveCustomerVipSession());
+    } catch (e) {}
+    try {
+      if (typeof getCustomerVipSession === 'function') {
+        const sess = getCustomerVipSession();
+        return Boolean(sess && (!sess.expiresAt || sess.expiresAt > Date.now()));
+      }
+    } catch (e) {}
+
+    // 2. Đồng bộ chính xác theo ổ khóa 🔒 trên 2 tab VIP gốc ("Công suất" & "Kiến thức")
+    if (cachedTabContainer) {
+      const vipTabs = Array.from(cachedTabContainer.children).filter(function (b) {
+        if (b.tagName !== 'BUTTON' || b.id === 'ntt-cl-nav-tab') return false;
+        const txt = (b.textContent || '').trim();
+        return txt.indexOf('Kiến thức') !== -1 || txt.indexOf('Công suất') !== -1;
+      });
+      if (vipTabs.length > 0) {
+        const anyLocked = vipTabs.some(function (b) {
+          return hasVisibleLockInButton(b);
+        });
+        return !anyLocked;
+      }
+    }
+
+    // 3. Dự phòng kiểm tra phiên VIP trong localStorage
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        if (/vip|customer.*session|customer.*auth/i.test(k) && k !== AUTH_STORAGE_KEY) {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && parsed.phone && parsed.expiresAt && parsed.expiresAt > Date.now()) {
+            return true;
+          }
+        }
+      }
+    } catch (e) {}
+
+    return false;
+  }
+
+  function isCellTabLocked() {
+    return isCustomerMode() && !isCustomerVipActive();
+  }
+
+  function triggerNativeVipLoginModal() {
+    const fnNames = [
+      'openCustomerAuthModal',
+      'openCustomerLoginModal',
+      'openVipLoginModal',
+      'openCustomerVipModal',
+      'showCustomerAuthModal'
+    ];
+    for (let i = 0; i < fnNames.length; i++) {
+      try {
+        if (typeof window[fnNames[i]] === 'function') {
+          window[fnNames[i]]();
+          return true;
+        }
+      } catch (e) {}
+    }
+    try { if (typeof openCustomerAuthModal === 'function') { openCustomerAuthModal(); return true; } } catch (e) {}
+    try { if (typeof openCustomerLoginModal === 'function') { openCustomerLoginModal(); return true; } } catch (e) {}
+    try { if (typeof openVipLoginModal === 'function') { openVipLoginModal(); return true; } } catch (e) {}
+
+    // Tìm nút mở khung đăng nhập VIP trên giao diện gốc
+    try {
+      const btns = Array.from(document.querySelectorAll('button'));
+      const vipBtn = btns.find(function (b) {
+        if (b.id === 'ntt-cl-nav-tab') return false;
+        const oc = (b.getAttribute('onclick') || '').toLowerCase();
+        const id = (b.id || '').toLowerCase();
+        return (
+          oc.indexOf('customerauth') !== -1 ||
+          oc.indexOf('viplogin') !== -1 ||
+          oc.indexOf('customerlogin') !== -1 ||
+          id.indexOf('customer-auth') !== -1 ||
+          id.indexOf('vip-login') !== -1
+        );
+      });
+      if (vipBtn) {
+        vipBtn.click();
+        return true;
+      }
+    } catch (e) {}
+
+    // Mở trực tiếp modal đăng nhập Khách VIP nếu tìm thấy trong DOM
+    try {
+      const modals = Array.from(document.querySelectorAll('[id*="modal"]'));
+      const vipModal = modals.find(function (m) {
+        const id = (m.id || '').toLowerCase();
+        return (
+          id.indexOf('customer-auth') !== -1 ||
+          id.indexOf('customer-login') !== -1 ||
+          id.indexOf('vip-login') !== -1 ||
+          id.indexOf('vip-auth') !== -1
+        );
+      });
+      if (vipModal) {
+        vipModal.classList.remove('hidden');
+        return true;
+      }
+    } catch (e) {}
+
+    return false;
+  }
+
+  function syncCustomerAccessUI() {
+    const cust = isCustomerMode();
+    const locked = isCellTabLocked();
+
+    // 1. Hiện / ẩn ổ khóa 🔒 trên tab "Cell pin" đồng bộ với "Công suất 🔒" & "Kiến thức 🔒"
+    const lockSpan = document.getElementById('ntt-cl-tab-lock');
+    if (lockSpan) {
+      lockSpan.style.display = locked ? 'inline' : 'none';
+    }
+    const navTab = document.getElementById('ntt-cl-nav-tab');
+    if (navTab) {
+      navTab.setAttribute('data-locked', locked ? '1' : '0');
+    }
+
+    // 2. Ẩn nút "Thêm cell" & nhãn Cloud kỹ thuật ở App Khách
+    const addBtn = document.getElementById('ntt-cl-top-add-btn');
+    if (addBtn) {
+      addBtn.style.display = cust ? 'none' : 'inline-flex';
+    }
+    const syncBadge = document.getElementById('ntt-cl-sync-badge');
+    if (syncBadge) {
+      syncBadge.style.display = cust ? 'none' : 'inline-block';
+    }
+
+    // 3. Nếu đang mở tab Cell pin mà khách chưa có VIP (hoặc vừa hết VIP / chuyển sang xem thử Khách) -> khóa & đóng ngay
+    if (isCellTabOpen && locked) {
+      closeCellLibrary();
+      ['ntt-cl-modal-form', 'ntt-cl-modal-detail', 'ntt-cl-modal-compare'].forEach(function (mid) {
+        const m = document.getElementById(mid);
+        if (m) m.classList.remove('open');
+      });
+    } else if (isCellTabOpen) {
+      renderCellsGrid();
     }
   }
 
@@ -614,78 +811,78 @@
       );
     }
     const wrap = escapeHtml(cell.wrapColor || '#0d9488');
-    const code = escapeHtml(cell.shortName || cell.name || 'CELL');
-    const spec = escapeHtml((cell.capacityMah || 0) + 'mAh • ' + (cell.dischargeContA || 0) + 'A');
-    const size = escapeHtml(cell.size || '18650');
+    // Tạo nút tab "Cell pin" đồng bộ 100% với 6 tab gốc (có ổ khóa 🔒 khi khách chưa có VIP)
+    const tabBtn = document.createElement('button');
+    tabBtn.type = 'button';
+    tabBtn.id = 'ntt-cl-nav-tab';
+    tabBtn.className = 'ntt-cl-nav-tab';
+    tabBtn.setAttribute('aria-label', 'Thư viện Cell pin');
+    tabBtn.innerHTML =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="6" y="4" width="12" height="18" rx="2" ry="2"></rect>' +
+        '<line x1="10" y1="2" x2="14" y2="2"></line>' +
+        '<line x1="12" y1="9" x2="12" y2="13"></line>' +
+        '<line x1="10" y1="11" x2="14" y2="11"></line>' +
+        '<line x1="10" y1="17" x2="14" y2="17"></line>' +
+      '</svg>' +
+      '<span>Cell pin<span id="ntt-cl-tab-lock" style="display:none;"> 🔒</span></span>';
 
-    return (
-      '<div class="ntt-cl-vector-wrap' + (large ? ' ntt-cl-vector-lg' : '') + '">' +
-        '<svg viewBox="0 0 220 110" class="ntt-cl-vector-svg" aria-hidden="true">' +
-          '<defs>' +
-            '<linearGradient id="g_' + escapeHtml(cell.id) + '_' + (large ? 'l' : 's') + '" x1="0" y1="0" x2="0" y2="1">' +
-              '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>' +
-              '<stop offset="28%" stop-color="' + wrap + '" stop-opacity="1"/>' +
-              '<stop offset="72%" stop-color="' + wrap + '" stop-opacity="1"/>' +
-              '<stop offset="100%" stop-color="#0f172a" stop-opacity="0.45"/>' +
-            '</linearGradient>' +
-          '</defs>' +
-          '<rect x="14" y="28" width="8" height="54" rx="2" fill="#94a3b8"/>' +
-          '<rect x="20" y="22" width="174" height="66" rx="10" fill="' + wrap + '"/>' +
-          '<rect x="20" y="22" width="174" height="66" rx="10" fill="url(#g_' + escapeHtml(cell.id) + '_' + (large ? 'l' : 's') + ')"/>' +
-          '<rect x="192" y="34" width="11" height="42" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/>' +
-          '<rect x="176" y="22" width="6" height="66" fill="#ffffff" fill-opacity="0.35"/>' +
-          '<text x="34" y="48" fill="#ffffff" font-size="13" font-weight="800" font-family="system-ui,sans-serif">' + code.slice(0, 18) + '</text>' +
-          '<text x="34" y="66" fill="#f8fafc" font-size="10.5" font-weight="700" font-family="system-ui,sans-serif" opacity="0.92">' + spec + '</text>' +
-          '<rect x="34" y="72" width="44" height="11" rx="4" fill="#0f172a" fill-opacity="0.28"/>' +
-          '<text x="56" y="80.5" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="system-ui,sans-serif">' + size + '</text>' +
-          '<text x="184" y="59" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900" font-family="system-ui,sans-serif">+</text>' +
-        '</svg>' +
-      '</div>'
-    );
-  }
-
-  // ===== TỰ ĐỘNG NÉN ẢNH CELL PIN NHẸ TÊNH (~25–45KB) =====
-  function compressImageFile(file) {
-    return new Promise(function (resolve, reject) {
-      if (!file || !file.type || !file.type.startsWith('image/')) {
-        reject(new Error('Vui lòng chọn tệp hình ảnh hợp lệ (JPG, PNG, WEBP)!'));
+    tabBtn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (isCellTabLocked()) {
+        safeToast('🔒 Thư viện Cell Pin dành riêng cho Khách VIP! Vui lòng đăng nhập VIP để mở khóa.');
+        triggerNativeVipLoginModal();
         return;
       }
-      const reader = new FileReader();
-      reader.onerror = function () { reject(new Error('Không đọc được tệp ảnh!')); };
-      reader.onload = function (ev) {
-        const img = new Image();
-        img.onerror = function () { reject(new Error('Ảnh bị lỗi hoặc không hỗ trợ!')); };
-        img.onload = function () {
-          try {
-            const maxDim = 480;
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w >= h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
-              }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-            resolve(dataUrl);
-          } catch (err) {
-            reject(new Error('Lỗi xử lý nén ảnh!'));
-          }
-        };
-        img.src = ev.target.result;
+      openCellLibrary();
+    });
+
+    cachedTabContainer.appendChild(tabBtn);
+
+    // Tự động theo dõi mọi thay đổi trạng thái VIP / Chế độ Khách trên thanh tab gốc
+    if (typeof MutationObserver !== 'undefined' && !cachedTabContainer.__nttClVipObserved) {
+      cachedTabContainer.__nttClVipObserved = true;
+      let syncTimer = null;
+      const tabObs = new MutationObserver(function () {
+        if (syncTimer) clearTimeout(syncTimer);
+        syncTimer = setTimeout(syncCustomerAccessUI, 40);
+      });
+      tabObs.observe(cachedTabContainer, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['class', 'style'],
+        characterData: true
+      });
+    }
+
+    syncThemeClass();
+    syncCustomerAccessUI();
+  }
+
+  function hookSwitchInputMode() {
+    if (typeof window.switchInputMode === 'function' && !window.switchInputMode.__nttClWrapped) {
+      const origSwitch = window.switchInputMode;
+      const wrappedSwitch = function () {
+        closeCellLibrary();
+        return origSwitch.apply(this, arguments);
       };
-      reader.readAsDataURL(file);
+      wrappedSwitch.__nttClWrapped = true;
+      window.switchInputMode = wrappedSwitch;
+    }
+
+    ['applyCustomerViewMode', 'updateCustomerAuthUI'].forEach(function (fnName) {
+      if (typeof window[fnName] === 'function' && !window[fnName].__nttClWrapped) {
+        const origFn = window[fnName];
+        const wrappedFn = function () {
+          const res = origFn.apply(this, arguments);
+          setTimeout(syncCustomerAccessUI, 30);
+          return res;
+        };
+        wrappedFn.__nttClWrapped = true;
+        window[fnName] = wrappedFn;
+      }
     });
   }
 
@@ -1869,12 +2066,15 @@
 
   // ===== MỞ / ĐÓNG TAB CELL PIN =====
   function openCellLibrary() {
+    if (isCellTabLocked()) {
+      safeToast('🔒 Thư viện Cell Pin dành riêng cho Khách VIP! Vui lòng đăng nhập VIP để mở khóa.');
+      triggerNativeVipLoginModal();
+      return;
+    }
+
     ensureLibraryPanel();
     const panel = document.getElementById('ntt-cl-panel');
-    const addBtn = document.getElementById('ntt-cl-top-add-btn');
-    if (addBtn) {
-      addBtn.style.display = isCustomerMode() ? 'none' : 'inline-flex';
-    }
+    syncCustomerAccessUI();
 
     if (!isCellTabOpen && cachedPanelsHost) {
       // Ẩn tạm các tab panel đang mở trong <main> để chỉ hiển thị tab Cell pin
@@ -2693,6 +2893,7 @@
         hookSwitchInputMode();
         hookMainCloudButtons();
         syncThemeClass();
+        syncCustomerAccessUI();
         startCellsRealtimeSync();
       }, 280);
     } catch (err) {
@@ -2706,6 +2907,7 @@
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') {
       fetchCellsFromFirebase();
+      syncCustomerAccessUI();
     }
   });
 
