@@ -1392,10 +1392,15 @@
       .ntt-cl-single-row-bar > button,
       .ntt-cl-single-row-bar > [role="tab"] {
         flex: 1 1 0 !important;
-        min-width: 44px !important;
-        padding-left: 2px !important;
-        padding-right: 2px !important;
-        font-size: 10px !important;
+        min-width: 0 !important;
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+        font-size: 9.5px !important;
+        white-space: nowrap !important;
+      }
+      .ntt-cl-single-row-bar > button *,
+      .ntt-cl-single-row-bar > [role="tab"] * {
+        white-space: nowrap !important;
       }
     `;
     document.head.appendChild(style);
@@ -2452,9 +2457,10 @@
     });
     btns.forEach(function (b) {
       b.style.setProperty('flex', '1 1 0', 'important');
-      b.style.setProperty('min-width', '44px', 'important');
-      b.style.setProperty('padding-left', '2px', 'important');
-      b.style.setProperty('padding-right', '2px', 'important');
+      b.style.setProperty('min-width', '0', 'important');
+      b.style.setProperty('padding-left', '1px', 'important');
+      b.style.setProperty('padding-right', '1px', 'important');
+      b.style.setProperty('white-space', 'nowrap', 'important');
     });
   }
 
