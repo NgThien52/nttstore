@@ -1,7 +1,7 @@
 /**
  * NTT Store - Module Thư viện Thông tin Cell Pin (cell-library.js)
  * Tính năng:
- * - Lối vào 1: Chèn thẻ nổi bật "Thư viện Cell Pin" ngay tại Trang chủ (App Shop & App Khách).
+ * - Tích hợp trực tiếp thành 1 tab "Cell pin" ngay trong thanh điều hướng (App Shop & App Khách).
  * - Đầy đủ thông số chuyên sâu (Dung lượng, Dòng xả, Nội trở, Điện áp, Sạc, Trọng lượng, Chu kỳ, Phù hợp máy, Đánh giá Shop).
  * - Hỗ trợ tải ảnh thật từ điện thoại/máy tính kèm tự động nén nhẹ (~25–45KB/ảnh) hoặc dán link ảnh.
  * - Tìm kiếm, lọc nhanh theo Size / Hãng / Nhu cầu và So sánh 2 Cell cạnh nhau (tự tô xanh thông số trội hơn).
@@ -222,6 +222,8 @@
   let isApplyingCloud = false;
   let syncStatusText = 'Đang đồng bộ...';
   let syncStatusKind = 'info';
+  let cachedTabContainer = null;
+  let cachedTabFixedWrapper = null;
 
   // ===== TIỆN ÍCH CƠ BẢN =====
   function isCustomerMode() {
@@ -622,117 +624,88 @@
     const style = document.createElement('style');
     style.id = 'ntt-cell-lib-styles';
     style.textContent = `
-      /* ===== THẺ LỐI VÀO 1 TRÊN TRANG CHỦ ===== */
-      .ntt-cl-home-card {
-        position: relative;
-        overflow: hidden;
-        box-sizing: border-box;
-        grid-column: 1 / -1;
+      /* ===== TÍCH HỢP TAB "CELL PIN" VÀO THANH ĐIỀU HƯỚNG ===== */
+      .ntt-cl-tabbar-7 {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: stretch !important;
+        justify-content: space-between !important;
+        overflow-x: auto;
+        scrollbar-width: none;
+        gap: 2px !important;
+      }
+      .ntt-cl-tabbar-7::-webkit-scrollbar {
+        display: none;
+      }
+      .ntt-cl-tabbar-7 > button:not(.hidden) {
+        flex: 1 1 0% !important;
+        min-width: 46px !important;
+        padding-left: 2px !important;
+        padding-right: 2px !important;
+        white-space: nowrap !important;
+      }
+      @media (max-width: 420px) {
+        .ntt-cl-tabbar-7 > button:not(.hidden) {
+          font-size: 9.5px !important;
+          min-width: 44px !important;
+        }
+        .ntt-cl-tabbar-7 > button:not(.hidden) span {
+          font-size: 9.5px !important;
+        }
+      }
+
+      .ntt-cl-nav-tab {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        border: none;
+        background: transparent;
+        color: #64748b;
         border-radius: 16px;
-        padding: 14px 16px;
-        background: linear-gradient(135deg, #0f766e 0%, #0284c7 60%, #1d4ed8 100%);
-        color: #ffffff;
-        box-shadow: 0 8px 20px -6px rgba(2, 132, 199, 0.42);
-        cursor: pointer;
-        border: 1px solid rgba(255, 255, 255, 0.22);
-        transition: transform 0.16s ease, box-shadow 0.16s ease;
-        user-select: none;
-        width: 100%;
-        text-align: left;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-top: 10px;
-        margin-bottom: 10px;
-      }
-      .ntt-cl-home-card:hover {
-        box-shadow: 0 12px 24px -6px rgba(2, 132, 199, 0.55);
-      }
-      .ntt-cl-home-card:active {
-        transform: scale(0.985);
-      }
-      .ntt-cl-home-card::after {
-        content: '';
-        position: absolute;
-        right: -24px;
-        top: -24px;
-        width: 110px;
-        height: 110px;
-        border-radius: 999px;
-        background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 70%);
-        pointer-events: none;
-      }
-      .ntt-cl-home-left {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-width: 0;
-        flex: 1;
-      }
-      .ntt-cl-home-icon {
-        width: 46px;
-        height: 46px;
-        border-radius: 14px;
-        background: rgba(255, 255, 255, 0.18);
-        border: 1px solid rgba(255, 255, 255, 0.28);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 24px;
-        flex-shrink: 0;
-      }
-      .ntt-cl-home-title-row {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
-      }
-      .ntt-cl-home-title {
-        font-size: 14.5px;
-        font-weight: 800;
-        line-height: 1.25;
-        color: #ffffff;
-      }
-      .ntt-cl-home-count {
-        font-size: 10px;
-        font-weight: 800;
-        padding: 2px 7px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.22);
-        color: #ffffff;
-      }
-      .ntt-cl-home-sub {
-        font-size: 11.5px;
-        color: rgba(240, 249, 255, 0.92);
-        margin-top: 2px;
-        line-height: 1.35;
-      }
-      .ntt-cl-home-chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 5px;
-        margin-top: 6px;
-      }
-      .ntt-cl-home-chip {
-        font-size: 10px;
+        padding: 7px 4px;
+        font-size: 11px;
         font-weight: 700;
-        padding: 2px 7px;
-        border-radius: 6px;
-        background: rgba(15, 23, 42, 0.22);
-        color: #e0f2fe;
+        line-height: 1.15;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
       }
-      .ntt-cl-home-arrow {
-        width: 30px;
-        height: 30px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.2);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 900;
-        font-size: 15px;
+      .ntt-cl-nav-tab:active {
+        transform: scale(0.95);
+      }
+      .ntt-cl-nav-tab svg {
+        width: 19px;
+        height: 19px;
         flex-shrink: 0;
+      }
+
+      /* Khi đang mở tab Cell pin: làm mờ trạng thái active của các tab khác, bật gradient xanh cho tab Cell pin */
+      .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden) {
+        background: transparent !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        color: #64748b !important;
+      }
+      .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden) svg,
+      .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden) span {
+        color: #64748b !important;
+      }
+      .ntt-cl-tabbar-cell-open > #ntt-cl-nav-tab {
+        background: linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #4f46e5 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.5) !important;
+      }
+      .ntt-cl-tabbar-cell-open > #ntt-cl-nav-tab svg,
+      .ntt-cl-tabbar-cell-open > #ntt-cl-nav-tab span {
+        color: #ffffff !important;
+      }
+
+      /* Giữ thanh tab nổi phía trên màn hình Thư viện Cell Pin (nhưng dưới Modal chi tiết) */
+      .ntt-cl-tabbar-elevated {
+        z-index: 9540 !important;
       }
 
       /* ===== MÀN HÌNH THƯ VIỆN CELL PIN (FULLSCREEN APP VIEW) ===== */
@@ -849,7 +822,7 @@
         flex: 1;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
-        padding: 12px 12px 92px 12px;
+        padding: 12px 12px 160px 12px;
       }
       .ntt-cl-container {
         max-width: 780px;
@@ -1174,7 +1147,7 @@
         position: fixed;
         left: 12px;
         right: 12px;
-        bottom: 14px;
+        bottom: 88px;
         z-index: 9520;
         max-width: 756px;
         margin: 0 auto;
@@ -1596,104 +1569,123 @@
         background: rgba(16, 185, 129, 0.22);
         color: #6ee7b7 !important;
       }
+      body.dark .ntt-cl-nav-tab,
+      html.dark .ntt-cl-nav-tab,
+      body.dark-mode .ntt-cl-nav-tab,
+      body.workshop-dark .ntt-cl-nav-tab,
+      body.dark .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden),
+      html.dark .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden),
+      body.dark-mode .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden),
+      body.workshop-dark .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden),
+      body.dark .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden) svg,
+      html.dark .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden) svg,
+      body.dark .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden) span,
+      html.dark .ntt-cl-tabbar-cell-open > button:not(#ntt-cl-nav-tab):not(.hidden) span {
+        color: #94a3b8 !important;
+      }
     `;
     document.head.appendChild(style);
   }
 
-  // ===== CHÈN LỐI VÀO 1 (THẺ NỔI BẬT NGAY TẠI TRANG CHỦ) =====
-  function findHomeViewContainer() {
-    // 1. Ưu tiên dò ngược từ mục Tiện ích & Bảo mật (#ai-config-status-text luôn nằm trong vùng nội dung Trang chủ)
-    const aiEl = document.getElementById('ai-config-status-text');
-    if (aiEl) {
-      const utilSec = aiEl.closest('section');
-      if (
-        utilSec &&
-        utilSec.parentElement &&
-        utilSec.parentElement !== document.body &&
-        utilSec.parentElement.tagName !== 'BUTTON' &&
-        utilSec.parentElement.tagName !== 'NAV'
-      ) {
-        return utilSec.parentElement;
+  // ===== TÌM THANH TAB ĐIỀU HƯỚNG & CHÈN TAB "CELL PIN" =====
+  function findTabBarElements() {
+    let homeTab = document.getElementById('tab-home');
+    if (!homeTab || homeTab.tagName !== 'BUTTON') {
+      const buttons = Array.from(document.querySelectorAll('button'));
+      homeTab = buttons.find(function (b) {
+        const txt = (b.textContent || '').trim();
+        return txt === 'Trang chủ' && b.parentElement && b.parentElement.querySelectorAll('button').length >= 4;
+      }) || null;
+    }
+    if (!homeTab || !homeTab.parentElement) return null;
+
+    const tabContainer = homeTab.parentElement;
+
+    // Tìm khung bọc có position: fixed hoặc sticky để nâng z-index khi mở tab Cell pin
+    let fixedWrapper = null;
+    let cursor = tabContainer;
+    while (cursor && cursor !== document.body) {
+      const pos = window.getComputedStyle(cursor).position;
+      if (pos === 'fixed' || pos === 'sticky') {
+        fixedWrapper = cursor;
+        break;
       }
+      cursor = cursor.parentElement;
     }
 
-    // 2. Dự phòng: kiểm tra ID vùng nội dung Trang chủ (TUYỆT ĐỐI KHÔNG chọn nút #tab-home trên thanh menu)
-    const candidateIds = ['mode-home', 'view-home', 'panel-home', 'section-home', 'home-section', 'home-view', 'home-panel'];
-    for (let i = 0; i < candidateIds.length; i++) {
-      const el = document.getElementById(candidateIds[i]);
-      if (el && el.tagName !== 'BUTTON' && el.tagName !== 'A' && !el.closest('nav')) {
-        return el;
-      }
-    }
-
-    // 3. Dự phòng cuối cùng: chọn phần tử <main>
-    return document.querySelector('main') || document.body;
+    return {
+      tabContainer: tabContainer,
+      fixedWrapper: fixedWrapper || tabContainer
+    };
   }
 
-  function injectHomeEntryCard() {
-    if (document.getElementById('ntt-cl-home-entry')) return;
+  function injectBottomTabButton() {
+    // Gỡ bỏ thẻ cũ trên Trang chủ nếu còn sót
+    const oldHomeCard = document.getElementById('ntt-cl-home-entry');
+    if (oldHomeCard) oldHomeCard.remove();
 
-    const homeContainer = findHomeViewContainer();
-    if (!homeContainer || homeContainer.tagName === 'BUTTON' || homeContainer.tagName === 'A') return;
+    if (document.getElementById('ntt-cl-nav-tab')) return;
 
-    const card = document.createElement('div');
-    card.setAttribute('role', 'button');
-    card.setAttribute('tabindex', '0');
-    card.id = 'ntt-cl-home-entry';
-    card.className = 'ntt-cl-home-card';
-    card.innerHTML =
-      '<div class="ntt-cl-home-left">' +
-        '<div class="ntt-cl-home-icon">🔋</div>' +
-        '<div style="min-width:0;flex:1;">' +
-          '<div class="ntt-cl-home-title-row">' +
-            '<span class="ntt-cl-home-title">Thư viện Thông tin Cell Pin</span>' +
-            '<span id="ntt-cl-home-count" class="ntt-cl-home-count">' + cellsList.length + ' mẫu</span>' +
-          '</div>' +
-          '<div class="ntt-cl-home-sub">Tra cứu dung lượng, dòng xả, nội trở, ảnh thật & so sánh 2 cell</div>' +
-          '<div class="ntt-cl-home-chips">' +
-            '<span class="ntt-cl-home-chip">18650 / 21700</span>' +
-            '<span class="ntt-cl-home-chip">Samsung • EVE • Sony</span>' +
-            '<span class="ntt-cl-home-chip">⚖️ So sánh trực tiếp</span>' +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="ntt-cl-home-arrow">›</div>';
+    const found = findTabBarElements();
+    if (!found || !found.tabContainer) return;
 
-    card.addEventListener('click', function () {
+    cachedTabContainer = found.tabContainer;
+    cachedTabFixedWrapper = found.fixedWrapper;
+
+    // Bật bố cục flex 1 hàng gọn đẹp cho thanh tab (không làm rớt dòng khi có 7 tab)
+    cachedTabContainer.classList.add('ntt-cl-tabbar-7');
+
+    // Gắn sự kiện đóng Thư viện Cell Pin khi người dùng bấm sang bất kỳ tab khác
+    Array.from(cachedTabContainer.children).forEach(function (btn) {
+      if (btn.tagName === 'BUTTON' && !btn.__nttClCloseBound) {
+        btn.__nttClCloseBound = true;
+        btn.addEventListener('click', function () {
+          closeCellLibrary();
+        });
+      }
+    });
+
+    // Tạo nút tab "Cell pin" có icon nét mảnh đồng bộ 100% với các tab gốc
+    const tabBtn = document.createElement('button');
+    tabBtn.type = 'button';
+    tabBtn.id = 'ntt-cl-nav-tab';
+    tabBtn.className = 'ntt-cl-nav-tab';
+    tabBtn.setAttribute('aria-label', 'Thư viện Cell pin');
+    tabBtn.innerHTML =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="6" y="4" width="12" height="18" rx="2" ry="2"></rect>' +
+        '<line x1="10" y1="2" x2="14" y2="2"></line>' +
+        '<line x1="12" y1="9" x2="12" y2="13"></line>' +
+        '<line x1="10" y1="11" x2="14" y2="11"></line>' +
+        '<line x1="10" y1="17" x2="14" y2="17"></line>' +
+      '</svg>' +
+      '<span>Cell pin</span>';
+
+    tabBtn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
       openCellLibrary();
     });
-    card.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Enter' || ev.key === ' ') {
-        ev.preventDefault();
-        openCellLibrary();
-      }
-    });
 
-    // Chèn ngay sau khối đầu tiên hiển thị trong Trang chủ (ngay dưới banner Shop)
-    const children = Array.from(homeContainer.children).filter(function (c) {
-      return c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE' && c.tagName !== 'NAV';
-    });
-    const visibleChildren = children.filter(function (c) {
-      return !c.classList.contains('hidden');
-    });
-    const targetList = visibleChildren.length > 0 ? visibleChildren : children;
+    cachedTabContainer.appendChild(tabBtn);
+  }
 
-    if (targetList.length >= 1) {
-      const firstBlock = targetList[0];
-      if (firstBlock && firstBlock.nextSibling) {
-        homeContainer.insertBefore(card, firstBlock.nextSibling);
-      } else {
-        homeContainer.appendChild(card);
-      }
-    } else {
-      homeContainer.prepend(card);
+  function hookSwitchInputMode() {
+    if (typeof window.switchInputMode === 'function' && !window.switchInputMode.__nttClWrapped) {
+      const origSwitch = window.switchInputMode;
+      const wrappedSwitch = function () {
+        closeCellLibrary();
+        return origSwitch.apply(this, arguments);
+      };
+      wrappedSwitch.__nttClWrapped = true;
+      window.switchInputMode = wrappedSwitch;
     }
   }
 
   function updateHomeEntryCount() {
-    const el = document.getElementById('ntt-cl-home-count');
-    if (el) {
-      el.textContent = cellsList.length + ' mẫu';
+    const countEl = document.getElementById('ntt-cl-total-count');
+    if (countEl && document.getElementById('ntt-cell-lib-overlay')?.classList.contains('open')) {
+      countEl.textContent = getFilteredCells().length + '/' + cellsList.length + ' mẫu cell';
     }
   }
 
@@ -1844,12 +1836,27 @@
     updateCompareBar();
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
+
+    // Bật sáng tab "Cell pin" và giữ thanh tab nổi phía trên để chuyển tab mượt
+    if (cachedTabContainer) {
+      cachedTabContainer.classList.add('ntt-cl-tabbar-cell-open');
+    }
+    if (cachedTabFixedWrapper) {
+      cachedTabFixedWrapper.classList.add('ntt-cl-tabbar-elevated');
+    }
   }
 
   function closeCellLibrary() {
     const overlay = document.getElementById('ntt-cell-lib-overlay');
     if (overlay) overlay.classList.remove('open');
     document.body.style.overflow = '';
+
+    if (cachedTabContainer) {
+      cachedTabContainer.classList.remove('ntt-cl-tabbar-cell-open');
+    }
+    if (cachedTabFixedWrapper) {
+      cachedTabFixedWrapper.classList.remove('ntt-cl-tabbar-elevated');
+    }
   }
 
   function renderIfOpen() {
@@ -2604,9 +2611,12 @@
     try {
       injectStyles();
       loadLocalCells();
-      injectHomeEntryCard();
+      injectBottomTabButton();
+      hookSwitchInputMode();
       // Đợi nhẹ để firebase-sync.js gắn hàm toàn cục xong rồi bọc thêm nhánh cells
       setTimeout(function () {
+        injectBottomTabButton();
+        hookSwitchInputMode();
         hookMainCloudButtons();
         startCellsRealtimeSync();
       }, 280);
