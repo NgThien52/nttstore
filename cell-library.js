@@ -811,78 +811,85 @@
       );
     }
     const wrap = escapeHtml(cell.wrapColor || '#0d9488');
-    // Tạo nút tab "Cell pin" đồng bộ 100% với 6 tab gốc (có ổ khóa 🔒 khi khách chưa có VIP)
-    const tabBtn = document.createElement('button');
-    tabBtn.type = 'button';
-    tabBtn.id = 'ntt-cl-nav-tab';
-    tabBtn.className = 'ntt-cl-nav-tab';
-    tabBtn.setAttribute('aria-label', 'Thư viện Cell pin');
-    tabBtn.innerHTML =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<rect x="6" y="4" width="12" height="18" rx="2" ry="2"></rect>' +
-        '<line x1="10" y1="2" x2="14" y2="2"></line>' +
-        '<line x1="12" y1="9" x2="12" y2="13"></line>' +
-        '<line x1="10" y1="11" x2="14" y2="11"></line>' +
-        '<line x1="10" y1="17" x2="14" y2="17"></line>' +
-      '</svg>' +
-      '<span>Cell pin<span id="ntt-cl-tab-lock" style="display:none;"> 🔒</span></span>';
+    const title = escapeHtml(cell.shortName || cell.name || 'Cell Pin');
+    const sub = escapeHtml((cell.capacityMah || 0) + 'mAh • ' + (cell.dischargeContA || 0) + 'A');
+    const sizeTxt = escapeHtml(cell.size || '18650');
+    const gradId = 'nttClGrad_' + escapeHtml(String(cell.id || 'x').replace(/[^a-zA-Z0-9_-]/g, '')) + (large ? '_lg' : '');
 
-    tabBtn.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      if (isCellTabLocked()) {
-        safeToast('🔒 Thư viện Cell Pin dành riêng cho Khách VIP! Vui lòng đăng nhập VIP để mở khóa.');
-        triggerNativeVipLoginModal();
-        return;
-      }
-      openCellLibrary();
-    });
-
-    cachedTabContainer.appendChild(tabBtn);
-
-    // Tự động theo dõi mọi thay đổi trạng thái VIP / Chế độ Khách trên thanh tab gốc
-    if (typeof MutationObserver !== 'undefined' && !cachedTabContainer.__nttClVipObserved) {
-      cachedTabContainer.__nttClVipObserved = true;
-      let syncTimer = null;
-      const tabObs = new MutationObserver(function () {
-        if (syncTimer) clearTimeout(syncTimer);
-        syncTimer = setTimeout(syncCustomerAccessUI, 40);
-      });
-      tabObs.observe(cachedTabContainer, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-        attributeFilter: ['class', 'style'],
-        characterData: true
-      });
-    }
-
-    syncThemeClass();
-    syncCustomerAccessUI();
+    return (
+      '<div class="ntt-cl-vector-wrap' + (large ? ' ntt-cl-vector-lg' : '') + '">' +
+        '<svg class="ntt-cl-vector-svg" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+          '<defs>' +
+            '<linearGradient id="' + gradId + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
+              '<stop offset="0%" stop-color="' + wrap + '" stop-opacity="0.88"/>' +
+              '<stop offset="32%" stop-color="' + wrap + '" stop-opacity="1"/>' +
+              '<stop offset="100%" stop-color="#0f172a" stop-opacity="0.92"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<rect x="14" y="22" width="10" height="56" rx="3" fill="#94a3b8"/>' +
+          '<rect x="210" y="30" width="16" height="40" rx="5" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>' +
+          '<rect x="22" y="16" width="190" height="68" rx="11" fill="url(#' + gradId + ')"/>' +
+          '<rect x="24" y="19" width="186" height="10" rx="5" fill="#ffffff" fill-opacity="0.22"/>' +
+          '<rect x="197" y="16" width="5" height="68" fill="#ffffff" fill-opacity="0.22"/>' +
+          '<text x="36" y="45" fill="#ffffff" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="800">' + title + '</text>' +
+          '<text x="36" y="64" fill="#e2e8f0" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" font-weight="700">' + sub + '</text>' +
+          '<rect x="36" y="70" width="46" height="11" rx="4" fill="#0f172a" fill-opacity="0.38"/>' +
+          '<text x="59" y="78.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,sans-serif" font-size="8.5" font-weight="800">' + sizeTxt + '</text>' +
+          '<text x="190" y="55" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,sans-serif" font-size="16" font-weight="900">+</text>' +
+        '</svg>' +
+      '</div>'
+    );
   }
 
-  function hookSwitchInputMode() {
-    if (typeof window.switchInputMode === 'function' && !window.switchInputMode.__nttClWrapped) {
-      const origSwitch = window.switchInputMode;
-      const wrappedSwitch = function () {
-        closeCellLibrary();
-        return origSwitch.apply(this, arguments);
-      };
-      wrappedSwitch.__nttClWrapped = true;
-      window.switchInputMode = wrappedSwitch;
-    }
-
-    ['applyCustomerViewMode', 'updateCustomerAuthUI'].forEach(function (fnName) {
-      if (typeof window[fnName] === 'function' && !window[fnName].__nttClWrapped) {
-        const origFn = window[fnName];
-        const wrappedFn = function () {
-          const res = origFn.apply(this, arguments);
-          setTimeout(syncCustomerAccessUI, 30);
-          return res;
-        };
-        wrappedFn.__nttClWrapped = true;
-        window[fnName] = wrappedFn;
+  // ===== TỰ ĐỘNG NÉN ẢNH SIÊU NHẸ (~25–45KB) TRƯỚC KHI LƯU CLOUD =====
+  function compressImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !file.type || !file.type.startsWith('image/')) {
+        reject(new Error('Vui lòng chọn đúng tệp hình ảnh!'));
+        return;
       }
+      const reader = new FileReader();
+      reader.onerror = function () {
+        reject(new Error('Không đọc được tệp ảnh này!'));
+      };
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onerror = function () {
+          reject(new Error('Ảnh bị lỗi hoặc không được hỗ trợ!'));
+        };
+        img.onload = function () {
+          try {
+            const maxDim = 480;
+            let w = img.width || maxDim;
+            let h = img.height || maxDim;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            let dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            if (dataUrl.length > 90000) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.62);
+            }
+            resolve(dataUrl);
+          } catch (e) {
+            reject(new Error('Lỗi nén ảnh, vui lòng thử ảnh khác!'));
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     });
   }
 
@@ -1540,10 +1547,6 @@
         border-color: #0284c7 !important;
         background: #ffffff !important;
       }
-      .ntt-cl-input:focus, .ntt-cl-select:focus, .ntt-cl-textarea:focus {
-        border-color: #0284c7;
-        background: #ffffff;
-      }
       .ntt-cl-cmp-table {
         width: 100%;
         border-collapse: collapse;
@@ -1848,44 +1851,7 @@
       }
     }
     return document.body;
-  }
-
-  function findTabBarContainer() {
-    let homeTab = document.getElementById('tab-home');
-    if (!homeTab || homeTab.tagName !== 'BUTTON') {
-      const buttons = Array.from(document.querySelectorAll('button'));
-      homeTab = buttons.find(function (b) {
-        const txt = (b.textContent || '').trim();
-        return txt === 'Trang chủ' && b.parentElement && b.parentElement.querySelectorAll('button').length >= 4;
-      }) || null;
-    }
-    return homeTab && homeTab.parentElement ? homeTab.parentElement : null;
-  }
-
-  function injectBottomTabButton() {
-    // Gỡ bỏ thẻ cũ trên Trang chủ nếu còn sót
-    const oldHomeCard = document.getElementById('ntt-cl-home-entry');
-    if (oldHomeCard) oldHomeCard.remove();
-
-    if (document.getElementById('ntt-cl-nav-tab')) return;
-
-    const tabContainer = findTabBarContainer();
-    if (!tabContainer) return;
-
-    cachedTabContainer = tabContainer;
-    cachedTabContainer.classList.add('ntt-cl-tabbar-7');
-
-    // Dùng capture phase (true) để đóng tab Cell pin TRƯỚC khi inline onclick chuyển tab gốc chạy
-    Array.from(cachedTabContainer.children).forEach(function (btn) {
-      if (btn.tagName === 'BUTTON' && !btn.__nttClCloseBound) {
-        btn.__nttClCloseBound = true;
-        btn.addEventListener('click', function () {
-          closeCellLibrary();
-        }, true);
-      }
-    });
-
-    // Tạo nút tab "Cell pin" đồng bộ 100% với 6 tab gốc
+    // Tạo nút tab "Cell pin" đồng bộ 100% với 6 tab gốc (có ổ khóa 🔒 khi khách chưa có VIP)
     const tabBtn = document.createElement('button');
     tabBtn.type = 'button';
     tabBtn.id = 'ntt-cl-nav-tab';
@@ -1899,16 +1865,40 @@
         '<line x1="10" y1="11" x2="14" y2="11"></line>' +
         '<line x1="10" y1="17" x2="14" y2="17"></line>' +
       '</svg>' +
-      '<span>Cell pin</span>';
+      '<span>Cell pin<span id="ntt-cl-tab-lock" style="display:none;"> 🔒</span></span>';
 
     tabBtn.addEventListener('click', function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
+      if (isCellTabLocked()) {
+        safeToast('🔒 Thư viện Cell Pin dành riêng cho Khách VIP! Vui lòng đăng nhập VIP để mở khóa.');
+        triggerNativeVipLoginModal();
+        return;
+      }
       openCellLibrary();
     });
 
     cachedTabContainer.appendChild(tabBtn);
+
+    // Tự động theo dõi mọi thay đổi trạng thái VIP / Chế độ Khách trên thanh tab gốc
+    if (typeof MutationObserver !== 'undefined' && !cachedTabContainer.__nttClVipObserved) {
+      cachedTabContainer.__nttClVipObserved = true;
+      let syncTimer = null;
+      const tabObs = new MutationObserver(function () {
+        if (syncTimer) clearTimeout(syncTimer);
+        syncTimer = setTimeout(syncCustomerAccessUI, 40);
+      });
+      tabObs.observe(cachedTabContainer, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['class', 'style'],
+        characterData: true
+      });
+    }
+
     syncThemeClass();
+    syncCustomerAccessUI();
   }
 
   function hookSwitchInputMode() {
@@ -1921,6 +1911,19 @@
       wrappedSwitch.__nttClWrapped = true;
       window.switchInputMode = wrappedSwitch;
     }
+
+    ['applyCustomerViewMode', 'updateCustomerAuthUI'].forEach(function (fnName) {
+      if (typeof window[fnName] === 'function' && !window[fnName].__nttClWrapped) {
+        const origFn = window[fnName];
+        const wrappedFn = function () {
+          const res = origFn.apply(this, arguments);
+          setTimeout(syncCustomerAccessUI, 30);
+          return res;
+        };
+        wrappedFn.__nttClWrapped = true;
+        window[fnName] = wrappedFn;
+      }
+    });
   }
 
   function updateHomeEntryCount() {
