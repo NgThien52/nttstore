@@ -1330,6 +1330,9 @@
         border: none;
         background: transparent;
         font-family: inherit;
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 6px 4px;
         transition: all 0.16s ease;
       }
       #${TAB_BTN_ID} .ntt-cl-nav-icon {
@@ -1351,11 +1354,15 @@
       #${TAB_BTN_ID} .ntt-cl-nav-label {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 2px;
         font-size: 10.5px;
         font-weight: 700;
         line-height: 1.1;
         white-space: nowrap;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       #${TAB_BTN_ID}.ntt-cl-nav-active {
         background: linear-gradient(135deg, #0284c7, #2563eb) !important;
@@ -2264,11 +2271,18 @@
   // ===== MỞ / ĐÓNG TAB CELL PIN & ĐỒNG BỘ THANH TAB DƯỚI =====
   function setOtherSectionsHidden(hidden) {
     const mainEl = document.querySelector('main');
-    if (!mainEl) return;
+    const clPanel = document.getElementById(TAB_ID);
+    if (!mainEl || !clPanel) return;
+
+    // Chỉ ẩn các phần tử con trực tiếp đang hiển thị của <main>, tuyệt đối không khóa overflow/scroll
     Array.prototype.forEach.call(mainEl.children, function (child) {
-      if (!child || child.id === TAB_ID) return;
+      if (!child || child === clPanel || child.id === TAB_ID) return;
+      if (child.tagName === 'STYLE' || child.tagName === 'SCRIPT') return;
+
       if (hidden) {
-        if (child.style.display !== 'none') {
+        const computed = window.getComputedStyle ? window.getComputedStyle(child) : null;
+        const isCurrentlyVisible = child.style.display !== 'none' && (!computed || computed.display !== 'none');
+        if (isCurrentlyVisible && !child.hasAttribute('data-ntt-prev-display')) {
           child.setAttribute('data-ntt-prev-display', child.style.display || '');
           child.style.display = 'none';
         }
@@ -2297,7 +2311,7 @@
     } else {
       tabBtn.classList.remove('ntt-cl-nav-active');
       tabBtn.style.background = '';
-      tabBtn.style.color = isDarkModeActive() ? '#94a3b8' : '#475569';
+      tabBtn.style.color = '';
       tabBtn.style.borderRadius = '';
     }
   }
@@ -2311,11 +2325,6 @@
       if (!el || el.id === TAB_BTN_ID) return;
       el.classList.remove('active', 'is-active', 'selected');
       el.setAttribute('aria-selected', 'false');
-      el.style.background = 'transparent';
-      el.style.boxShadow = 'none';
-      if (!el.style.color || el.style.color === 'rgb(255, 255, 255)') {
-        el.style.color = isDarkModeActive() ? '#94a3b8' : '#475569';
-      }
     });
   }
 
@@ -2356,7 +2365,6 @@
   }
 
   function exitCellTabToAppTab(modeName) {
-    if (!isTabOpen) return;
     const panel = document.getElementById(TAB_ID);
     isTabOpen = false;
     if (panel) panel.style.display = 'none';
@@ -2407,8 +2415,33 @@
     return bestEl;
   }
 
+  function normalizeBottomTabBarRow(container) {
+    if (!container) return;
+    const styleObj = window.getComputedStyle ? window.getComputedStyle(container) : null;
+    if (styleObj && styleObj.display === 'flex') {
+      container.style.flexWrap = 'nowrap';
+      container.style.gap = '2px';
+    }
+    if (container.style.maxWidth && parseInt(container.style.maxWidth, 10) < 560) {
+      container.style.maxWidth = '580px';
+    }
+    const btns = Array.prototype.slice.call(container.children || []).filter(function (ch) {
+      return ch.tagName === 'BUTTON' || ch.getAttribute('role') === 'tab';
+    });
+    btns.forEach(function (b) {
+      b.style.minWidth = '0';
+      if (b.id !== TAB_BTN_ID) {
+        b.style.flex = '1 1 0';
+        b.style.paddingLeft = '2px';
+        b.style.paddingRight = '2px';
+      }
+    });
+  }
+
   function injectBottomTabButton() {
-    if (document.getElementById(TAB_BTN_ID)) {
+    const existing = document.getElementById(TAB_BTN_ID);
+    if (existing) {
+      if (existing.parentElement) normalizeBottomTabBarRow(existing.parentElement);
       updateBottomTabAppearance();
       return;
     }
@@ -2425,7 +2458,7 @@
 
     if (sampleBtn && sampleBtn.className) {
       btn.className = sampleBtn.className
-        .replace(/\b(active|is-active|selected|bg-[^\s]+|text-[^\s]+|from-[^\s]+|to-[^\s]+|shadow[^\s]*)\b/g, ' ')
+        .replace(/\b(active|is-active|selected|bg-[^\s]+|text-[^\s]+|from-[^\s]+|to-[^\s]+|shadow[^\s]*|px-\d+|py-\d+|p-\d+)\b/g, ' ')
         .trim();
     }
 
@@ -2447,18 +2480,14 @@
     });
 
     container.appendChild(btn);
+    normalizeBottomTabBarRow(container);
 
     Array.prototype.forEach.call(container.children, function (sibling) {
       if (!sibling || sibling.id === TAB_BTN_ID || sibling.__clClickBound) return;
       sibling.__clClickBound = true;
       sibling.addEventListener('click', function () {
         if (isTabOpen) {
-          const panel = document.getElementById(TAB_ID);
-          isTabOpen = false;
-          if (panel) panel.style.display = 'none';
-          const cmpBar = document.getElementById('ntt-cl-compare-bar');
-          if (cmpBar) cmpBar.classList.remove('visible');
-          setOtherSectionsHidden(false);
+          exitCellTabToAppTab(null);
         }
         setTimeout(updateBottomTabAppearance, 30);
       });
@@ -2470,7 +2499,7 @@
   function hookSwitchInputMode() {
     if (typeof window.switchInputMode === 'function' && !window.switchInputMode.__clHooked) {
       const origSwitch = window.switchInputMode;
-      const wrappedSwitch = function (mode) {
+      const wrappedSwitch = function () {
         if (isTabOpen) {
           const panel = document.getElementById(TAB_ID);
           isTabOpen = false;
@@ -2506,17 +2535,19 @@
       hookSwitchInputMode();
     }, 1200);
 
-    const observer = new MutationObserver(function () {
-      if (!document.getElementById(TAB_BTN_ID)) {
-        injectBottomTabButton();
-      } else {
-        updateBottomTabAppearance();
-      }
-      hookSwitchInputMode();
-    });
-
-    if (document.body) {
-      observer.observe(document.body, { childList: true, subtree: true });
+    // Chỉ theo dõi sự thay đổi trực tiếp của thanh tab dưới (không quan sát toàn bộ body gây kẹt tương tác/cuộn)
+    const tabBtnInit = document.getElementById(TAB_BTN_ID);
+    const navParent = tabBtnInit && tabBtnInit.parentElement ? tabBtnInit.parentElement : null;
+    if (navParent && typeof MutationObserver !== 'undefined') {
+      const navObserver = new MutationObserver(function () {
+        if (!document.getElementById(TAB_BTN_ID)) {
+          injectBottomTabButton();
+        } else {
+          normalizeBottomTabBarRow(navParent);
+          updateBottomTabAppearance();
+        }
+      });
+      navObserver.observe(navParent, { childList: true });
     }
 
     document.addEventListener('visibilitychange', function () {
