@@ -1,25 +1,25 @@
 {
 "name": "NTT Store",
 "short_name": "NTT Store",
-"description": "Chuyên đóng pin máy công cụ • Cell chính hãng • Bảo hành 6 tháng",
-"start_url": "./index.html?v=6",
+"description": "Chuyên đóng pin máy công cụ & thiết bị công cụ",
+"start_url": "./index.html",
 "scope": "./",
 "display": "standalone",
 "orientation": "portrait",
 "background_color": "#ffffff",
-"theme_color": "#ffffff",
+"theme_color": "#0284c7",
 "icons": [
 {
-"src": "./logo.png?v=6",
+"src": "./logo.png",
 "sizes": "192x192",
 "type": "image/png",
 "purpose": "any"
 },
 {
-"src": "./logo.png?v=6",
+"src": "./logo.png",
 "sizes": "512x512",
 "type": "image/png",
-"purpose": "any"
+"purpose": "any maskable"
 }
 ]
 }
