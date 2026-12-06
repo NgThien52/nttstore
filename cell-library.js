@@ -1851,6 +1851,49 @@
       }
     }
     return document.body;
+  }
+
+  function findBottomTabContainer() {
+    const keywords = ['Trang chủ', 'Sản phẩm', 'Kiến thức', 'Định giá', 'Công suất'];
+    const buttons = Array.from(document.querySelectorAll('button'));
+    for (let i = 0; i < buttons.length; i++) {
+      const btn = buttons[i];
+      const txt = (btn.textContent || '').trim();
+      const matched = keywords.some(function (k) { return txt.indexOf(k) !== -1; });
+      if (!matched || !btn.parentElement) continue;
+      const parent = btn.parentElement;
+      const siblingButtons = Array.from(parent.children).filter(function (el) {
+        return el.tagName === 'BUTTON';
+      });
+      if (siblingButtons.length >= 4) {
+        return parent;
+      }
+    }
+    return null;
+  }
+
+  function injectBottomTabButton() {
+    if (document.getElementById('ntt-cl-nav-tab')) {
+      syncCustomerAccessUI();
+      return;
+    }
+
+    cachedTabContainer = findBottomTabContainer();
+    if (!cachedTabContainer) return;
+
+    cachedTabContainer.classList.add('ntt-cl-tabbar-7');
+
+    // Khi bấm sang bất kỳ tab gốc nào khác -> tự đóng tab Cell pin mượt mà
+    if (!cachedTabContainer.__nttClClickBound) {
+      cachedTabContainer.__nttClClickBound = true;
+      cachedTabContainer.addEventListener('click', function (ev) {
+        const clickedBtn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+        if (clickedBtn && clickedBtn.id !== 'ntt-cl-nav-tab') {
+          closeCellLibrary();
+        }
+      }, true);
+    }
+
     // Tạo nút tab "Cell pin" đồng bộ 100% với 6 tab gốc (có ổ khóa 🔒 khi khách chưa có VIP)
     const tabBtn = document.createElement('button');
     tabBtn.type = 'button';
