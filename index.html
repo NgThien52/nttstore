@@ -8,8 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NTT Store" />
-  <link id="ntt-favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='10' y1='60' x2='110' y2='60' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23031B4E'/%3E%3Cstop offset='52%25' stop-color='%2306459E'/%3E%3Cstop offset='100%25' stop-color='%230EA5E9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='24' fill='%23FFFFFF'/%3E%3Cg transform='translate(8, 0) skewX(-9)' fill='url(%23g)'%3E%3Cpath d='M12 36H24L35 55V36H44V68H32L20 48V68H12V36Z'/%3E%3Cpath d='M48 36H74V43.5H65V68H56V43.5H48V36Z'/%3E%3Cpath d='M77 36H103V43.5H94V68H85V43.5H77V36Z'/%3E%3C/g%3E%3Cg fill='url(%23g)'%3E%3Crect x='12' y='79.5' width='9' height='2' rx='1'/%3E%3Ctext x='60' y='83.5' text-anchor='middle' font-family='Arial, Helvetica, sans-serif' font-weight='800' font-size='10' letter-spacing='1.4'%3ENTT STORE%3C/text%3E%3Crect x='99' y='79.5' width='9' height='2' rx='1'/%3E%3C/g%3E%3C/svg%3E" />
-  <link id="ntt-apple-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='10' y1='60' x2='110' y2='60' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23031B4E'/%3E%3Cstop offset='52%25' stop-color='%2306459E'/%3E%3Cstop offset='100%25' stop-color='%230EA5E9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='24' fill='%23FFFFFF'/%3E%3Cg transform='translate(8, 0) skewX(-9)' fill='url(%23g)'%3E%3Cpath d='M12 36H24L35 55V36H44V68H32L20 48V68H12V36Z'/%3E%3Cpath d='M48 36H74V43.5H65V68H56V43.5H48V36Z'/%3E%3Cpath d='M77 36H103V43.5H94V68H85V43.5H77V36Z'/%3E%3C/g%3E%3Cg fill='url(%23g)'%3E%3Crect x='12' y='79.5' width='9' height='2' rx='1'/%3E%3Ctext x='60' y='83.5' text-anchor='middle' font-family='Arial, Helvetica, sans-serif' font-weight='800' font-size='10' letter-spacing='1.4'%3ENTT STORE%3C/text%3E%3Crect x='99' y='79.5' width='9' height='2' rx='1'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <link id="ntt-favicon-link" rel="icon" type="image/png" href="./logo.png" />
+  <link id="ntt-apple-touch-icon" rel="apple-touch-icon" href="./logo.png" />
   <title>NTT Store - Chuyên Đóng Pin & Thiết Bị Công Cụ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
@@ -51,13 +52,11 @@
       padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
     }
 
-    /* ==================== MODERN GRADIENT & GLASS ACCENTS ==================== */
     header {
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(236, 254, 255, 0.92), rgba(245, 243, 255, 0.92)) !important;
       border-bottom: 1px solid rgba(165, 243, 252, 0.9) !important;
       box-shadow: 0 4px 20px -6px rgba(14, 165, 233, 0.14);
     }
-    /* Thanh điều hướng nổi dạng Viên thuốc (Floating Glass Dock) */
     nav#floating-bottom-nav {
       background: transparent !important;
       border-top: none !important;
@@ -83,7 +82,6 @@
     .modern-card-shadow {
       box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(14, 165, 233, 0.05);
     }
-    /* Hiệu ứng Bottom Sheet trượt mượt trên Mobile & Spring Press */
     @keyframes sheetSlideUp {
       from {
         opacity: 0;
@@ -114,7 +112,6 @@
       box-shadow: 0 6px 16px -4px rgba(245, 158, 11, 0.42);
     }
 
-    /* ==================== PRO WORKSHOP DARK MODE & PREMIUM CARDS ==================== */
     body.dark-workshop {
       background-color: #000000;
       color: #f8fafc;
@@ -296,7 +293,6 @@
       background-color: #0b1120 !important;
     }
 
-    /* Thẻ phân khúc: Standard (Xanh Navy) • Plus (Xanh Ngọc) • Premium (Vàng Ánh Kim) */
     .tier-card-standard {
       background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 52%, #bfdbfe 100%);
       border-color: #1e3a8a !important;
@@ -419,8 +415,6 @@
   </style>
 </head>
 <body class="min-h-screen text-slate-900 pb-28">
-
-  <!-- ==================== BANNER XEM THỬ CHẾ ĐỘ KHÁCH HÀNG ==================== -->
   <div id="customer-preview-banner" class="hidden sticky top-0 z-40 bg-gradient-to-r from-amber-400 via-orange-400 to-amber-300 text-slate-950 px-3 py-2 shadow-sm">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="text-xs font-extrabold flex items-center gap-1.5">
@@ -436,7 +430,6 @@
     </div>
   </div>
 
-  <!-- ==================== HEADER CHÍNH ==================== -->
   <header class="sticky top-0 z-30 backdrop-blur-md px-3.5 py-2.5">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -467,7 +460,6 @@
         </div>
       </div>
 
-      <!-- Nút giỏ hàng nhanh ở Header khi ở chế độ Khách -->
       <div id="customer-header-actions" class="hidden flex items-center gap-1.5 shrink-0">
         <button
           type="button"
@@ -559,10 +551,7 @@
     </div>
   </header>
 
-  <!-- ==================== NỘI DUNG CHÍNH ==================== -->
   <main class="max-w-lg mx-auto px-3.5 pt-3.5 space-y-3.5">
-
-    <!-- ==================== TAB 1: TRANG CHỦ ==================== -->
     <div id="section-home" class="space-y-3.5">
       <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white p-4 shadow-xl shadow-blue-950/20 border border-sky-400/30">
         <div class="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-sky-500/20 blur-2xl"></div>
@@ -670,7 +659,6 @@
             </button>
           </div>
 
-          <!-- TRẠNG THÁI TÀI KHOẢN KHÁCH MUA HÀNG (APP KHÁCH) -->
           <div id="customer-auth-status-card" class="hidden mt-2.5 p-2.5 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div id="customer-auth-status-title" class="text-[11px] font-extrabold text-amber-300 truncate">🔒 Chế độ xem cơ bản (Chưa đăng nhập VIP)</div>
@@ -689,7 +677,6 @@
         </div>
       </section>
 
-      <!-- TRỢ LÝ CHỌN PIN NHANH THEO MÁY (APP KHÁCH) -->
       <section id="home-customer-machine-helper" class="hidden bg-gradient-to-br from-sky-50 via-white to-indigo-50/70 rounded-2xl p-3.5 border border-sky-200/80 modern-card-shadow space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -724,7 +711,6 @@
         </div>
       </section>
 
-      <!-- THẺ APP KHÁCH HÀNG (APP SHOP) -->
       <section id="home-customer-app-card" class="bg-gradient-to-br from-sky-50 via-white to-indigo-50/80 rounded-2xl p-3.5 border border-sky-200/80 modern-card-shadow space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -772,7 +758,6 @@
         </div>
       </section>
 
-      <!-- MÃ QR CỬA HÀNG & THANH TOÁN -->
       <section class="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 modern-card-shadow space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -791,7 +776,6 @@
         <div id="home-qr-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
       </section>
 
-      <!-- CAM KẾT & CÂU HỎI THƯỜNG GẶP -->
       <section class="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 modern-card-shadow space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -813,7 +797,6 @@
         <div id="home-faq-list" class="space-y-2"></div>
       </section>
 
-      <!-- TIỆN ÍCH, TRỢ LÝ AI & BẢO MẬT (APP SHOP) -->
       <section id="home-utility-card" class="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 modern-card-shadow space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -848,16 +831,13 @@
         </div>
       </section>
 
-      <!-- LỜI CẢM ƠN CUỐI TRANG CHỦ -->
       <div class="rounded-2xl bg-gradient-to-r from-sky-50 via-amber-50/80 to-indigo-50 border border-sky-200/80 p-3 text-center space-y-1">
         <div class="text-xs font-extrabold text-slate-800">🟡 Cảm ơn quý khách & anh em thợ đã tin tưởng đồng hành cùng shop! 🔵</div>
         <div class="text-[11px] font-black tracking-widest text-indigo-700">—— ⚡ NTT STORE ⚡ ——</div>
       </div>
     </div>
 
-    <!-- ==================== TAB 2: ĐỊNH GIÁ ĐÓNG PIN ==================== -->
     <div id="section-detailed" class="hidden space-y-3">
-      <!-- NHẬP THÔNG SỐ CHI PHÍ -->
       <section class="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 modern-card-shadow space-y-3 text-xs">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm font-black text-slate-900">Chi phí vật tư đóng pin</h2>
@@ -875,7 +855,6 @@
           </div>
         </div>
 
-        <!-- Hệ điện áp (S) -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <label class="font-extrabold text-slate-700">1. Hệ điện áp nối tiếp (S)</label>
@@ -898,7 +877,6 @@
           />
         </div>
 
-        <!-- Giá 1 cell -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <label class="font-extrabold text-slate-700">2. Giá 1 Cell pin (đ)</label>
@@ -915,7 +893,6 @@
           <div id="presets-cellPrice" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- Số hàng song song (P) & Tổng số Cell -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <label class="font-extrabold text-slate-700">3. Số hàng song song (P) / Tổng Cell</label>
@@ -938,7 +915,6 @@
           />
         </div>
 
-        <!-- Giá vỏ + mạch BMS -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <label class="font-extrabold text-slate-700">4. Vỏ pin + Mạch BMS + Kẽm (đ)</label>
@@ -955,7 +931,6 @@
           <div id="presets-shellBmsPrice" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- Phí ship -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <label class="font-extrabold text-slate-700">5. Phí ship / Phụ phí (đ)</label>
@@ -973,7 +948,6 @@
         </div>
       </section>
 
-      <!-- KẾT QUẢ BÁO GIÁ NỔI BẬT -->
       <section id="pricing-result-card" class="rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white p-4 shadow-xl border border-sky-400/30 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <span id="result-mode-badge" class="px-2.5 py-1 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-200 text-[11px] font-extrabold">Định giá • 5 Cell</span>
@@ -1028,9 +1002,7 @@
       </section>
     </div>
 
-    <!-- ==================== TAB 3: CÔNG SUẤT & THỜI GIAN SẠC ==================== -->
     <div id="section-power" class="hidden space-y-3">
-      <!-- THÔNG SỐ GHÉP CELL -->
       <section class="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 modern-card-shadow space-y-3 text-xs">
         <h2 class="text-sm font-black text-slate-900">Thông số ghép khối Cell</h2>
 
@@ -1081,7 +1053,6 @@
         </div>
       </section>
 
-      <!-- KẾT QUẢ CÔNG SUẤT KHỐI PIN -->
       <section class="rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white p-4 shadow-xl border border-sky-400/30 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <span id="power-pack-summary" class="px-2.5 py-1 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-200 text-[11px] font-extrabold">0S • 0P (0 Cell)</span>
@@ -1110,7 +1081,6 @@
           </div>
         </div>
 
-        <!-- BIỂU ĐỒ THANH ĐO SỨC KHỎE & MỨC TẢI TRỰC QUAN -->
         <div class="pt-1.5 space-y-2 text-[11px]">
           <div class="space-y-1">
             <div class="flex items-center justify-between font-bold text-slate-300">
@@ -1141,7 +1111,6 @@
         </button>
       </section>
 
-      <!-- TÍNH THỜI GIAN SẠC ĐẦY ƯỚC TÍNH -->
       <section class="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 modern-card-shadow space-y-2.5 text-xs">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -1197,9 +1166,7 @@
       </section>
     </div>
 
-    <!-- ==================== TAB 4: BẢNG GIÁ PIN ==================== -->
     <div id="section-pricelist" class="hidden space-y-3">
-      <!-- TRỢ LÝ CHỌN NHANH THEO MÁY (CHẾ ĐỘ KHÁCH) -->
       <section id="customer-machine-assistant-card" class="hidden rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white p-3.5 shadow-lg space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="text-xs font-black">🛠️ Chọn pin theo loại máy của bạn:</div>
@@ -1221,7 +1188,6 @@
         <div id="machine-assistant-hint" class="hidden p-2 rounded-xl bg-white/10 text-[11px] font-semibold text-sky-200 leading-relaxed"></div>
       </section>
 
-      <!-- BỘ LỌC BẢNG GIÁ PIN -->
       <section class="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 modern-card-shadow space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -1293,7 +1259,6 @@
       <div id="price-list-container" class="space-y-3"></div>
     </div>
 
-    <!-- ==================== TAB 5: SẢN PHẨM ==================== -->
     <div id="section-products" class="hidden space-y-3">
       <section class="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 modern-card-shadow space-y-2.5">
         <div class="flex items-center justify-between gap-2">
@@ -1333,7 +1298,6 @@
       <div id="product-list-container" class="grid grid-cols-2 gap-2.5"></div>
     </div>
 
-    <!-- ==================== TAB 6: KIẾN THỨC VỀ PIN ==================== -->
     <div id="section-knowledge" class="hidden space-y-3">
       <section class="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 modern-card-shadow space-y-2.5">
         <div class="flex items-center justify-between gap-2">
@@ -1380,10 +1344,8 @@
 
       <div id="knowledge-list-container" class="space-y-3"></div>
     </div>
-
   </main>
 
-  <!-- ==================== THANH COPY GỘP BẢNG GIÁ (CHẾ ĐỘ SHOP) ==================== -->
   <div id="price-multi-bar" class="hidden fixed bottom-16 left-0 right-0 z-30 px-3.5 pb-2">
     <div class="max-w-lg mx-auto rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-2.5 shadow-xl flex items-center justify-between gap-2 border border-indigo-400/40">
       <div class="text-xs font-extrabold pl-1.5">
@@ -1408,7 +1370,6 @@
     </div>
   </div>
 
-  <!-- ==================== THANH GIỎ HÀNG GỘP CHUNG (CHẾ ĐỘ KHÁCH) ==================== -->
   <div id="customer-cart-bar" class="hidden fixed bottom-16 left-0 right-0 z-30 px-3.5 pb-2">
     <div class="max-w-lg mx-auto rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white p-2.5 shadow-xl flex items-center justify-between gap-2 border border-amber-400/50">
       <button type="button" onclick="openCustomerCartModal()" class="text-left pl-1.5 min-w-0 flex-1">
@@ -1429,7 +1390,6 @@
     </div>
   </div>
 
-  <!-- ==================== THANH ĐIỀU HƯỚNG DƯỚI (FLOATING GLASS DOCK) ==================== -->
   <nav id="floating-bottom-nav" class="fixed bottom-0 left-0 right-0 z-30 px-2.5 pt-1 pb-safe">
     <div id="bottom-nav-grid" class="max-w-lg mx-auto grid grid-cols-6 gap-0.5">
       <button
@@ -1506,7 +1466,6 @@
     </div>
   </nav>
 
-  <!-- ==================== MODAL 1: TÙY CHỈNH NÚT BẤM NHANH ==================== -->
   <div id="modal-presets" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3.5">
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[86vh] flex flex-col">
       <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
@@ -1526,7 +1485,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: LỊCH SỬ BÁO GIÁ ==================== -->
   <div id="modal-history" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3.5">
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[86vh] flex flex-col">
       <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
@@ -1546,7 +1504,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: TẠO PHIẾU BẢO HÀNH ==================== -->
   <div id="modal-warranty" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3.5">
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] flex flex-col space-y-3">
       <div class="flex items-center justify-between">
@@ -1591,7 +1548,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 4: THÊM / SỬA MỤC BẢNG GIÁ ==================== -->
   <div id="modal-price-edit" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3.5">
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] overflow-y-auto space-y-3">
       <div class="flex items-center justify-between">
@@ -1666,7 +1622,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 5: SỬA THÔNG TIN CỬA HÀNG & MÃ QR ==================== -->
   <div id="modal-store-edit" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3.5">
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] overflow-y-auto space-y-3 text-xs">
       <div class="flex items-center justify-between">
@@ -1754,7 +1709,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 6: PHÓNG TO MÃ QR ==================== -->
   <div id="modal-qr-zoom" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
     <div class="bg-white w-full max-w-[350px] rounded-3xl p-5 shadow-2xl text-center space-y-3">
       <div class="flex items-center justify-between">
@@ -1789,7 +1743,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 7: HƯỚNG DẪN CÀI APP ==================== -->
   <div id="modal-install-guide" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
     <div class="bg-white w-full max-w-[360px] rounded-3xl p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
@@ -1818,7 +1771,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 8: THÊM / SỬA SẢN PHẨM KHÁC ==================== -->
   <div id="modal-product-edit" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3.5">
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] overflow-y-auto space-y-3 text-xs">
       <div class="flex items-center justify-between">
@@ -1871,7 +1823,7 @@
       </div>
 
       <div class="space-y-1.5">
-        <label class="block text-[11px] font-bold text-slate-500">Nhãn trạng thái (không bắt buộc)</label>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Nhãn trạng thái (không bắt buộc)</label>
         <div class="flex flex-wrap gap-1.5">
           <button type="button" onclick="setProductStatusTag('')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-[11px]">Không gắn</button>
           <button type="button" onclick="setProductStatusTag('Bán chạy')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-[11px]">Bán chạy</button>
@@ -1888,7 +1840,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 9: XEM NỘI DUNG & GỬI ZALO ==================== -->
   <div id="modal-order-preview" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
@@ -1925,7 +1876,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 10: MẬT KHẨU KHÓA CHỈNH SỬA ==================== -->
   <div id="modal-security-pass" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
     <div class="bg-white w-full max-w-[350px] rounded-3xl p-5 shadow-2xl space-y-3 text-xs">
       <div class="flex items-center justify-between">
@@ -1975,7 +1925,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 11: GIỎ HÀNG CHỐT ĐƠN KHÁCH HÀNG ==================== -->
   <div id="modal-customer-cart" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3.5">
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] flex flex-col space-y-3 text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">
@@ -2062,7 +2011,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 12: PHÓNG TO ẢNH SẢN PHẨM ==================== -->
   <div id="modal-product-zoom" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-xs p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-4 shadow-2xl space-y-3 text-xs">
       <div class="flex items-center justify-between">
@@ -2090,7 +2038,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 13: SỬA CAM KẾT & CÂU HỎI THƯỜNG GẶP ==================== -->
   <div id="modal-faq-edit" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3.5">
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] flex flex-col space-y-3 text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">
@@ -2144,12 +2091,10 @@
     </div>
   </div>
 
-  <!-- ==================== TOAST THÔNG BÁO NHANH ==================== -->
   <div id="toast-banner" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200">
     <div id="toast-message" class="px-4 py-2 rounded-full bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white text-xs font-extrabold shadow-lg border border-sky-400/30 whitespace-nowrap"></div>
   </div>
 
-  <!-- ==================== NÚT NỔI & KHUNG TRỢ LÝ AI CHATBOT (APP KHÁCH) ==================== -->
   <button
     type="button"
     id="btn-ai-chat-fab"
@@ -2163,7 +2108,6 @@
 
   <div id="modal-ai-chat" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-xs p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl h-[82vh] sm:h-[78vh] flex flex-col overflow-hidden text-xs">
-      <!-- Header Chat -->
       <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-2xl bg-sky-500/25 border border-sky-400/40 flex items-center justify-center text-lg shrink-0">🤖</div>
@@ -2194,10 +2138,8 @@
         </div>
       </div>
 
-      <!-- Khung tin nhắn -->
       <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50"></div>
 
-      <!-- Gợi ý hỏi nhanh -->
       <div class="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
         <button type="button" onclick="sendQuickAiQuestion('Pin cho máy khoan bulong / khoan tường')" class="px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-extrabold text-[11px] whitespace-nowrap">🧱 Pin khoan / bulong</button>
         <button type="button" onclick="sendQuickAiQuestion('Pin cho máy mài góc / cắt sắt')" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-[11px] whitespace-nowrap">⚙️ Pin máy mài / cắt</button>
@@ -2206,7 +2148,6 @@
         <button type="button" onclick="sendQuickAiQuestion('Có bán sạc hay vỏ mạch không?')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-[11px] whitespace-nowrap">🔌 Sạc & Phụ kiện</button>
       </div>
 
-      <!-- Ô nhập câu hỏi -->
       <form onsubmit="handleAiChatSubmit(event)" class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0 pb-safe">
         <input
           type="text"
@@ -2226,7 +2167,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 14: CÀI ĐẶT GEMINI AI CHO TRỢ LÝ KHÁCH HÀNG ==================== -->
   <div id="modal-ai-config" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3.5">
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] overflow-y-auto space-y-3 text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">
@@ -2283,7 +2223,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 15: SO SÁNH 2 CẤU HÌNH PIN CẠNH NHAU ==================== -->
   <div id="modal-compare-pins" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3.5">
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] overflow-y-auto space-y-3 text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">
@@ -2303,7 +2242,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 16: THÊM / SỬA BÀI VIẾT KIẾN THỨC VỀ PIN ==================== -->
   <div id="modal-knowledge-edit" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3.5">
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] overflow-y-auto space-y-3 text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">
@@ -2359,7 +2297,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 17: ĐĂNG NHẬP XÁC THỰC KHÁCH MUA HÀNG (SĐT + MÃ XÁC MINH) ==================== -->
   <div id="modal-customer-login" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-xs p-4">
     <div class="bg-white w-full max-w-[380px] rounded-3xl p-5 shadow-2xl space-y-3.5 text-xs">
       <div class="flex items-center justify-between">
@@ -2373,7 +2310,6 @@
         </p>
       </div>
 
-      <!-- Khung hiển thị khi đã đăng nhập -->
       <div id="customer-logged-in-panel" class="hidden space-y-3">
         <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5">
           <div class="text-xs font-black text-emerald-900">✓ Đã xác thực thành công</div>
@@ -2400,7 +2336,6 @@
         </div>
       </div>
 
-      <!-- Form đăng nhập khi chưa xác thực -->
       <div id="customer-login-form-panel" class="space-y-3">
         <div class="space-y-1.5">
           <label for="cust-login-phone" class="block text-[11px] font-extrabold text-slate-700">1. Số điện thoại đã đặt hàng</label>
@@ -2462,7 +2397,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 18: QUẢN LÝ KHÁCH HÀNG VIP ĐƯỢC CẤP QUYỀN (APP SHOP) ==================== -->
   <div id="modal-vip-customers" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-xs p-3.5">
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] flex flex-col space-y-3 text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">
@@ -2473,7 +2407,6 @@
         <button type="button" onclick="closeVipCustomersModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-base flex items-center justify-center">×</button>
       </div>
 
-      <!-- Form thêm khách hàng mới -->
       <div class="p-3 rounded-2xl bg-sky-50/80 border border-sky-200/90 space-y-2">
         <div class="text-[11px] font-black text-sky-950">+ Cấp quyền tài khoản VIP (Mã dùng 1 lần):</div>
         <div class="grid grid-cols-2 gap-2">
@@ -2520,7 +2453,6 @@
         </button>
       </div>
 
-      <!-- Ô tìm kiếm danh sách khách VIP -->
       <div class="relative">
         <input
           type="search"
@@ -2531,7 +2463,6 @@
         />
       </div>
 
-      <!-- Danh sách khách đã cấp quyền -->
       <div id="vip-customers-list" class="flex-1 overflow-y-auto space-y-2 pr-0.5 min-h-[140px]"></div>
 
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
@@ -2541,7 +2472,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 19: BẢNG QUY LUẬT TÍNH % LỢI NHUẬN ĐỘNG ==================== -->
   <div id="modal-profit-rules" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-xs p-3.5">
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] flex flex-col space-y-3 text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">
@@ -2553,7 +2483,6 @@
       </div>
 
       <div class="overflow-y-auto space-y-3 pr-0.5">
-        <!-- Phần 1: Mốc % gốc theo giá 1 cell -->
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="flex items-center justify-between">
             <span class="font-black text-slate-900 text-[11px]">1. Mốc % gốc theo Giá 1 Cell (ở mức 1P)</span>
@@ -2563,7 +2492,6 @@
           <div id="draft-profit-tiers-list" class="space-y-1.5"></div>
         </div>
 
-        <!-- Phần 2: Quy luật giảm % khi tăng hàng song song (P) -->
         <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="font-black text-indigo-950 text-[11px]">2. Điều chỉnh khi tăng thêm hàng song song (P)</span>
@@ -2606,7 +2534,6 @@
           </div>
         </div>
 
-        <!-- Phần 3: Thử nhanh quy luật -->
         <div class="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2">
           <div class="font-black text-amber-950 text-[11px]">3. Kiểm tra thử công thức ngay</div>
           <div class="grid grid-cols-3 gap-1.5">
@@ -2880,7 +2807,6 @@
       }
     };
 
-    // ==================== HỖ TRỢ LƯU TRỮ, DARK MODE & TIỆN ÍCH ====================
     function escapeHtmlSafe(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -3425,7 +3351,6 @@
       }
     }
 
-    // ==================== TIỆN ÍCH CƠ BẢN, TOAST & CLIPBOARD ====================
     function formatVND(amount) {
       const num = Math.round(Number(amount) || 0);
       return num.toLocaleString('vi-VN') + ' đ';
@@ -3503,7 +3428,6 @@
       }
     }
 
-    // ==================== HIỂN THỊ THÔNG TIN CỬA HÀNG & MÃ QR ====================
     function getCleanPhoneDigits() {
       return String(storeInfo.phone || '0900000000').replace(/\D/g, '') || '0900000000';
     }
@@ -3522,7 +3446,7 @@
       const link = getCustomerAppShareUrl();
       copyTextToClipboard(link, 'Đã copy link App Khách hàng!');
       openManualCopyModal(
-        `🔗 Link App Khách hàng ${storeInfo.name || 'NTT Store'}:\n${link}\n\n(Lưu ý: Khi xuất bản file index.html lên web host, gửi link này cho khách mở trực tiếp trên điện thoại)`,
+        `🔗 Link App Khách hàng ${storeInfo.name || 'NTT Store'}:\n${link}\n\n(Gửi link này cho khách mở bằng Chrome hoặc Safari để cài App lên màn hình chính)`,
         'Link App Khách hàng'
       );
     }
@@ -3725,7 +3649,6 @@
         .join('');
     }
 
-    // ==================== KHÓA MẬT KHẨU & CẤU HÌNH AI ====================
     function handleLockButtonPress() {
       const savedPass = getSavedEditPassword();
       if (isQuickEditLocked) {
@@ -3857,7 +3780,6 @@
       showToast('Đã xóa API Key AI');
     }
 
-    // ==================== XÁC THỰC ĐĂNG NHẬP & THỜI HẠN VIP KHÁCH MUA HÀNG ====================
     function normalizePhoneDigits(phone) {
       return String(phone || '').replace(/\D/g, '');
     }
@@ -3906,7 +3828,6 @@
           expDateStr: 'Không giới hạn'
         };
       }
-      // Mặc định 180 ngày (6 tháng) nếu khách cũ chưa có expiresAt
       let expiresAt = Number(customer.expiresAt) || 0;
       if (!expiresAt) {
         const baseTs = Number(customer.createdTs) || Date.now();
@@ -4599,7 +4520,7 @@
         if (editQrBtn) editQrBtn.classList.toggle('hidden', isQuickEditLocked);
         if (machineAssistPin) machineAssistPin.classList.add('hidden');
         if (addPriceBtn) addPriceBtn.classList.toggle('hidden', isQuickEditLocked);
-        if (addProdBtn) addPriceBtn.classList.toggle('hidden', isQuickEditLocked);
+        if (addProdBtn) addProdBtn.classList.toggle('hidden', isQuickEditLocked);
         if (addKnowBtn) addKnowBtn.classList.toggle('hidden', isQuickEditLocked);
         if (aiFab) aiFab.classList.add('hidden');
         if (profitRulesBtn) profitRulesBtn.classList.toggle('hidden', isQuickEditLocked);
@@ -4763,69 +4684,21 @@
       }
     }
 
-    function getNttBrandLogoDataUrl() {
-      const customLogo = (storeInfo && storeInfo.logoUrl) ? storeInfo.logoUrl.trim() : '';
-      if (customLogo) return customLogo;
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="10" y1="60" x2="110" y2="60" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#031B4E"/><stop offset="52%" stop-color="#06459E"/><stop offset="100%" stop-color="#0EA5E9"/></linearGradient></defs><rect width="120" height="120" rx="24" fill="#FFFFFF"/><g transform="translate(8, 0) skewX(-9)" fill="url(#g)"><path d="M12 36H24L35 55V36H44V68H32L20 48V68H12V36Z"/><path d="M48 36H74V43.5H65V68H56V43.5H48V36Z"/><path d="M77 36H103V43.5H94V68H85V43.5H77V36Z"/></g><g fill="url(#g)"><rect x="12" y="79.5" width="9" height="2" rx="1"/><text x="60" y="83.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="10" letter-spacing="1.4">NTT STORE</text><rect x="99" y="79.5" width="9" height="2" rx="1"/></g></svg>`;
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-    }
-
     function setupPwaManifestAndWorker() {
       try {
-        const storeName = (storeInfo && storeInfo.name) ? storeInfo.name : 'NTT Store';
-        const iconDataUrl = getNttBrandLogoDataUrl();
-        const isCustom = Boolean(storeInfo && storeInfo.logoUrl && storeInfo.logoUrl.trim());
-        const iconType = isCustom ? 'image/png' : 'image/svg+xml';
-
-        const favEl = document.getElementById('ntt-favicon-link');
-        const appleEl = document.getElementById('ntt-apple-touch-icon');
-        if (favEl) favEl.href = iconDataUrl;
-        if (appleEl) appleEl.href = iconDataUrl;
-
-        const manifestObj = {
-          name: storeName,
-          short_name: storeName,
-          description: 'Chuyên đóng pin máy công cụ & thiết bị công cụ',
-          start_url: window.location.href,
-          scope: './',
-          display: 'standalone',
-          background_color: '#ffffff',
-          theme_color: '#0284c7',
-          icons: [
-            {
-              src: iconDataUrl,
-              sizes: '192x192',
-              type: iconType,
-              purpose: 'any'
-            },
-            {
-              src: iconDataUrl,
-              sizes: '512x512',
-              type: iconType,
-              purpose: 'any maskable'
-            }
-          ]
-        };
-
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(manifestBlob);
-        let linkEl = document.querySelector('link[rel="manifest"]');
-        if (!linkEl) {
-          linkEl = document.createElement('link');
-          linkEl.rel = 'manifest';
-          document.head.appendChild(linkEl);
+        const customLogo = (storeInfo && storeInfo.logoUrl) ? storeInfo.logoUrl.trim() : '';
+        if (customLogo) {
+          const favEl = document.getElementById('ntt-favicon-link');
+          const appleEl = document.getElementById('ntt-apple-touch-icon');
+          if (favEl) favEl.href = customLogo;
+          if (appleEl) appleEl.href = customLogo;
         }
-        linkEl.href = manifestUrl;
 
+        // Giữ nguyên <link rel="manifest" href="./manifest.json" /> để Chrome Android tải file manifest thật trên HTTPS và đóng gói WebAPK
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-          const swCode = `
-            self.addEventListener('install', function() { self.skipWaiting(); });
-            self.addEventListener('activate', function(event) { event.waitUntil(self.clients.claim()); });
-            self.addEventListener('fetch', function() {});
-          `;
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(function() {});
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+            reg.update();
+          }).catch(function() {});
         }
       } catch (e) {}
     }
@@ -5226,7 +5099,6 @@
       recalculateAll();
     }
 
-    // Tự động làm tròn hàng chục nghìn: phần nghìn < 5.000đ làm tròn xuống, >= 5.000đ làm tròn lên
     function autoRoundTenThousand(amount) {
       const val = Number(amount) || 0;
       if (val <= 0) return 0;
@@ -5469,7 +5341,6 @@
       }
     }
 
-    // ==================== PHIẾU BẢO HÀNH CANVAS ====================
     function openWarrantyModal() {
       const modal = document.getElementById('modal-warranty');
       if (!modal) return;
@@ -5547,7 +5418,6 @@
       openStoreZaloChat();
     }
 
-    // ==================== CÔNG SUẤT & THỜI GIAN SẠC ====================
     function selectPowerSeries(s) {
       powerSeriesS = Number(s) || 0;
       const inp = document.getElementById('input-power-s');
@@ -5709,7 +5579,6 @@
       copyTextToClipboard(`⚡ Thông số khối pin ${sum}\n• Công suất tối đa: ${maxW} (${maxA})\n• Dung lượng: ${cap}`, 'Đã copy thông số kỹ thuật!');
     }
 
-    // ==================== BẢNG GIÁ PIN ====================
     function toggleAdvancedPinFilters() {
       const box = document.getElementById('advanced-pin-filters-box');
       if (box) box.classList.toggle('hidden');
@@ -6045,7 +5914,6 @@
       showToast('Đã xóa gói pin');
     }
 
-    // ==================== SẢN PHẨM PHỤ KIỆN ====================
     function onProductSearchInput(val) {
       productSearchQuery = String(val || '').trim();
       const clr = document.getElementById('btn-clear-product-search');
@@ -6229,7 +6097,6 @@
       }
     }
 
-    // ==================== KIẾN THỨC VỀ PIN ====================
     function onKnowledgeSearchInput(val) {
       knowledgeSearchQuery = String(val || '').trim();
       const clr = document.getElementById('btn-clear-knowledge-search');
@@ -6365,7 +6232,6 @@
       showToast('Đã xóa bài viết');
     }
 
-    // ==================== GIỎ HÀNG KHÁCH & PREVIEW ĐƠN ====================
     function openCustomerCartModal() {
       const modal = document.getElementById('modal-customer-cart');
       const listEl = document.getElementById('customer-cart-items-list');
@@ -6479,7 +6345,6 @@
       openStoreZaloChat();
     }
 
-    // ==================== TRỢ LÝ AI CHATBOT ====================
     function toggleAiChatModal(show) {
       if (show && isCustomerPreviewActive && !getCustomerAuthSession()) {
         openCustomerLoginModal('Trợ lý AI tư vấn kỹ thuật chỉ mở cho khách đã đặt mua hàng. Vui lòng đăng nhập SĐT để sử dụng!');
@@ -6562,7 +6427,6 @@
       }
     }
 
-    // ==================== KHỞI TẠO ỨNG DỤNG ====================
     function initApp() {
       try {
         initDarkWorkshopMode();
