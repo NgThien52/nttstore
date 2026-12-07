@@ -3449,7 +3449,24 @@
       draftCustomQrs.splice(idx, 1);
       renderDraftCustomQrList();
     }
-
+    function refreshStorageUsageDisplay() {
+      const el = document.getElementById('storage-usage-text');
+      if (!el) return;
+      try {
+        let totalBytes = 0;
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('ntt_store_')) {
+            const v = localStorage.getItem(k) || '';
+            totalBytes += (k.length + v.length) * 2;
+          }
+        }
+        const kb = Math.max(1, Math.round(totalBytes / 1024));
+        el.textContent = `${kb} KB`;
+      } catch (e) {
+        el.textContent = '1 KB';
+      }
+    }
     function saveStoreInfo() {
       storeInfo.name = (document.getElementById('edit-store-name')?.value || '').trim() || 'NTT Store';
       storeInfo.logoUrl = (document.getElementById('edit-store-logo')?.value || '').trim();
