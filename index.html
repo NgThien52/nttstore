@@ -7308,7 +7308,11 @@ async function handleAiChatSubmit(e) {
           .map((c) => `- ${c.name || c.shortName || ''} (${c.size || ''}): ${c.capacityMah || 0}mAh, xả liên tục ${c.dischargeContA || 0}A, nội trở ${c.irText || '--'}${c.shopNote ? ' (' + c.shopNote + ')' : ''}`)
           .join('\n');
 
+        const nowTimeText = new Date().toLocaleString('vi-VN', {
+          weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
         const systemInstruction = [
+          `Thời gian hiện tại: ${nowTimeText}.`,
           `Bạn là nhân viên tư vấn kỹ thuật pin máy công cụ chuyên nghiệp, thân thiện của cửa hàng "${storeInfo.name || 'NTT Store'}".`,
           `Thông tin cửa hàng: Hotline/Zalo ${storeInfo.phone || ''}, Địa chỉ: ${storeInfo.address || ''}, Giờ làm việc: ${storeInfo.hours || ''}.`,
           storeInfo.geminiCustomPrompt ? `Quy tắc riêng của shop: ${storeInfo.geminiCustomPrompt}` : '',
