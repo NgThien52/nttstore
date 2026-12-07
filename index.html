@@ -1166,6 +1166,13 @@
           <input type="number" inputmode="numeric" id="input-power-load" placeholder="VD: 600" oninput="recalculatePower()" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900" />
           <div id="presets-powerLoad" class="flex flex-wrap gap-1.5"></div>
         </div>
+        <div class="p-2.5 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-extrabold text-sky-950">⚡ Năng lượng khối pin (Wh)</div>
+            <div id="power-wh-formula-note" class="text-[10px] font-semibold text-slate-600">Wh = Điện áp (V) × Dung lượng (Ah)</div>
+          </div>
+          <div id="power-wh-standalone" class="text-sm sm:text-base font-black text-indigo-700 shrink-0">0 Wh</div>
+        </div>
       </section>
 
       <section class="rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white p-4 shadow-xl border border-sky-400/30 space-y-3">
@@ -5926,6 +5933,10 @@
       const maxVolt = +(s * 4.2).toFixed(1);
       const totalAh = +((mah * p) / 1000).toFixed(2);
       const totalWh = Math.round(nominalVolt * totalAh);
+      const whBoxEl = document.getElementById('power-wh-standalone');
+      const whFormulaEl = document.getElementById('power-wh-formula-note');
+      if (whBoxEl) whBoxEl.textContent = `${totalWh.toLocaleString('vi-VN')} Wh`;
+      if (whFormulaEl) whFormulaEl.textContent = `${nominalVolt}V × ${totalAh}Ah = ${totalWh} Wh`;
       const totalAmp = Math.round(ampPerCell * p);
       const maxWatt = Math.round(nominalVolt * totalAmp);
 
