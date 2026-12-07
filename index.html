@@ -1166,12 +1166,60 @@
           <input type="number" inputmode="numeric" id="input-power-load" placeholder="VD: 600" oninput="recalculatePower()" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900" />
           <div id="presets-powerLoad" class="flex flex-wrap gap-1.5"></div>
         </div>
-        <div class="p-2.5 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-2">
-          <div>
-            <div class="text-[11px] font-extrabold text-sky-950">⚡ Năng lượng khối pin (Wh)</div>
-            <div id="power-wh-formula-note" class="text-[10px] font-semibold text-slate-600">Wh = Điện áp (V) × Dung lượng (Ah)</div>
+       <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-extrabold text-sky-950">⚡ Tính nhanh Năng lượng khối pin (Wh)</div>
+              <div id="power-wh-formula-note" class="text-[10px] font-semibold text-slate-600">Nhập trực tiếp V và Ah ghi trên vỏ pin (Wh = V × Ah)</div>
+            </div>
+            <div id="power-wh-standalone" class="text-sm sm:text-base font-black text-indigo-700 shrink-0">0 Wh</div>
           </div>
-          <div id="power-wh-standalone" class="text-sm sm:text-base font-black text-indigo-700 shrink-0">0 Wh</div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="input-power-pack-volt" class="text-[10px] font-extrabold text-slate-700">Điện áp khối pin (V)</label>
+                <button type="button" onclick="clearWhPackField('input-power-pack-volt')" class="text-[10px] font-bold text-rose-500">Xóa</button>
+              </div>
+              <input
+                type="number"
+                step="0.1"
+                inputmode="decimal"
+                id="input-power-pack-volt"
+                placeholder="VD: 21"
+                oninput="this.dataset.manualVolt='1'; recalculateWhFromPackInputs();"
+                class="w-full h-9 px-2.5 rounded-xl bg-white border border-sky-200 font-extrabold text-slate-900 text-xs"
+              />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="input-power-pack-ah" class="text-[10px] font-extrabold text-slate-700">Dung lượng khối pin (Ah)</label>
+                <button type="button" onclick="clearWhPackField('input-power-pack-ah')" class="text-[10px] font-bold text-rose-500">Xóa</button>
+              </div>
+              <input
+                type="number"
+                step="0.01"
+                inputmode="decimal"
+                id="input-power-pack-ah"
+                placeholder="VD: 4.0"
+                oninput="this.dataset.manualAh='1'; recalculateWhFromPackInputs();"
+                class="w-full h-9 px-2.5 rounded-xl bg-white border border-sky-200 font-extrabold text-slate-900 text-xs"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="applyPackVoltPreset(12.6)" class="px-2 py-1 rounded-lg bg-white hover:bg-sky-100 border border-sky-200 font-extrabold text-[10px] text-slate-700">12.6V</button>
+            <button type="button" onclick="applyPackVoltPreset(16.8)" class="px-2 py-1 rounded-lg bg-white hover:bg-sky-100 border border-sky-200 font-extrabold text-[10px] text-slate-700">16.8V</button>
+            <button type="button" onclick="applyPackVoltPreset(21)" class="px-2 py-1 rounded-lg bg-white hover:bg-sky-100 border border-sky-200 font-extrabold text-[10px] text-sky-800">21V</button>
+            <button type="button" onclick="applyPackVoltPreset(25.2)" class="px-2 py-1 rounded-lg bg-white hover:bg-sky-100 border border-sky-200 font-extrabold text-[10px] text-slate-700">25.2V</button>
+            <span class="text-slate-300 self-center">|</span>
+            <button type="button" onclick="applyPackAhPreset(2)" class="px-2 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-indigo-200 font-extrabold text-[10px] text-indigo-700">2Ah</button>
+            <button type="button" onclick="applyPackAhPreset(4)" class="px-2 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-indigo-200 font-extrabold text-[10px] text-indigo-700">4Ah</button>
+            <button type="button" onclick="applyPackAhPreset(5)" class="px-2 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-indigo-200 font-extrabold text-[10px] text-indigo-700">5Ah</button>
+            <button type="button" onclick="applyPackAhPreset(6)" class="px-2 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-indigo-200 font-extrabold text-[10px] text-indigo-700">6Ah</button>
+          </div>
         </div>
       </section>
 
@@ -5972,7 +6020,90 @@
       if (id === 'input-power-p') powerParallelP = 0;
       recalculatePower();
     }
+    function clearWhPackField(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.value = '';
+        delete el.dataset.manualVolt;
+        delete el.dataset.manualAh;
+      }
+      recalculatePower();
+    }
 
+    function applyPackVoltPreset(voltVal) {
+      const voltInp = document.getElementById('input-power-pack-volt');
+      if (voltInp) {
+        voltInp.value = voltVal;
+        voltInp.dataset.manualVolt = '1';
+      }
+      recalculateWhFromPackInputs();
+    }
+
+    function applyPackAhPreset(ahVal) {
+      const ahInp = document.getElementById('input-power-pack-ah');
+      if (ahInp) {
+        ahInp.value = ahVal;
+        ahInp.dataset.manualAh = '1';
+      }
+      recalculateWhFromPackInputs();
+    }
+
+    function recalculateWhFromPackInputs() {
+      const voltInp = document.getElementById('input-power-pack-volt');
+      const ahInp = document.getElementById('input-power-pack-ah');
+      const loadW = parseFloat(document.getElementById('input-power-load')?.value) || 0;
+
+      const s = powerSeriesS || 0;
+      const p = powerParallelP || 0;
+      const mah = parseFloat(document.getElementById('input-power-mah')?.value) || 0;
+      const ampPerCell = parseFloat(document.getElementById('input-power-amp')?.value) || 0;
+
+      const computedMaxVolt = s > 0 ? +(s * 4.2).toFixed(1) : 0;
+      const computedAh = (mah > 0 && p > 0) ? +((mah * p) / 1000).toFixed(2) : 0;
+
+      const maxVolt = (voltInp && voltInp.dataset.manualVolt === '1' && voltInp.value !== '')
+        ? (parseFloat(voltInp.value) || 0)
+        : computedMaxVolt;
+      const totalAh = (ahInp && ahInp.dataset.manualAh === '1' && ahInp.value !== '')
+        ? (parseFloat(ahInp.value) || 0)
+        : computedAh;
+
+      const totalWh = Math.round(maxVolt * totalAh);
+      const totalAmp = Math.round(ampPerCell * p);
+      const maxWatt = Math.round(maxVolt * totalAmp);
+
+      const whBoxEl = document.getElementById('power-wh-standalone');
+      const whFormulaEl = document.getElementById('power-wh-formula-note');
+      const maxWEl = document.getElementById('power-max-watt');
+      const capEl = document.getElementById('power-capacity-val');
+      const whDetailEl = document.getElementById('power-wh-detail');
+      const runEl = document.getElementById('power-runtime-val');
+      const barWhLbl = document.getElementById('power-bar-wh-label');
+      const barWhFill = document.getElementById('power-bar-wh-fill');
+
+      if (whBoxEl) whBoxEl.textContent = `${totalWh.toLocaleString('vi-VN')} Wh`;
+      if (whFormulaEl) {
+        whFormulaEl.textContent = (maxVolt > 0 && totalAh > 0)
+          ? `${maxVolt}V × ${totalAh}Ah = ${totalWh} Wh`
+          : 'Nhập trực tiếp V và Ah ghi trên vỏ pin (Wh = V × Ah)';
+      }
+      if (maxWEl) maxWEl.textContent = `${maxWatt.toLocaleString('vi-VN')} W`;
+      if (capEl) capEl.textContent = `${totalAh}Ah • ${totalWh}Wh`;
+      if (whDetailEl) whDetailEl.textContent = `Năng lượng: ${totalWh} Wh (${maxVolt}V × ${totalAh}Ah)`;
+
+      if (runEl) {
+        if (totalWh > 0 && loadW > 0) {
+          const mins = Math.round(((totalWh * 0.85) / loadW) * 60);
+          runEl.textContent = mins >= 60 ? `~${Math.floor(mins / 60)} giờ ${mins % 60} phút` : `~${mins} phút chạy liên tục`;
+        } else {
+          runEl.textContent = '--';
+        }
+      }
+
+      const whPct = Math.min(100, Math.round((totalWh / 250) * 100));
+      if (barWhLbl) barWhLbl.textContent = `${totalWh}Wh / 250Wh`;
+      if (barWhFill) barWhFill.style.width = `${whPct}%`;
+    }
     function recalculatePower() {
       const s = powerSeriesS || 0;
       const p = powerParallelP || 0;
@@ -6020,6 +6151,11 @@
         } else {
           runEl.textContent = '--';
         }
+        const voltInp = document.getElementById('input-power-pack-volt');
+      const ahInp = document.getElementById('input-power-pack-ah');
+      if (voltInp && !voltInp.dataset.manualVolt) voltInp.value = s > 0 ? +(s * 4.2).toFixed(1) : '';
+      if (ahInp && !ahInp.dataset.manualAh) ahInp.value = (mah > 0 && p > 0) ? +((mah * p) / 1000).toFixed(2) : '';
+      recalculateWhFromPackInputs();
       }
 
       const ampPct = Math.min(100, Math.round((totalAmp / 90) * 100));
