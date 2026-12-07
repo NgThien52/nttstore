@@ -7319,14 +7319,14 @@ async function handleAiChatSubmit(e) {
           `Bảng giá pin hiện có:\n${priceText || 'Đang cập nhật'}`,
           `Sản phẩm/phụ kiện:\n${prodText || 'Đang cập nhật'}`,
           `Thư viện cell pin:\n${cellText || 'Đang cập nhật'}`,
-          `Trả lời ngắn gọn, rõ ràng bằng tiếng Việt, xưng "em" và gọi khách là "anh/chị". Chỉ báo đúng giá có trong danh sách; nếu cấu hình chưa có thì gợi ý nhắn Zalo ${storeInfo.phone || ''} để thợ báo chi tiết.`
+          `Trả lời súc tích, trọn vẹn ý bằng tiếng Việt, xưng "em" và gọi khách là "anh/chị", không cần lặp lại chữ ký địa chỉ/giờ làm việc ở cuối mỗi tin nhắn trừ khi khách hỏi. Chỉ báo đúng giá có trong danh sách; nếu cấu hình chưa có thì gợi ý nhắn Zalo ${storeInfo.phone || ''} để thợ báo chi tiết.`
         ].filter(Boolean).join('\n\n');
 
         const reqBody = JSON.stringify({
           systemInstruction: { parts: [{ text: systemInstruction }] },
           contents: [{ role: 'user', parts: [{ text: q }] }],
           generationConfig: { temperature: 0.4,
-            maxOutputTokens: 450,
+            maxOutputTokens: 700,
             thinkingConfig: { thinkingLevel: 'minimal' }}
         });
 
