@@ -2706,16 +2706,26 @@
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label for="edit-profit-step-reduction" class="block text-[10px] font-bold text-slate-600 mb-1">Mặc định +1P giảm (%)</label>
-              <input
-                type="number"
-                step="0.5"
-                min="0"
-                max="20"
-                id="edit-profit-step-reduction"
-                oninput="updateProfitRuleSimulator()"
-                class="w-full h-9 px-2.5 rounded-xl bg-white border border-slate-200 font-black text-slate-900"
-              />
+             <label for="edit-profit-step-reduction" class="block text-[10px] font-bold text-slate-600 mb-1">Mặc định mỗi +1P (%)</label>
+              <div class="flex items-center gap-1">
+                <select
+                  id="edit-profit-step-dir"
+                  onchange="updateProfitRuleSimulator()"
+                  class="h-9 px-1.5 rounded-xl bg-white border border-slate-200 font-extrabold text-slate-900 text-[11px]"
+                >
+                  <option value="dec">Giảm (-)</option>
+                  <option value="inc">Tăng (+)</option>
+                </select>
+                <input
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  max="50"
+                  id="edit-profit-step-reduction"
+                  oninput="updateProfitRuleSimulator()"
+                  class="w-full h-9 px-2.5 rounded-xl bg-white border border-slate-200 font-black text-slate-900"
+                />
+              </div>
             </div>
             <div>
               <label for="edit-profit-min-margin" class="block text-[10px] font-bold text-slate-600 mb-1">Sàn lợi nhuận tối thiểu (%)</label>
@@ -5356,9 +5366,12 @@
       if (!Array.isArray(draftProfitRules.seriesReductions)) {
         draftProfitRules.seriesReductions = [];
       }
+      const rawStep = Number(draftProfitRules.reductionPerP ?? 1);
+      const stepDir = document.getElementById('edit-profit-step-dir');
       const stepInp = document.getElementById('edit-profit-step-reduction');
       const minInp = document.getElementById('edit-profit-min-margin');
-      if (stepInp) stepInp.value = draftProfitRules.reductionPerP ?? 1;
+      if (stepDir) stepDir.value = rawStep < 0 ? 'inc' : 'dec';
+      if (stepInp) stepInp.value = Math.abs(rawStep);
       if (minInp) minInp.value = draftProfitRules.minMargin ?? 10;
 
       const simS = document.getElementById('sim-profit-s');
@@ -5459,13 +5472,16 @@
       ];
       box.innerHTML = list
         .map((item, idx) => {
-          const curS = Number(item.seriesS) || 4;
+         const curS = Number(item.seriesS) || 4;
+          const rawVal = Number(item.reductionPerP) || 0;
+          const isInc = rawVal < 0;
+          const absVal = Math.abs(rawVal);
           const optsHtml = seriesOptions
             .map((o) => `<option value="${o.s}" ${o.s === curS ? 'selected' : ''}>Hệ ${o.label}</option>`)
             .join('');
           return `
             <div class="flex items-center gap-1.5 bg-white p-2 rounded-xl border border-indigo-200">
-              <div class="flex-1">
+              <div class="flex-1 min-w-0">
                 <div class="text-[9px] font-bold text-slate-400 mb-0.5">Áp dụng cho hệ</div>
                 <select
                   onchange="draftProfitRules.seriesReductions[${idx}].seriesS = Number(this.value) || 4; updateProfitRuleSimulator();"
@@ -5474,19 +5490,28 @@
                   ${optsHtml}
                 </select>
               </div>
-              <div class="w-24">
-                <div class="text-[9px] font-bold text-slate-400 mb-0.5">+1P giảm (%)</div>
-                <input
-                  type="number"
-                  step="0.5"
-                  min="0"
-                  max="20"
-                  value="${Number(item.reductionPerP) ?? 2}"
-                  oninput="draftProfitRules.seriesReductions[${idx}].reductionPerP = Number(this.value) || 0; updateProfitRuleSimulator();"
-                  class="w-full h-8 px-2 rounded-lg bg-indigo-50 border border-indigo-200 font-black text-indigo-800 text-[11px]"
-                />
+              <div class="w-36 shrink-0">
+                <div class="text-[9px] font-bold text-slate-400 mb-0.5">Mỗi +1P (%)</div>
+                <div class="flex items-center gap-1">
+                  <select
+                    onchange="const mag = Math.abs(Number(draftProfitRules.seriesReductions[${idx}].reductionPerP) || 0); draftProfitRules.seriesReductions[${idx}].reductionPerP = this.value === 'inc' ? -mag : mag; updateProfitRuleSimulator();"
+                    class="h-8 px-1 rounded-lg bg-slate-50 border border-slate-200 font-extrabold text-[10px] ${isInc ? 'text-emerald-700' : 'text-rose-600'}"
+                  >
+                    <option value="dec" ${!isInc ? 'selected' : ''}>Giảm -</option>
+                    <option value="inc" ${isInc ? 'selected' : ''}>Tăng +</option>
+                  </select>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0"
+                    max="50"
+                    value="${absVal}"
+                    oninput="const dir = (Number(draftProfitRules.seriesReductions[${idx}].reductionPerP) || 0) < 0 ? -1 : 1; draftProfitRules.seriesReductions[${idx}].reductionPerP = dir * (Math.abs(Number(this.value)) || 0); updateProfitRuleSimulator();"
+                    class="w-full h-8 px-1.5 rounded-lg bg-indigo-50 border border-indigo-200 font-black text-indigo-800 text-[11px]"
+                  />
+                </div>
               </div>
-              <button type="button" onclick="removeDraftSeriesStepRule(${idx})" class="mt-3 w-7 h-8 rounded-lg bg-rose-50 text-rose-600 font-black text-xs flex items-center justify-center">×</button>
+              <button type="button" onclick="removeDraftSeriesStepRule(${idx})" class="mt-3 w-7 h-8 rounded-lg bg-rose-50 text-rose-600 font-black text-xs flex items-center justify-center shrink-0">×</button>
             </div>
           `;
         })
@@ -5517,12 +5542,13 @@
       updateProfitRuleSimulator();
     }
 
-    function updateProfitRuleSimulator() {
+   function updateProfitRuleSimulator() {
       const resBox = document.getElementById('sim-profit-result-box');
       if (!resBox || !draftProfitRules) return;
-      const stepRed = Number(document.getElementById('edit-profit-step-reduction')?.value);
+      const dir = document.getElementById('edit-profit-step-dir')?.value === 'inc' ? -1 : 1;
+      const stepMag = Math.abs(Number(document.getElementById('edit-profit-step-reduction')?.value) || 0);
       const minM = Number(document.getElementById('edit-profit-min-margin')?.value);
-      draftProfitRules.reductionPerP = isNaN(stepRed) ? 1 : stepRed;
+      draftProfitRules.reductionPerP = dir * stepMag;
       draftProfitRules.minMargin = isNaN(minM) ? 10 : minM;
 
       const s = Number(document.getElementById('sim-profit-s')?.value) || 5;
@@ -5530,14 +5556,22 @@
       const qty = Number(document.getElementById('sim-profit-qty')?.value) || s;
 
       const calc = computeProfitMarginByRules(draftProfitRules, cellP, s, qty);
-      const ruleTag = calc.hasCustomSeriesRule ? `quy luật riêng ${calc.redPerP}%/P` : `mặc định ${calc.redPerP}%/P`;
-      resBox.innerHTML = `Hệ ${s}S • ${qty} Cell (= <span class="text-indigo-700">${calc.parallelCount}P</span>, ${ruleTag}): Mốc gốc <strong>${calc.baseMargin}%</strong> ${calc.reduction > 0 ? `- <strong>${calc.reduction}%</strong> (${calc.parallelCount - 1} bậc P)` : '(1P giữ nguyên)'} = <span class="text-emerald-700 text-xs">${calc.effectiveMargin}%</span>`;
+      const stepLabel = calc.redPerP < 0 ? `tăng ${Math.abs(calc.redPerP)}%/P` : `giảm ${calc.redPerP}%/P`;
+      const ruleTag = calc.hasCustomSeriesRule ? `quy luật riêng ${stepLabel}` : `mặc định ${stepLabel}`;
+      const diffHtml = calc.reduction > 0
+        ? `- <strong>${calc.reduction}%</strong> (${calc.parallelCount - 1} bậc P)`
+        : calc.reduction < 0
+          ? `+ <strong>${Math.abs(calc.reduction)}%</strong> (${calc.parallelCount - 1} bậc P)`
+          : '(1P giữ nguyên)';
+      resBox.innerHTML = `Hệ ${s}S • ${qty} Cell (= <span class="text-indigo-700">${calc.parallelCount}P</span>, ${ruleTag}): Mốc gốc <strong>${calc.baseMargin}%</strong> ${diffHtml} = <span class="text-emerald-700 text-xs">${calc.effectiveMargin}%</span>`;
     }
 
     function resetProfitRulesToDefault() {
       draftProfitRules = JSON.parse(JSON.stringify(DEFAULT_PROFIT_RULES));
+      const stepDir = document.getElementById('edit-profit-step-dir');
       const stepInp = document.getElementById('edit-profit-step-reduction');
       const minInp = document.getElementById('edit-profit-min-margin');
+      if (stepDir) stepDir.value = 'dec';
       if (stepInp) stepInp.value = draftProfitRules.reductionPerP;
       if (minInp) minInp.value = draftProfitRules.minMargin;
       renderDraftProfitTiersList();
@@ -5548,9 +5582,10 @@
 
     function saveProfitRulesModal() {
       if (!draftProfitRules) return;
-      const stepRed = Number(document.getElementById('edit-profit-step-reduction')?.value);
+      const dir = document.getElementById('edit-profit-step-dir')?.value === 'inc' ? -1 : 1;
+      const stepMag = Math.abs(Number(document.getElementById('edit-profit-step-reduction')?.value) || 0);
       const minM = Number(document.getElementById('edit-profit-min-margin')?.value);
-      draftProfitRules.reductionPerP = isNaN(stepRed) ? 1 : stepRed;
+      draftProfitRules.reductionPerP = dir * stepMag;
       draftProfitRules.minMargin = isNaN(minM) ? 10 : minM;
       profitRules = JSON.parse(JSON.stringify(draftProfitRules));
       saveProfitRulesToStorage();
@@ -6404,6 +6439,11 @@
       const filtered = storeProducts.filter((p) => {
         if (!qNorm) return true;
         return normalizeVietnameseText(`${p.name} ${p.note} ${p.status}`).includes(qNorm);
+      });
+      filtered.sort((a, b) => {
+        const aHot = normalizeVietnameseText(a.status).includes('ban chay') ? 0 : 1;
+        const bHot = normalizeVietnameseText(b.status).includes('ban chay') ? 0 : 1;
+        return aHot - bHot;
       });
 
       if (filtered.length === 0) {
