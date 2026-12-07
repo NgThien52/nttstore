@@ -1,7 +1,5 @@
 /**
  * NTT Store - Module đồng bộ dữ liệu thời gian thực qua Firebase Realtime Database (Bảo mật Mức 2)
- * - App Khách (?khach=1): Đọc dữ liệu thời gian thực tự do, giữ nguyên phần đăng nhập VIP bằng SĐT.
- * - App Shop: Đăng nhập 1 lần bằng tài khoản Chủ Shop (Email/Mật khẩu) để có quyền ghi dữ liệu lên Cloud.
  */
 (function () {
   'use strict';
@@ -22,9 +20,6 @@
   let logoutConfirmStep = false;
   let logoutResetTimer = null;
 
-  /**
-   * Kiểm tra xem hiện tại có đang ở chế độ App Khách hay không.
-   */
   function isCustomerMode() {
     try {
       if (typeof isCustomerPreviewActive !== 'undefined' && isCustomerPreviewActive) {
@@ -37,20 +32,12 @@
     }
   }
 
-  /**
-   * Hiển thị thông báo toast an toàn nếu hàm showToast tồn tại trong index.html.
-   */
   function safeToast(message) {
     try {
-      if (typeof showToast === 'function') {
-        showToast(message);
-      }
+      if (typeof showToast === 'function') showToast(message);
     } catch (e) {}
   }
 
-  /**
-   * Đọc phiên đăng nhập Chủ Shop đang lưu trong trình duyệt.
-   */
   function getStoredShopAuth() {
     try {
       const raw = localStorage.getItem(AUTH_STORAGE_KEY);
@@ -63,9 +50,6 @@
     }
   }
 
-  /**
-   * Lưu phiên đăng nhập Chủ Shop vào localStorage để tự nhớ lâu dài.
-   */
   function saveShopAuth(authObj) {
     try {
       localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authObj));
@@ -73,9 +57,6 @@
     updateShopAuthUI();
   }
 
-  /**
-   * Xóa phiên đăng nhập Chủ Shop khỏi trình duyệt.
-   */
   function clearShopAuth() {
     try {
       localStorage.removeItem(AUTH_STORAGE_KEY);
@@ -83,9 +64,6 @@
     updateShopAuthUI();
   }
 
-  /**
-   * Dịch mã lỗi Firebase Auth sang tiếng Việt dễ hiểu.
-   */
   function translateAuthError(code) {
     const map = {
       INVALID_LOGIN_CREDENTIALS: 'Sai email hoặc mật khẩu chủ Shop!',
@@ -98,9 +76,6 @@
     return map[code] || ('Đăng nhập thất bại (' + (code || 'Lỗi kết nối') + ').');
   }
 
-  /**
-   * Đăng nhập tài khoản Chủ Shop qua Firebase Identity Toolkit REST API.
-   */
   async function signInShopAdmin(email, password) {
     const cleanEmail = String(email || '').trim();
     if (!cleanEmail || !password) {
@@ -141,9 +116,6 @@
     return authObj;
   }
 
-  /**
-   * Tự động gia hạn idToken (mỗi giờ) bằng refreshToken để Shop không phải đăng nhập lại.
-   */
   async function refreshShopAuthToken(refreshToken) {
     const res = await fetch(
       'https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(FIREBASE_API_KEY),
@@ -172,14 +144,10 @@
     return updated.idToken;
   }
 
-  /**
-   * Lấy idToken còn hạn để gửi kèm yêu cầu ghi lên Firebase.
-   */
   async function getValidAuthToken(forceRefresh) {
     const auth = getStoredShopAuth();
     if (!auth) return null;
 
-    // Nếu token vẫn còn hạn trên 2 phút và không bắt buộc làm mới thì dùng ngay
     if (!forceRefresh && auth.idToken && auth.expiresAt && Date.now() < auth.expiresAt - 120000) {
       return auth.idToken;
     }
@@ -192,9 +160,6 @@
     }
   }
 
-  /**
-   * Gửi yêu cầu PUT có xác thực Chủ Shop (tự thử gia hạn token 1 lần nếu gặp 401).
-   */
   async function authenticatedFirebasePut(pathSuffix, payloadObj) {
     let token = await getValidAuthToken(false);
     if (!token) {
@@ -237,9 +202,6 @@
     return res;
   }
 
-  /**
-   * Cập nhật nhãn trạng thái đồng bộ Cloud trên giao diện Shop.
-   */
   function updateCloudSyncBadge(text, type) {
     const el = document.getElementById('cloud-sync-status-badge');
     if (!el) return;
@@ -256,9 +218,6 @@
     }
   }
 
-  /**
-   * Cập nhật khu vực hiển thị trạng thái đăng nhập Chủ Shop.
-   */
   function updateShopAuthUI() {
     const loggedOutBox = document.getElementById('shop-cloud-auth-logged-out');
     const loggedInBox = document.getElementById('shop-cloud-auth-logged-in');
@@ -277,9 +236,6 @@
     }
   }
 
-  /**
-   * Mở hộp thoại đăng nhập Chủ Shop.
-   */
   function openShopAuthModal(pushAfterLogin) {
     if (isCustomerMode()) return;
     pendingPushAfterLogin = Boolean(pushAfterLogin);
@@ -306,17 +262,11 @@
     }
   }
 
-  /**
-   * Đóng hộp thoại đăng nhập Chủ Shop.
-   */
   function closeShopAuthModal() {
     const modal = document.getElementById('modal-shop-cloud-auth');
     if (modal) modal.classList.add('hidden');
   }
 
-  /**
-   * Khởi tạo hộp thoại đăng nhập Chủ Shop (tự chèn vào DOM, không cần sửa index.html).
-   */
   function ensureShopAuthModal() {
     if (document.getElementById('modal-shop-cloud-auth')) return;
 
@@ -356,14 +306,12 @@
 
     document.body.appendChild(modal);
 
-    // Đóng khi bấm nền mờ hoặc nút X
     modal.addEventListener('click', function (ev) {
       if (ev.target === modal) closeShopAuthModal();
     });
     const closeBtn = document.getElementById('btn-close-shop-cloud-modal');
     if (closeBtn) closeBtn.addEventListener('click', closeShopAuthModal);
 
-    // Nút hiện / ẩn mật khẩu
     const togglePassBtn = document.getElementById('btn-toggle-shop-cloud-pass');
     const passInput = document.getElementById('input-shop-cloud-pass');
     if (togglePassBtn && passInput) {
@@ -374,7 +322,6 @@
       });
     }
 
-    // Xử lý bấm nút đăng nhập
     const form = document.getElementById('form-shop-cloud-auth');
     if (form) {
       form.addEventListener('submit', async function (ev) {
@@ -420,9 +367,6 @@
     }
   }
 
-  /**
-   * Chuẩn hóa dữ liệu mảng nhận từ Firebase (xử lý trường hợp mảng rỗng hoặc object).
-   */
   function normalizeFirebaseArray(val) {
     if (val === false || val === null || val === undefined) return [];
     if (Array.isArray(val)) return val.filter(function (x) { return x !== null && x !== undefined; });
@@ -432,17 +376,11 @@
     return [];
   }
 
-  /**
-   * Mã hóa mảng rỗng thành false để Firebase không tự xóa khóa dữ liệu.
-   */
   function encodeForFirebase(data) {
     if (Array.isArray(data) && data.length === 0) return false;
     return data;
   }
 
-  /**
-   * Tự động chèn khung điều khiển Đồng bộ Cloud & Đăng nhập Chủ Shop vào mục Tiện ích & Bảo mật.
-   */
   function injectCloudSyncUI() {
     if (isCustomerMode()) return;
     if (document.getElementById('cloud-sync-status-badge')) return;
@@ -524,9 +462,6 @@
     }
   }
 
-  /**
-   * Đẩy từng mục dữ liệu lên Firebase khi Shop vừa bấm Lưu.
-   */
   async function syncSectionToFirebase(section, data) {
     if (isApplyingCloudData) return;
     if (isCustomerMode()) return;
@@ -550,18 +485,13 @@
     }
   }
 
-  /**
-   * Đẩy toàn bộ dữ liệu hiện tại của Shop lên Firebase.
-   */
   async function pushAllDataToFirebase(manualTrigger) {
     if (isCustomerMode()) return;
 
     const auth = getStoredShopAuth();
     if (!auth) {
       updateCloudSyncBadge('🔒 Chưa đăng nhập Shop', 'warn');
-      if (manualTrigger) {
-        openShopAuthModal(true);
-      }
+      if (manualTrigger) openShopAuthModal(true);
       return;
     }
 
@@ -572,8 +502,8 @@
         prices: encodeForFirebase(typeof storePriceList !== 'undefined' ? storePriceList : []),
         products: encodeForFirebase(typeof storeProducts !== 'undefined' ? storeProducts : []),
         knowledge: encodeForFirebase(typeof storeKnowledgeList !== 'undefined' ? storeKnowledgeList : []),
+        cells: encodeForFirebase(typeof storeCellLibrary !== 'undefined' ? storeCellLibrary : []),
         approvedCustomers: encodeForFirebase(
-          cells: encodeForFirebase(typeof storeCellLibrary !== 'undefined' ? storeCellLibrary : []),
           typeof getApprovedVipCustomers === 'function' ? getApprovedVipCustomers() : []
         ),
         profitRules: typeof profitRules !== 'undefined' ? profitRules : {},
@@ -599,9 +529,6 @@
     }
   }
 
-  /**
-   * Áp dụng dữ liệu một mục nhận từ Cloud vào bộ nhớ máy và vẽ lại giao diện.
-   */
   function applyCloudSection(section, val) {
     if (val === undefined) return;
     isApplyingCloudData = true;
@@ -687,9 +614,6 @@
     }
   }
 
-  /**
-   * Áp dụng toàn bộ dữ liệu tải về từ Cloud.
-   */
   function applyFullCloudSnapshot(data) {
     if (!data || typeof data !== 'object') {
       if (!isCustomerMode()) {
@@ -718,9 +642,6 @@
     }
   }
 
-  /**
-   * Tải toàn bộ dữ liệu mới nhất từ Firebase (chế độ đọc công khai, không cần đăng nhập).
-   */
   async function fetchAllDataFromFirebase(manualTrigger) {
     try {
       if (manualTrigger) updateCloudSyncBadge('Đang tải...', 'loading');
@@ -735,9 +656,6 @@
     }
   }
 
-  /**
-   * Tự động gắn móc theo dõi các hàm lưu trữ có sẵn trong index.html để tự đẩy lên Firebase.
-   */
   function hookExistingSaveFunctions() {
     const mappings = [
       { fnName: 'savePresetsToStorage', section: 'presets', getter: function () { return typeof userPresets !== 'undefined' ? userPresets : {}; } },
@@ -764,9 +682,6 @@
     });
   }
 
-  /**
-   * Mở kết nối lắng nghe thời gian thực (SSE) kèm cơ chế tự kết nối lại khi mất mạng.
-   */
   function startFirebaseRealtimeSync() {
     fetchAllDataFromFirebase(false);
 
@@ -852,7 +767,6 @@
     setTimeout(startFirebaseRealtimeSync, 150);
   }
 
-  // Cho phép gọi trực tiếp từ giao diện nếu cần
   window.pushAllDataToFirebase = pushAllDataToFirebase;
   window.fetchAllDataFromFirebase = fetchAllDataFromFirebase;
   window.openShopCloudAuthModal = openShopAuthModal;
