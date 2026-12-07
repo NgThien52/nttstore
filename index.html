@@ -7291,7 +7291,7 @@ async function handleAiChatSubmit(e) {
       }
 
       const loadingId = 'ntt-gem-load-' + Date.now();
-      msgBox.innerHTML += `<div id="${loadingId}" class="mr-6 p-3 rounded-2xl bg-white border border-slate-200 text-slate-500 font-bold italic">⏳ Trợ lý AI đang suy nghĩ & kiểm tra bảng giá...</div>`;
+      msgBox.innerHTML += `<div id="${loadingId}" class="mr-6 p-3 rounded-2xl bg-white border border-slate-200 text-slate-500 font-bold italic">⏳ Trợ lý AI đang suy nghĩ ...</div>`;
       msgBox.scrollTop = msgBox.scrollHeight;
       if (submitBtn) submitBtn.disabled = true;
 
