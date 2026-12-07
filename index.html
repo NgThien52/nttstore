@@ -4319,27 +4319,24 @@
       renderVipCustomersList();
     }
 
-    function extendVipCustomerDuration(id, addDays = 180) {
+   function extendVipCustomerDuration(id, resetDays = 180) {
       if (isQuickEditLocked) return;
       const list = getApprovedVipCustomers();
       const idx = list.findIndex((c) => c.id === id);
       if (idx === -1) return;
 
-      const curStatus = getVipCountdownStatus(list[idx]);
-      const baseTs = !curStatus.isExpired && Number(list[idx].expiresAt) > Date.now()
-        ? Number(list[idx].expiresAt)
-        : Date.now();
-
-      list[idx].durationDays = addDays;
-      list[idx].expiresAt = baseTs + addDays * 24 * 60 * 60 * 1000;
+      list[idx].durationDays = resetDays;
+      list[idx].expiresAt = Date.now() + resetDays * 24 * 60 * 60 * 1000;
       list[idx].locked = false;
-      list[idx].otp = generateSixDigitOtp();
-      list[idx].otpUsed = false;
-      list[idx].usedAt = '';
+      if (list[idx].otpUsed || !list[idx].otp) {
+        list[idx].otp = generateSixDigitOtp();
+        list[idx].otpUsed = false;
+        list[idx].usedAt = '';
+      }
 
       saveApprovedVipCustomers(list);
       renderVipCustomersList();
-      showToast(`✓ Đã gia hạn thêm ${addDays} ngày & tạo mã mới: ${list[idx].otp}`);
+      showToast(`✓ Đã cấp lại VIP 6 tháng (${resetDays} ngày) tính từ hôm nay!`);
     }
 
     function regenerateVipCustomerOtp(id) {
@@ -4487,7 +4484,7 @@
                   class="px-2 py-1 rounded-lg ${isExpired ? 'bg-emerald-600 text-white font-extrabold' : 'bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-extrabold'} text-[10px]"
                   title="Gia hạn thêm 6 tháng (180 ngày) & cấp mã mới"
                 >
-                  +6 tháng
+                  ↻ Cấp lại 6T
                 </button>
                 <button
                   type="button"
