@@ -573,6 +573,7 @@
         products: encodeForFirebase(typeof storeProducts !== 'undefined' ? storeProducts : []),
         knowledge: encodeForFirebase(typeof storeKnowledgeList !== 'undefined' ? storeKnowledgeList : []),
         approvedCustomers: encodeForFirebase(
+          cells: encodeForFirebase(typeof storeCellLibrary !== 'undefined' ? storeCellLibrary : []),
           typeof getApprovedVipCustomers === 'function' ? getApprovedVipCustomers() : []
         ),
         profitRules: typeof profitRules !== 'undefined' ? profitRules : {},
@@ -638,6 +639,14 @@
           }
           if (typeof renderKnowledgeList === 'function') renderKnowledgeList();
         }
+      } else if (section === 'cells' && val !== null) {
+        if (typeof storeCellLibrary !== 'undefined') {
+          storeCellLibrary = normalizeFirebaseArray(val);
+          if (typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.CELLS) {
+            localStorage.setItem(STORAGE_KEYS.CELLS, JSON.stringify(storeCellLibrary));
+          }
+          if (typeof renderCellLibrary === 'function') renderCellLibrary();
+        }
       } else if (section === 'approvedCustomers' && val !== null) {
         const list = normalizeFirebaseArray(val);
         if (typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.APPROVED_CUSTOMERS) {
@@ -695,7 +704,7 @@
       return;
     }
 
-    ['storeInfo', 'prices', 'products', 'knowledge', 'approvedCustomers', 'profitRules', 'presets'].forEach(function (sec) {
+    ['storeInfo', 'prices', 'products', 'knowledge', 'cells', 'approvedCustomers', 'profitRules', 'presets'].forEach(function (sec) {
       if (Object.prototype.hasOwnProperty.call(data, sec)) {
         applyCloudSection(sec, data[sec]);
       }
@@ -737,6 +746,7 @@
       { fnName: 'savePriceListToStorage', section: 'prices', getter: function () { return typeof storePriceList !== 'undefined' ? storePriceList : []; } },
       { fnName: 'saveProductsToStorage', section: 'products', getter: function () { return typeof storeProducts !== 'undefined' ? storeProducts : []; } },
       { fnName: 'saveKnowledgeToStorage', section: 'knowledge', getter: function () { return typeof storeKnowledgeList !== 'undefined' ? storeKnowledgeList : []; } },
+      { fnName: 'saveCellLibraryToStorage', section: 'cells', getter: function () { return typeof storeCellLibrary !== 'undefined' ? storeCellLibrary : []; } },
       { fnName: 'saveApprovedVipCustomers', section: 'approvedCustomers', getter: function () { return typeof getApprovedVipCustomers === 'function' ? getApprovedVipCustomers() : []; } }
     ];
 
