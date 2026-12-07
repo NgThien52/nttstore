@@ -7325,6 +7325,7 @@ async function handleAiChatSubmit(e) {
         const reqBody = JSON.stringify({
           systemInstruction: { parts: [{ text: systemInstruction }] },
           contents: [{ role: 'user', parts: [{ text: q }] }],
+          tools: [{ google_search: {} }],
           generationConfig: { temperature: 0.4,
             maxOutputTokens: 450,
             thinkingConfig: { thinkingLevel: 'minimal' }}
