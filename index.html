@@ -7269,8 +7269,8 @@
       handleAiChatSubmit(new Event('submit'));
     }
 
-  async function handleAiChatSubmit(e) {
-      if (e) e.preventDefault();
+async function handleAiChatSubmit(e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
       const inp = document.getElementById('ai-chat-input');
       const submitBtn = document.getElementById('ai-chat-submit-btn');
       const msgBox = document.getElementById('ai-chat-messages');
@@ -7281,102 +7281,98 @@
       msgBox.innerHTML += `<div class="ml-8 p-3 rounded-2xl bg-sky-600 text-white font-semibold leading-relaxed">${escapeHtmlSafe(q)}</div>`;
       msgBox.scrollTop = msgBox.scrollHeight;
 
-      const apiKey = (storeInfo.geminiApiKey || '').trim();
-      const proxyUrl = (storeInfo.geminiProxyUrl || '').trim();
+      const apiKey = String(storeInfo.geminiApiKey || '').trim();
+      const proxyUrl = String(storeInfo.geminiProxyUrl || '').trim();
 
-      if (apiKey || proxyUrl) {
-        const loadingId = 'ai-loading-' + Date.now();
-        msgBox.innerHTML += `<div id="${loadingId}" class="mr-6 p-3 rounded-2xl bg-white border border-slate-200 text-slate-500 font-bold italic">⏳ Trợ lý AI đang kiểm tra bảng giá & thông số...</div>`;
+      if (!apiKey && !proxyUrl) {
+        msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-amber-200 text-amber-700 font-bold leading-relaxed shadow-2xs">⚠️ Chưa nhập Gemini API Key! Vui lòng vào mục <strong>Cài đặt AI</strong> ở Trang chủ Shop để dán khóa API trước nhé.</div>`;
         msgBox.scrollTop = msgBox.scrollHeight;
-        if (submitBtn) submitBtn.disabled = true;
-
-        try {
-          const priceSummary = (storePriceList || [])
-            .map((p) => `- Pin ${p.group} ${p.cells} [${p.tier}]: ${p.capacity}, xả ${p.discharge}, giá ${formatVND(p.price)} (${p.note || ''})`)
-            .join('\n');
-          const prodSummary = (storeProducts || [])
-            .map((p) => `- ${p.name}: ${formatVND(p.price)} (${p.note || ''})`)
-            .join('\n');
-          const cellSummary = (storeCellLibrary || [])
-            .map((c) => `- ${c.name} (${c.size}): ${c.capacityMah}mAh, xả liên tục ${c.dischargeContA}A, nội trở ${c.irText || ''} (${c.shopNote || ''})`)
-            .join('\n');
-
-          const systemInstruction = [
-            `Bạn là nhân viên tư vấn kỹ thuật pin máy công cụ chuyên nghiệp, thân thiện của cửa hàng "${storeInfo.name || 'NTT Store'}".`,
-            `Thông tin shop: Hotline/Zalo ${storeInfo.phone || ''}, Địa chỉ: ${storeInfo.address || ''}, Giờ làm việc: ${storeInfo.hours || ''}.`,
-            storeInfo.geminiCustomPrompt ? `Quy tắc riêng của shop: ${storeInfo.geminiCustomPrompt}` : '',
-            `Bảng giá pin hiện có:\n${priceSummary || 'Đang cập nhật'}`,
-            `Sản phẩm/phụ kiện khác:\n${prodSummary || 'Đang cập nhật'}`,
-            `Thư viện cell pin tại shop:\n${cellSummary || 'Đang cập nhật'}`,
-            `Hãy trả lời ngắn gọn, rõ ràng, dễ hiểu bằng tiếng Việt, xưng "em" và gọi khách là "anh/chị". Chỉ báo đúng giá có trong danh sách trên; nếu khách hỏi cấu hình lạ chưa có sẵn thì gợi ý nhắn Zalo ${storeInfo.phone || ''} để thợ báo giá chi tiết.`
-          ].filter(Boolean).join('\n\n');
-
-          const endpoint = proxyUrl
-            ? proxyUrl
-            : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemInstruction }] },
-              contents: [{ role: 'user', parts: [{ text: q }] }],
-              generationConfig: { temperature: 0.5, maxOutputTokens: 600 }
-            })
-          });
-
-          const data = await res.json();
-          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          const loadEl = document.getElementById(loadingId);
-          if (loadEl) loadEl.remove();
-
-          if (rawText) {
-            const formattedHtml = escapeHtmlSafe(rawText)
-              .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-              .replace(/\n/g, '<br/>');
-            msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-slate-200 text-slate-800 leading-relaxed shadow-2xs">${formattedHtml}</div>`;
-            msgBox.scrollTop = msgBox.scrollHeight;
-            return;
-          }
-        } catch (err) {
-          const loadEl = document.getElementById(loadingId);
-          if (loadEl) loadEl.remove();
-        } finally {
-          if (submitBtn) submitBtn.disabled = false;
-        }
+        return;
       }
 
-      // Bộ não dự phòng tại chỗ nếu chưa nhập Key hoặc mất mạng
-      const qLow = normalizeVietnameseText(q);
-      let reply = '';
-      if (qLow.includes('mai') || qLow.includes('cat')) {
-        reply = 'Máy mài góc / cắt sắt ăn dòng rất lớn, anh/chị nên chọn khối <strong>21V 10 Cell (Plus hoặc Premium)</strong> hoặc <strong>15 Cell</strong> để xả khỏe 60A–75A không bị ngắt tải nhé!';
-      } else if (qLow.includes('bulong') || qLow.includes('khoan')) {
-        reply = 'Với máy khoan tường / bắn bulong, gói <strong>21V 5 Cell Plus</strong> gọn nhẹ hoặc <strong>21V 10 Cell</strong> dùng cả ngày rất bền ạ.';
-      } else if (qLow.includes('bao hanh') || qLow.includes('giao')) {
-        reply = `Tất cả pin đóng tại <strong>${escapeHtmlSafe(storeInfo.name || 'NTT Store')}</strong> đều dùng cell mới chính hãng đo nội trở chuẩn và <strong>bảo hành 06 tháng</strong>. Ship COD toàn quốc kiểm tra hàng trước khi thanh toán ạ!`;
-      } else {
-        const samplePrices = storePriceList.slice(0, 4).map((p) => `• ${p.group} ${p.cells} (${p.tier} - ${p.capacity}): ${formatVND(p.price)}`).join('<br/>');
-        reply = `Dạ shop đang có sẵn các cấu hình pin phổ biến:<br/>${samplePrices}<br/>Anh/chị có thể bấm vào mục <strong>Pin</strong> bên dưới hoặc nhắn Zalo <strong>${escapeHtmlSafe(storeInfo.phone || '0900.000.000')}</strong> để thợ tư vấn chi tiết hơn ạ!`;
-      }
-
-      msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-slate-200 text-slate-800 leading-relaxed shadow-2xs">${reply}</div>`;
+      const loadingId = 'ntt-gem-load-' + Date.now();
+      msgBox.innerHTML += `<div id="${loadingId}" class="mr-6 p-3 rounded-2xl bg-white border border-slate-200 text-slate-500 font-bold italic">⏳ Trợ lý AI đang suy nghĩ & kiểm tra bảng giá...</div>`;
       msgBox.scrollTop = msgBox.scrollHeight;
-    }
+      if (submitBtn) submitBtn.disabled = true;
 
-    function refreshStorageUsageDisplay() {
-      const el = document.getElementById('storage-usage-text');
-      if (!el) return;
       try {
-        let totalBytes = 0;
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i) || '';
-          const v = localStorage.getItem(k) || '';
-          totalBytes += (k.length + v.length) * 2;
+        const priceText = (storePriceList || [])
+          .map((p) => `- Pin ${p.group || ''} ${p.cells || ''} [${p.tier || ''}]: ${p.capacity || ''}, xả ${p.discharge || ''}, giá ${formatVND(p.price)}${p.note ? ' (' + p.note + ')' : ''}`)
+          .join('\n');
+
+        const prodText = (storeProducts || [])
+          .map((p) => `- ${p.name || ''}: ${formatVND(p.price)}${p.note ? ' (' + p.note + ')' : ''}`)
+          .join('\n');
+
+        const cellText = (storeCellLibrary || [])
+          .map((c) => `- ${c.name || c.shortName || ''} (${c.size || ''}): ${c.capacityMah || 0}mAh, xả liên tục ${c.dischargeContA || 0}A, nội trở ${c.irText || '--'}${c.shopNote ? ' (' + c.shopNote + ')' : ''}`)
+          .join('\n');
+
+        const systemInstruction = [
+          `Bạn là nhân viên tư vấn kỹ thuật pin máy công cụ chuyên nghiệp, thân thiện của cửa hàng "${storeInfo.name || 'NTT Store'}".`,
+          `Thông tin cửa hàng: Hotline/Zalo ${storeInfo.phone || ''}, Địa chỉ: ${storeInfo.address || ''}, Giờ làm việc: ${storeInfo.hours || ''}.`,
+          storeInfo.geminiCustomPrompt ? `Quy tắc riêng của shop: ${storeInfo.geminiCustomPrompt}` : '',
+          `Bảng giá pin hiện có:\n${priceText || 'Đang cập nhật'}`,
+          `Sản phẩm/phụ kiện:\n${prodText || 'Đang cập nhật'}`,
+          `Thư viện cell pin:\n${cellText || 'Đang cập nhật'}`,
+          `Trả lời ngắn gọn, rõ ràng bằng tiếng Việt, xưng "em" và gọi khách là "anh/chị". Chỉ báo đúng giá có trong danh sách; nếu cấu hình chưa có thì gợi ý nhắn Zalo ${storeInfo.phone || ''} để thợ báo chi tiết.`
+        ].filter(Boolean).join('\n\n');
+
+        const reqBody = JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ role: 'user', parts: [{ text: q }] }],
+          generationConfig: { temperature: 0.5, maxOutputTokens: 700 }
+        });
+
+        const targets = proxyUrl
+          ? [{ url: proxyUrl, headers: { 'Content-Type': 'application/json' } }]
+          : [
+              {
+                url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
+              },
+              {
+                url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
+              }
+            ];
+
+        let lastErrorMsg = '';
+        for (let i = 0; i < targets.length; i++) {
+          const res = await fetch(targets[i].url, {
+            method: 'POST',
+            headers: targets[i].headers,
+            body: reqBody
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) {
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (rawText) {
+              const loadEl = document.getElementById(loadingId);
+              if (loadEl) loadEl.remove();
+              const htmlReply = escapeHtmlSafe(String(rawText).trim())
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br/>');
+              msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-slate-200 text-slate-800 leading-relaxed shadow-2xs">${htmlReply}</div>`;
+              msgBox.scrollTop = msgBox.scrollHeight;
+              return;
+            }
+          } else {
+            lastErrorMsg = data?.error?.message || `HTTP ${res.status}`;
+          }
         }
-        el.textContent = `${Math.max(1, Math.round(totalBytes / 1024))} KB`;
-      } catch (e) {
-        el.textContent = '1 KB';
+
+        const loadEl = document.getElementById(loadingId);
+        if (loadEl) loadEl.remove();
+        msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-rose-200 text-rose-600 font-bold leading-relaxed shadow-2xs">⚠️ Trợ lý AI chưa trả lời được: ${escapeHtmlSafe(lastErrorMsg || 'Không nhận được phản hồi từ Gemini AI')}</div>`;
+        msgBox.scrollTop = msgBox.scrollHeight;
+      } catch (err) {
+        const loadEl = document.getElementById(loadingId);
+        if (loadEl) loadEl.remove();
+        msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-rose-200 text-rose-600 font-bold leading-relaxed shadow-2xs">⚠️ Lỗi kết nối tới Gemini AI: ${escapeHtmlSafe(err?.message || 'Vui lòng kiểm tra mạng')}</div>`;
+        msgBox.scrollTop = msgBox.scrollHeight;
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     }
 
@@ -7413,6 +7409,5 @@
     }
   </script>
   <script src="./firebase-sync.js"></script>
-  <script src="./gemini-ai.js"></script>
 </body>
 </html>
