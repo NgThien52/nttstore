@@ -7328,11 +7328,11 @@ async function handleAiChatSubmit(e) {
           ? [{ url: proxyUrl, headers: { 'Content-Type': 'application/json' } }]
           : [
               {
-                url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+                url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
                 headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
               },
               {
-                url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+                url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`,
                 headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
               }
             ];
