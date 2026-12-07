@@ -7415,5 +7415,254 @@ async function handleAiChatSubmit(e) {
     }
   </script>
   <script src="./firebase-sync.js"></script>
+  <script>
+    (function () {
+      const FAB_ID = 'ntt-shop-ai-fab';
+      const MODAL_ID = 'ntt-shop-ai-modal';
+      const MSG_BOX_ID = 'ntt-shop-ai-messages';
+      const INPUT_ID = 'ntt-shop-ai-input';
+      const SUBMIT_ID = 'ntt-shop-ai-submit';
+      let shopChatHistory = [];
+
+      function isShopModeActive() {
+        if (typeof isCustomerPreviewActive !== 'undefined' && isCustomerPreviewActive) return false;
+        try {
+          if (new URLSearchParams(window.location.search).get('khach') === '1') return false;
+        } catch (e) {}
+        return true;
+      }
+
+      function initShopWorkAI() {
+        if (document.getElementById(FAB_ID)) return;
+
+        const fab = document.createElement('button');
+        fab.type = 'button';
+        fab.id = FAB_ID;
+        fab.className = 'fixed bottom-20 right-3.5 z-30 h-11 px-3.5 rounded-full bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-700 hover:brightness-105 active:scale-95 text-white font-extrabold text-xs shadow-xl shadow-indigo-950/35 border border-white/25 flex items-center gap-1.5 transition';
+        fab.innerHTML = '<span class="text-base leading-none">🧠</span><span>Trợ lý Chủ Shop</span>';
+        fab.onclick = () => toggleShopWorkModal(true);
+        document.body.appendChild(fab);
+
+        const modal = document.createElement('div');
+        modal.id = MODAL_ID;
+        modal.className = 'fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-xs p-0 sm:p-4';
+        modal.innerHTML = `
+          <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl h-[82vh] sm:h-[78vh] flex flex-col overflow-hidden text-xs">
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-purple-950 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-2xl bg-violet-500/25 border border-violet-400/40 flex items-center justify-center text-lg shrink-0">🧠</div>
+                <div class="min-w-0">
+                  <div class="text-sm font-black tracking-tight truncate">Trợ lý Công việc • Chủ Shop</div>
+                  <div class="text-[10px] font-semibold text-amber-300 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+                    <span>Hỗ trợ kỹ thuật xưởng, định giá & soạn tin</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="ntt-shop-ai-reset" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-200">Làm mới</button>
+                <button type="button" id="ntt-shop-ai-close" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-extrabold text-base flex items-center justify-center">×</button>
+              </div>
+            </div>
+
+            <div id="${MSG_BOX_ID}" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50"></div>
+
+            <div class="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+              <button type="button" data-shop-q="Soạn tin nhắn Zalo tư vấn & chốt đơn chuyên nghiệp cho khách hỏi pin máy mài 21V 10 cell" class="px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold text-[11px] whitespace-nowrap">💬 Soạn tin chốt đơn</button>
+              <button type="button" data-shop-q="Tư vấn chọn cell và mạch BMS tối ưu cho khối pin 5S2P chịu tải máy cắt 900W" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-[11px] whitespace-nowrap">🔧 Tính kỹ thuật xưởng</button>
+              <button type="button" data-shop-q="Viết bài đăng Facebook/Zalo ngắn gọn, thu hút để quảng cáo pin đóng cell chính hãng bảo hành 6 tháng của shop" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-[11px] whitespace-nowrap">📣 Viết bài bán hàng</button>
+              <button type="button" data-shop-q="Rà soát bảng giá pin hiện tại của shop xem các mức giá và dòng xả đã hợp lý chưa" class="px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-extrabold text-[11px] whitespace-nowrap">📊 Soát bảng giá</button>
+            </div>
+
+            <form id="ntt-shop-ai-form" class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0 pb-safe">
+              <input type="text" id="${INPUT_ID}" placeholder="Nhờ AI tính thông số, soạn tin Zalo, viết bài đăng..." autocomplete="off" class="flex-1 h-10 px-3.5 rounded-xl bg-slate-100 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:outline-none text-xs font-bold text-slate-900" />
+              <button type="submit" id="${SUBMIT_ID}" class="h-10 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-105 active:scale-95 text-white font-extrabold text-xs shrink-0 transition">Gửi</button>
+            </form>
+          </div>
+        `;
+        document.body.appendChild(modal);
+
+        modal.onclick = (ev) => { if (ev.target === modal) toggleShopWorkModal(false); };
+        document.getElementById('ntt-shop-ai-close').onclick = () => toggleShopWorkModal(false);
+        document.getElementById('ntt-shop-ai-reset').onclick = resetShopWorkChat;
+        document.getElementById('ntt-shop-ai-form').onsubmit = submitShopWorkAI;
+        modal.querySelectorAll('[data-shop-q]').forEach((btn) => {
+          btn.onclick = () => {
+            document.getElementById(INPUT_ID).value = btn.getAttribute('data-shop-q') || '';
+            submitShopWorkAI(new Event('submit'));
+          };
+        });
+
+        resetShopWorkChat();
+        syncShopWorkFab();
+
+        if (typeof window.applyCustomerViewMode === 'function' && !window.applyCustomerViewMode.__shopWorkHooked) {
+          const origApply = window.applyCustomerViewMode;
+          const wrapped = function () {
+            const r = origApply.apply(this, arguments);
+            syncShopWorkFab();
+            return r;
+          };
+          wrapped.__shopWorkHooked = true;
+          window.applyCustomerViewMode = wrapped;
+        }
+      }
+
+      function syncShopWorkFab() {
+        const fab = document.getElementById(FAB_ID);
+        if (!fab) return;
+        if (isShopModeActive()) {
+          fab.classList.remove('hidden');
+        } else {
+          fab.classList.add('hidden');
+          toggleShopWorkModal(false);
+        }
+      }
+
+      function toggleShopWorkModal(show) {
+        const modal = document.getElementById(MODAL_ID);
+        if (!modal) return;
+        if (show) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        } else {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      }
+
+      function resetShopWorkChat() {
+        shopChatHistory = [];
+        const box = document.getElementById(MSG_BOX_ID);
+        if (!box) return;
+        box.innerHTML = `
+          <div class="p-3 rounded-2xl bg-white border border-slate-200 text-slate-800 leading-relaxed shadow-2xs">
+            Chào sếp <strong>${escapeHtmlSafe(storeInfo.name || 'NTT Store')}</strong>! Em là <strong>Trợ lý AI nội bộ</strong> hỗ trợ công việc xưởng & kinh doanh đây ạ 💪<br/>
+            Sếp cần em <strong>tính thông số kỹ thuật, chọn cell/mạch BMS, soạn tin nhắn trả lời khách Zalo</strong> hay <strong>viết bài đăng bán hàng</strong> thì nhắn em nhé!
+          </div>
+        `;
+      }
+
+      async function submitShopWorkAI(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        const inp = document.getElementById(INPUT_ID);
+        const btn = document.getElementById(SUBMIT_ID);
+        const msgBox = document.getElementById(MSG_BOX_ID);
+        const q = (inp?.value || '').trim();
+        if (!q || !msgBox) return;
+        inp.value = '';
+
+        msgBox.innerHTML += `<div class="ml-8 p-3 rounded-2xl bg-indigo-600 text-white font-semibold leading-relaxed">${escapeHtmlSafe(q)}</div>`;
+        msgBox.scrollTop = msgBox.scrollHeight;
+
+        const apiKey = String(storeInfo.geminiApiKey || '').trim();
+        const proxyUrl = String(storeInfo.geminiProxyUrl || '').trim();
+        if (!apiKey && !proxyUrl) {
+          msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-amber-200 text-amber-700 font-bold leading-relaxed shadow-2xs">⚠️ Sếp chưa nhập Gemini API Key! Vào mục <strong>🤖 Cài đặt AI</strong> ở Trang chủ để dán khóa trước nhé.</div>`;
+          msgBox.scrollTop = msgBox.scrollHeight;
+          return;
+        }
+
+        const loadingId = 'ntt-shop-load-' + Date.now();
+        msgBox.innerHTML += `<div id="${loadingId}" class="mr-6 p-3 rounded-2xl bg-white border border-slate-200 text-slate-500 font-bold italic">⏳ Trợ lý đang xử lý...</div>`;
+        msgBox.scrollTop = msgBox.scrollHeight;
+        if (btn) btn.disabled = true;
+
+        shopChatHistory.push({ role: 'user', parts: [{ text: q }] });
+        if (shopChatHistory.length > 10) shopChatHistory = shopChatHistory.slice(-10);
+
+        try {
+          const nowTimeText = new Date().toLocaleString('vi-VN', {
+            weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+          });
+          const priceText = (storePriceList || []).map((p) => `- Pin ${p.group} ${p.cells} [${p.tier}]: ${p.capacity}, xả ${p.discharge}, giá ${formatVND(p.price)}${p.note ? ' (' + p.note + ')' : ''}`).join('\n');
+          const prodText = (storeProducts || []).map((p) => `- ${p.name}: ${formatVND(p.price)}${p.note ? ' (' + p.note + ')' : ''}`).join('\n');
+          const cellText = (storeCellLibrary || []).map((c) => `- ${c.name || c.shortName} (${c.size}): ${c.capacityMah}mAh, xả ${c.dischargeContA}A, nội trở ${c.irText || '--'}`).join('\n');
+
+          const systemInstruction = [
+            `Thời gian hiện tại: ${nowTimeText}.`,
+            `VAI TRÒ BẮT BUỘC: Bạn là Trợ lý Kỹ thuật & Kinh doanh nội bộ của CHỦ CỬA HÀNG "${storeInfo.name || 'NTT Store'}". Người đang chat là CHỦ SHOP (sếp của bạn), KHÔNG PHẢI khách mua hàng!`,
+            `TUYỆT ĐỐI KHÔNG chào mời chủ shop mua hàng. Hãy hỗ trợ chủ shop: (1) Tính toán ghép cell S/P, dòng xả, chọn mạch BMS, thời gian sạc; (2) Tính giá vốn, lợi nhuận, soát bảng giá; (3) Soạn sẵn mẫu tin nhắn Zalo chuyên nghiệp để chủ shop copy gửi khách; (4) Viết bài đăng bán hàng Facebook/Zalo.`,
+            `Thông tin shop: Tên "${storeInfo.name || 'NTT Store'}", Zalo/SĐT ${storeInfo.phone || ''}, Địa chỉ: ${storeInfo.address || ''}.`,
+            storeInfo.geminiCustomPrompt ? `Ghi chú riêng của shop: ${storeInfo.geminiCustomPrompt}` : '',
+            `Bảng giá pin hiện tại:\n${priceText || 'Chưa có'}`,
+            `Phụ kiện/sản phẩm:\n${prodText || 'Chưa có'}`,
+            `Kho dữ liệu cell pin:\n${cellText || 'Chưa có'}`,
+            `Xưng "em" và gọi chủ shop là "sếp". Trả lời thực tế, súc tích, trọn vẹn ý, trình bày gọn dễ copy.`
+          ].filter(Boolean).join('\n\n');
+
+          const reqBody = JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: shopChatHistory,
+            generationConfig: {
+              temperature: 0.5,
+              maxOutputTokens: 900,
+              thinkingConfig: { thinkingLevel: 'minimal' }
+            }
+          });
+
+          const targets = proxyUrl
+            ? [{ url: proxyUrl, headers: { 'Content-Type': 'application/json' } }]
+            : [
+                {
+                  url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+                  headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
+                },
+                {
+                  url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`,
+                  headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
+                }
+              ];
+
+          let lastErr = '';
+          for (let i = 0; i < targets.length; i++) {
+            const res = await fetch(targets[i].url, { method: 'POST', headers: targets[i].headers, body: reqBody });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+              const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (rawText) {
+                const cleanReply = String(rawText).trim();
+                shopChatHistory.push({ role: 'model', parts: [{ text: cleanReply }] });
+                const loadEl = document.getElementById(loadingId);
+                if (loadEl) loadEl.remove();
+
+                const htmlReply = escapeHtmlSafe(cleanReply)
+                  .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                  .replace(/\n/g, '<br/>');
+
+                const wrap = document.createElement('div');
+                wrap.className = 'mr-6 p-3 rounded-2xl bg-white border border-slate-200 text-slate-800 leading-relaxed shadow-2xs space-y-2';
+                wrap.innerHTML = `
+                  <div>${htmlReply}</div>
+                  <div class="pt-1.5 border-t border-slate-100 flex justify-end">
+                    <button type="button" class="ntt-copy-shop-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">📋 Copy nội dung</button>
+                  </div>
+                `;
+                wrap.querySelector('.ntt-copy-shop-btn').onclick = () => copyTextToClipboard(cleanReply, 'Đã copy nội dung trả lời!');
+                msgBox.appendChild(wrap);
+                msgBox.scrollTop = msgBox.scrollHeight;
+                return;
+              }
+            } else {
+              lastErr = data?.error?.message || `HTTP ${res.status}`;
+            }
+          }
+
+          const loadEl = document.getElementById(loadingId);
+          if (loadEl) loadEl.remove();
+          msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-rose-200 text-rose-600 font-bold leading-relaxed shadow-2xs">⚠️ Trợ lý chưa phản hồi được: ${escapeHtmlSafe(lastErr || 'Lỗi kết nối Gemini')}</div>`;
+          msgBox.scrollTop = msgBox.scrollHeight;
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initShopWorkAI);
+      } else {
+        initShopWorkAI();
+      }
+    })();
+  </script>
 </body>
 </html>
