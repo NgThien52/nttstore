@@ -4829,6 +4829,11 @@
         const showHistory = !isCustomerPreviewActive && currentInputMode === 'home';
         historyBtn.classList.toggle('hidden', !showHistory);
       }
+      const acBtn = document.getElementById('btn-header-ac');
+      if (acBtn) {
+        const showAc = !isCustomerPreviewActive && (currentInputMode === 'detailed' || currentInputMode === 'power');
+        acBtn.classList.toggle('hidden', !showAc);
+      }
     }
 
     function switchInputMode(mode) {
