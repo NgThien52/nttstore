@@ -7326,8 +7326,7 @@ async function handleAiChatSubmit(e) {
           systemInstruction: { parts: [{ text: systemInstruction }] },
           contents: [{ role: 'user', parts: [{ text: q }] }],
           generationConfig: { temperature: 0.4,
-            maxOutputTokens: 450,
-            thinkingConfig: { thinkingBudget: 0 } }
+            maxOutputTokens: 450
         });
 
         const targets = proxyUrl
