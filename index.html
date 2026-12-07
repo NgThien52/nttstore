@@ -3358,6 +3358,15 @@
       }
       const modal = document.getElementById('modal-store-edit');
       if (!modal) return;
+      
+      const isQrOnly = tab === 'qr';
+      const titleEl = document.getElementById('store-edit-modal-title');
+      const infoGroup = document.getElementById('store-info-fields-group');
+      const qrGroup = document.getElementById('store-qr-fields-group');
+      if (titleEl) titleEl.textContent = isQrOnly ? 'Mã QR Cửa hàng & Thanh toán' : 'Sửa thông tin Cửa hàng';
+      if (infoGroup) infoGroup.classList.toggle('hidden', isQrOnly);
+      if (qrGroup) qrGroup.classList.toggle('hidden', !isQrOnly);
+      
       document.getElementById('edit-store-name').value = storeInfo.name || '';
       document.getElementById('edit-store-logo').value = storeInfo.logoUrl || '';
       document.getElementById('edit-store-tagline').value = storeInfo.tagline || '';
