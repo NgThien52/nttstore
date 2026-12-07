@@ -1119,123 +1119,82 @@
 
     <div id="section-power" class="hidden space-y-3">
       <section class="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 modern-card-shadow space-y-3 text-xs">
-        <h2 class="text-sm font-black text-slate-900">Thông số ghép khối Cell</h2>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-black text-slate-900">Thông số khối pin</h2>
+          <span id="power-wh-standalone" class="px-2.5 py-0.5 rounded-lg bg-sky-50 border border-sky-200 font-black text-indigo-700 text-xs">0 Wh</span>
+        </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <label class="font-extrabold text-slate-700">Số chuỗi nối tiếp (S)</label>
-              <button type="button" onclick="clearPowerField('input-power-s')" class="text-[10px] font-bold text-rose-500">Xóa</button>
+        <div class="grid grid-cols-3 gap-1.5">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="input-power-pack-volt" class="text-[11px] font-extrabold text-slate-700">Điện áp (V)</label>
+              <button type="button" onclick="clearWhPackField('input-power-pack-volt')" class="text-[10px] font-bold text-rose-500">Xóa</button>
             </div>
-            <div class="grid grid-cols-3 gap-1">
-              <button type="button" data-powers="3" onclick="selectPowerSeries(3)" class="powers-btn h-8 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs">3S</button>
-              <button type="button" data-powers="4" onclick="selectPowerSeries(4)" class="powers-btn h-8 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs">4S</button>
-              <button type="button" data-powers="5" onclick="selectPowerSeries(5)" class="powers-btn h-8 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs">5S</button>
-            </div>
-            <input type="number" inputmode="numeric" id="input-power-s" placeholder="VD: 5" oninput="onCustomPowerSInput()" class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900" />
+            <input
+              type="number"
+              step="0.1"
+              inputmode="decimal"
+              id="input-power-pack-volt"
+              placeholder="VD: 21"
+              oninput="this.dataset.manualVolt='1'; recalculateWhFromPackInputs();"
+              class="w-full h-10 px-2.5 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900 text-xs"
+            />
           </div>
 
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <label class="font-extrabold text-slate-700">Số hàng song song (P)</label>
-              <button type="button" onclick="clearPowerField('input-power-p')" class="text-[10px] font-bold text-rose-500">Xóa</button>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="input-power-pack-ah" class="text-[11px] font-extrabold text-slate-700">Dung lượng (Ah)</label>
+              <button type="button" onclick="clearWhPackField('input-power-pack-ah')" class="text-[10px] font-bold text-rose-500">Xóa</button>
             </div>
-            <div class="grid grid-cols-3 gap-1">
-              <button type="button" data-powerp="1" onclick="selectPowerParallel(1)" class="powerp-btn h-8 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs">1P</button>
-              <button type="button" data-powerp="2" onclick="selectPowerParallel(2)" class="powerp-btn h-8 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs">2P</button>
-              <button type="button" data-powerp="3" onclick="selectPowerParallel(3)" class="powerp-btn h-8 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs">3P</button>
+            <input
+              type="number"
+              step="0.01"
+              inputmode="decimal"
+              id="input-power-pack-ah"
+              placeholder="VD: 6"
+              oninput="this.dataset.manualAh='1'; recalculateWhFromPackInputs();"
+              class="w-full h-10 px-2.5 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900 text-xs"
+            />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="input-power-pack-amp" class="text-[11px] font-extrabold text-slate-700">Dòng xả (A)</label>
+              <button type="button" onclick="clearWhPackField('input-power-pack-amp')" class="text-[10px] font-bold text-rose-500">Xóa</button>
             </div>
-            <input type="number" inputmode="numeric" id="input-power-p" placeholder="VD: 2" oninput="onCustomPowerPInput()" class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900" />
+            <input
+              type="number"
+              step="1"
+              inputmode="numeric"
+              id="input-power-pack-amp"
+              placeholder="VD: 50"
+              oninput="this.dataset.manualAmp='1'; recalculateWhFromPackInputs();"
+              class="w-full h-10 px-2.5 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900 text-xs"
+            />
           </div>
         </div>
 
-        <div class="space-y-1.5">
-          <label class="block font-extrabold text-slate-700">Dung lượng 1 Cell (mAh)</label>
-          <input type="number" inputmode="numeric" id="input-power-mah" placeholder="VD: 2500" oninput="recalculatePower()" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900" />
-          <div id="presets-powerMah" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="applyPackVoltPreset(12.6)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 font-extrabold text-[11px] text-slate-700">12.6V</button>
+          <button type="button" onclick="applyPackVoltPreset(16.8)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 font-extrabold text-[11px] text-slate-700">16.8V</button>
+          <button type="button" onclick="applyPackVoltPreset(21)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 font-extrabold text-[11px] text-sky-800">21V</button>
+          <button type="button" onclick="applyPackVoltPreset(25.2)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 font-extrabold text-[11px] text-slate-700">25.2V</button>
+          <span class="text-slate-300 self-center">|</span>
+          <button type="button" onclick="applyPackAhPreset(2)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 font-extrabold text-[11px] text-indigo-700">2Ah</button>
+          <button type="button" onclick="applyPackAhPreset(4)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 font-extrabold text-[11px] text-indigo-700">4Ah</button>
+          <button type="button" onclick="applyPackAhPreset(5)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 font-extrabold text-[11px] text-indigo-700">5Ah</button>
+          <button type="button" onclick="applyPackAhPreset(6)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 font-extrabold text-[11px] text-indigo-700">6Ah</button>
         </div>
 
-        <div class="space-y-1.5">
-          <label class="block font-extrabold text-slate-700">Dòng xả liên tục 1 Cell (A)</label>
-          <input type="number" inputmode="numeric" id="input-power-amp" placeholder="VD: 30" oninput="recalculatePower()" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900" />
-          <div id="presets-powerAmp" class="flex flex-wrap gap-1.5"></div>
-        </div>
-
-        <div class="space-y-1.5">
+        <div class="space-y-1.5 pt-1 border-t border-slate-100">
           <label class="block font-extrabold text-slate-700">Công suất máy sử dụng (W) — để tính thời gian chạy</label>
-          <input type="number" inputmode="numeric" id="input-power-load" placeholder="VD: 600" oninput="recalculatePower()" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900" />
+          <input type="number" inputmode="numeric" id="input-power-load" placeholder="VD: 600" oninput="recalculateWhFromPackInputs()" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900" />
           <div id="presets-powerLoad" class="flex flex-wrap gap-1.5"></div>
         </div>
-       <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <div class="text-[11px] font-extrabold text-sky-950">⚡ Tính nhanh Năng lượng khối pin (Wh)</div>
-              <div id="power-wh-formula-note" class="text-[10px] font-semibold text-slate-600">Nhập trực tiếp V và Ah ghi trên vỏ pin (Wh = V × Ah)</div>
-            </div>
-            <div id="power-wh-standalone" class="text-sm sm:text-base font-black text-indigo-700 shrink-0">0 Wh</div>
-          </div>
 
-         <div class="grid grid-cols-3 gap-1.5">
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label for="input-power-pack-volt" class="text-[10px] font-extrabold text-slate-700">Điện áp (V)</label>
-                <button type="button" onclick="clearWhPackField('input-power-pack-volt')" class="text-[10px] font-bold text-rose-500">Xóa</button>
-              </div>
-              <input
-                type="number"
-                step="0.1"
-                inputmode="decimal"
-                id="input-power-pack-volt"
-                placeholder="VD: 21"
-                oninput="this.dataset.manualVolt='1'; recalculateWhFromPackInputs();"
-                class="w-full h-9 px-2 rounded-xl bg-white border border-sky-200 font-extrabold text-slate-900 text-xs"
-              />
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label for="input-power-pack-ah" class="text-[10px] font-extrabold text-slate-700">Dung lượng (Ah)</label>
-                <button type="button" onclick="clearWhPackField('input-power-pack-ah')" class="text-[10px] font-bold text-rose-500">Xóa</button>
-              </div>
-              <input
-                type="number"
-                step="0.01"
-                inputmode="decimal"
-                id="input-power-pack-ah"
-                placeholder="VD: 5.0"
-                oninput="this.dataset.manualAh='1'; recalculateWhFromPackInputs();"
-                class="w-full h-9 px-2 rounded-xl bg-white border border-sky-200 font-extrabold text-slate-900 text-xs"
-              />
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label for="input-power-pack-amp" class="text-[10px] font-extrabold text-slate-700">Dòng xả (A)</label>
-                <button type="button" onclick="clearWhPackField('input-power-pack-amp')" class="text-[10px] font-bold text-rose-500">Xóa</button>
-              </div>
-              <input
-                type="number"
-                step="1"
-                inputmode="numeric"
-                id="input-power-pack-amp"
-                placeholder="VD: 45"
-                oninput="this.dataset.manualAmp='1'; recalculateWhFromPackInputs();"
-                class="w-full h-9 px-2 rounded-xl bg-white border border-sky-200 font-extrabold text-slate-900 text-xs"
-              />
-            </div>
-          </div>
-         
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="applyPackVoltPreset(12.6)" class="px-2 py-1 rounded-lg bg-white hover:bg-sky-100 border border-sky-200 font-extrabold text-[10px] text-slate-700">12.6V</button>
-            <button type="button" onclick="applyPackVoltPreset(16.8)" class="px-2 py-1 rounded-lg bg-white hover:bg-sky-100 border border-sky-200 font-extrabold text-[10px] text-slate-700">16.8V</button>
-            <button type="button" onclick="applyPackVoltPreset(21)" class="px-2 py-1 rounded-lg bg-white hover:bg-sky-100 border border-sky-200 font-extrabold text-[10px] text-sky-800">21V</button>
-            <button type="button" onclick="applyPackVoltPreset(25.2)" class="px-2 py-1 rounded-lg bg-white hover:bg-sky-100 border border-sky-200 font-extrabold text-[10px] text-slate-700">25.2V</button>
-            <span class="text-slate-300 self-center">|</span>
-            <button type="button" onclick="applyPackAhPreset(2)" class="px-2 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-indigo-200 font-extrabold text-[10px] text-indigo-700">2Ah</button>
-            <button type="button" onclick="applyPackAhPreset(4)" class="px-2 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-indigo-200 font-extrabold text-[10px] text-indigo-700">4Ah</button>
-            <button type="button" onclick="applyPackAhPreset(5)" class="px-2 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-indigo-200 font-extrabold text-[10px] text-indigo-700">5Ah</button>
-            <button type="button" onclick="applyPackAhPreset(6)" class="px-2 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-indigo-200 font-extrabold text-[10px] text-indigo-700">6Ah</button>
-          </div>
+        <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold text-sky-950">⚡ Công thức năng lượng:</span>
+          <span id="power-wh-formula-note" class="text-[11px] font-bold text-slate-700">Wh = Điện áp (V) × Dung lượng (Ah)</span>
         </div>
       </section>
 
@@ -6096,6 +6055,12 @@
 
       const totalWh = Math.round(maxVolt * totalAh);
       const maxWatt = Math.round(maxVolt * totalAmp);
+      const sumEl = document.getElementById('power-pack-summary');
+      if (sumEl) {
+        sumEl.textContent = (maxVolt > 0 || totalAh > 0 || totalAmp > 0)
+          ? `${maxVolt}V • ${totalAh}Ah • ${totalAmp}A`
+          : 'Khối pin • Chưa nhập số';
+      }
 
       const whBoxEl = document.getElementById('power-wh-standalone');
       const whFormulaEl = document.getElementById('power-wh-formula-note');
@@ -6148,77 +6113,7 @@
     }
     
     function recalculatePower() {
-      const s = powerSeriesS || 0;
-      const p = powerParallelP || 0;
-      const mah = parseFloat(document.getElementById('input-power-mah')?.value) || 0;
-      const ampPerCell = parseFloat(document.getElementById('input-power-amp')?.value) || 0;
-      const loadW = parseFloat(document.getElementById('input-power-load')?.value) || 0;
-
-      const totalCells = s * p;
-      const nominalVolt = +(s * 3.6).toFixed(1);
-      const maxVolt = +(s * 4.2).toFixed(1);
-      const totalAh = +((mah * p) / 1000).toFixed(2);
-      const totalWh = Math.round(nominalVolt * totalAh);
-      const whBoxEl = document.getElementById('power-wh-standalone');
-      const whFormulaEl = document.getElementById('power-wh-formula-note');
-      if (whBoxEl) whBoxEl.textContent = `${totalWh.toLocaleString('vi-VN')} Wh`;
-      if (whFormulaEl) whFormulaEl.textContent = `${nominalVolt}V × ${totalAh}Ah = ${totalWh} Wh`;
-      const totalAmp = Math.round(ampPerCell * p);
-      const maxWatt = Math.round(nominalVolt * totalAmp);
-
-      const sumEl = document.getElementById('power-pack-summary');
-      const stEl = document.getElementById('power-status-badge');
-      const maxWEl = document.getElementById('power-max-watt');
-      const maxAEl = document.getElementById('power-max-amp');
-      const voltEl = document.getElementById('power-voltage-val');
-      const capEl = document.getElementById('power-capacity-val');
-      const runEl = document.getElementById('power-runtime-val');
-
-      if (sumEl) sumEl.textContent = `${s}S • ${p}P (${totalCells} Cell)`;
-      if (maxWEl) maxWEl.textContent = `${maxWatt.toLocaleString('vi-VN')} W`;
-      if (maxAEl) maxAEl.textContent = `Dòng xả: ${totalAmp} A`;
-      if (voltEl) voltEl.textContent = s > 0 ? `${nominalVolt}V (Đầy ${maxVolt}V)` : '0 V';
-      if (capEl) capEl.textContent = `${totalAh}Ah • ${totalWh}Wh`;
-
-      if (stEl) {
-        if (maxWatt >= 1000) stEl.textContent = '🔥 Siêu khỏe (Tải nặng)';
-        else if (maxWatt >= 500) stEl.textContent = '⚡ Khỏe (Khoan/Cắt)';
-        else if (maxWatt > 0) stEl.textContent = '✓ Phù hợp bắt vít';
-        else stEl.textContent = 'Chờ nhập số liệu';
-      }
-
-      if (runEl) {
-        if (totalWh > 0 && loadW > 0) {
-          const mins = Math.round((totalWh * 0.85 / loadW) * 60);
-          runEl.textContent = mins >= 60 ? `~${Math.floor(mins / 60)} giờ ${mins % 60} phút` : `~${mins} phút chạy liên tục`;
-        } else {
-          runEl.textContent = '--';
-        }
-        const voltInp = document.getElementById('input-power-pack-volt');
-      const ahInp = document.getElementById('input-power-pack-ah');
-      if (voltInp && !voltInp.dataset.manualVolt) voltInp.value = s > 0 ? +(s * 4.2).toFixed(1) : '';
-      if (ahInp && !ahInp.dataset.manualAh) ahInp.value = (mah > 0 && p > 0) ? +((mah * p) / 1000).toFixed(2) : '';
-      const ampInp = document.getElementById('input-power-pack-amp');
-      if (ampInp && !ampInp.dataset.manualAmp) ampInp.value = (ampPerCell > 0 && p > 0) ? Math.round(ampPerCell * p) : '';
-        recalculateWhFromPackInputs();
-      }
-
-      const ampPct = Math.min(100, Math.round((totalAmp / 90) * 100));
-      const whPct = Math.min(100, Math.round((totalWh / 250) * 100));
-      const barAmpLbl = document.getElementById('power-bar-amp-label');
-      const barAmpFill = document.getElementById('power-bar-amp-fill');
-      const barWhLbl = document.getElementById('power-bar-wh-label');
-      const barWhFill = document.getElementById('power-bar-wh-fill');
-      if (barAmpLbl) barAmpLbl.textContent = `${totalAmp}A / 90A`;
-      if (barAmpFill) barAmpFill.style.width = `${ampPct}%`;
-      if (barWhLbl) barWhLbl.textContent = `${totalWh}Wh / 250Wh`;
-      if (barWhFill) barWhFill.style.width = `${whPct}%`;
-
-      const chargeAhInp = document.getElementById('input-charge-ah');
-      if (chargeAhInp && !chargeAhInp.dataset.manualEdited && totalAh > 0) {
-        chargeAhInp.value = totalAh;
-        recalculateChargingTime();
-      }
+      recalculateWhFromPackInputs();
     }
 
     function selectChargerAmp(amp) {
