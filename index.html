@@ -7327,18 +7327,19 @@ async function handleAiChatSubmit(e) {
           contents: [{ role: 'user', parts: [{ text: q }] }],
           generationConfig: { temperature: 0.4,
             maxOutputTokens: 700,
-            thinkingConfig: { thinkingLevel: 'minimal' }}
+            thinkingConfig: { thinkingBudget: 0 }
+            }
         });
 
         const targets = proxyUrl
           ? [{ url: proxyUrl, headers: { 'Content-Type': 'application/json' } }]
           : [
               {
-                url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+                url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
                 headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
               },
               {
-                url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`,
+                url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
                 headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
               }
             ];
@@ -7597,7 +7598,7 @@ async function handleAiChatSubmit(e) {
             generationConfig: {
               temperature: 0.5,
               maxOutputTokens: 900,
-              thinkingConfig: { thinkingLevel: 'minimal' }
+              thinkingConfig: { thinkingBudget: 0 }
             }
           });
 
@@ -7605,11 +7606,11 @@ async function handleAiChatSubmit(e) {
             ? [{ url: proxyUrl, headers: { 'Content-Type': 'application/json' } }]
             : [
                 {
-                  url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+                  url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
                   headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
                 },
                 {
-                  url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`,
+                  url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
                   headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
                 }
               ];
@@ -7626,7 +7627,9 @@ async function handleAiChatSubmit(e) {
                 const loadEl = document.getElementById(loadingId);
                 if (loadEl) loadEl.remove();
 
-                const htmlReply = escapeHtmlSafe(cleanReply)
+               const htmlReply = escapeHtmlSafe(cleanReply)
+                  .replace(/^#{1,6}\s*(.+)$/gm, '<strong class="text-indigo-700">$1</strong>')
+                  .replace(/^\*\s+/gm, '• ')
                   .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
                   .replace(/\n/g, '<br/>');
 
