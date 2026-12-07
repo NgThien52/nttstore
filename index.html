@@ -7269,22 +7269,90 @@
       handleAiChatSubmit(new Event('submit'));
     }
 
-    function handleAiChatSubmit(e) {
+  async function handleAiChatSubmit(e) {
       if (e) e.preventDefault();
       const inp = document.getElementById('ai-chat-input');
+      const submitBtn = document.getElementById('ai-chat-submit-btn');
       const msgBox = document.getElementById('ai-chat-messages');
       const q = (inp?.value || '').trim();
       if (!q || !msgBox) return;
       inp.value = '';
 
       msgBox.innerHTML += `<div class="ml-8 p-3 rounded-2xl bg-sky-600 text-white font-semibold leading-relaxed">${escapeHtmlSafe(q)}</div>`;
+      msgBox.scrollTop = msgBox.scrollHeight;
 
+      const apiKey = (storeInfo.geminiApiKey || '').trim();
+      const proxyUrl = (storeInfo.geminiProxyUrl || '').trim();
+
+      if (apiKey || proxyUrl) {
+        const loadingId = 'ai-loading-' + Date.now();
+        msgBox.innerHTML += `<div id="${loadingId}" class="mr-6 p-3 rounded-2xl bg-white border border-slate-200 text-slate-500 font-bold italic">⏳ Trợ lý AI đang kiểm tra bảng giá & thông số...</div>`;
+        msgBox.scrollTop = msgBox.scrollHeight;
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+          const priceSummary = (storePriceList || [])
+            .map((p) => `- Pin ${p.group} ${p.cells} [${p.tier}]: ${p.capacity}, xả ${p.discharge}, giá ${formatVND(p.price)} (${p.note || ''})`)
+            .join('\n');
+          const prodSummary = (storeProducts || [])
+            .map((p) => `- ${p.name}: ${formatVND(p.price)} (${p.note || ''})`)
+            .join('\n');
+          const cellSummary = (storeCellLibrary || [])
+            .map((c) => `- ${c.name} (${c.size}): ${c.capacityMah}mAh, xả liên tục ${c.dischargeContA}A, nội trở ${c.irText || ''} (${c.shopNote || ''})`)
+            .join('\n');
+
+          const systemInstruction = [
+            `Bạn là nhân viên tư vấn kỹ thuật pin máy công cụ chuyên nghiệp, thân thiện của cửa hàng "${storeInfo.name || 'NTT Store'}".`,
+            `Thông tin shop: Hotline/Zalo ${storeInfo.phone || ''}, Địa chỉ: ${storeInfo.address || ''}, Giờ làm việc: ${storeInfo.hours || ''}.`,
+            storeInfo.geminiCustomPrompt ? `Quy tắc riêng của shop: ${storeInfo.geminiCustomPrompt}` : '',
+            `Bảng giá pin hiện có:\n${priceSummary || 'Đang cập nhật'}`,
+            `Sản phẩm/phụ kiện khác:\n${prodSummary || 'Đang cập nhật'}`,
+            `Thư viện cell pin tại shop:\n${cellSummary || 'Đang cập nhật'}`,
+            `Hãy trả lời ngắn gọn, rõ ràng, dễ hiểu bằng tiếng Việt, xưng "em" và gọi khách là "anh/chị". Chỉ báo đúng giá có trong danh sách trên; nếu khách hỏi cấu hình lạ chưa có sẵn thì gợi ý nhắn Zalo ${storeInfo.phone || ''} để thợ báo giá chi tiết.`
+          ].filter(Boolean).join('\n\n');
+
+          const endpoint = proxyUrl
+            ? proxyUrl
+            : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents: [{ role: 'user', parts: [{ text: q }] }],
+              generationConfig: { temperature: 0.5, maxOutputTokens: 600 }
+            })
+          });
+
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          const loadEl = document.getElementById(loadingId);
+          if (loadEl) loadEl.remove();
+
+          if (rawText) {
+            const formattedHtml = escapeHtmlSafe(rawText)
+              .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+              .replace(/\n/g, '<br/>');
+            msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-slate-200 text-slate-800 leading-relaxed shadow-2xs">${formattedHtml}</div>`;
+            msgBox.scrollTop = msgBox.scrollHeight;
+            return;
+          }
+        } catch (err) {
+          const loadEl = document.getElementById(loadingId);
+          if (loadEl) loadEl.remove();
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      }
+
+      // Bộ não dự phòng tại chỗ nếu chưa nhập Key hoặc mất mạng
       const qLow = normalizeVietnameseText(q);
       let reply = '';
       if (qLow.includes('mai') || qLow.includes('cat')) {
-        reply = 'Máy mài góc / cắt sắt ăn dòng rất lớn, anh/chị nên chọn khối <strong>21V 10 Cell (Plus 5.0Ah - 460k hoặc Premium 6.0Ah - 580k)</strong> hoặc <strong>15 Cell (650k)</strong> để xả khỏe 60A–75A không bị ngắt tải nhé!';
+        reply = 'Máy mài góc / cắt sắt ăn dòng rất lớn, anh/chị nên chọn khối <strong>21V 10 Cell (Plus hoặc Premium)</strong> hoặc <strong>15 Cell</strong> để xả khỏe 60A–75A không bị ngắt tải nhé!';
       } else if (qLow.includes('bulong') || qLow.includes('khoan')) {
-        reply = 'Với máy khoan tường / bắn bulong, gói <strong>21V 5 Cell Plus (270k)</strong> gọn nhẹ hoặc <strong>21V 10 Cell Standard/Plus (380k – 460k)</strong> dùng cả ngày rất bền ạ.';
+        reply = 'Với máy khoan tường / bắn bulong, gói <strong>21V 5 Cell Plus</strong> gọn nhẹ hoặc <strong>21V 10 Cell</strong> dùng cả ngày rất bền ạ.';
       } else if (qLow.includes('bao hanh') || qLow.includes('giao')) {
         reply = `Tất cả pin đóng tại <strong>${escapeHtmlSafe(storeInfo.name || 'NTT Store')}</strong> đều dùng cell mới chính hãng đo nội trở chuẩn và <strong>bảo hành 06 tháng</strong>. Ship COD toàn quốc kiểm tra hàng trước khi thanh toán ạ!`;
       } else {
