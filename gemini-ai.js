@@ -94,35 +94,6 @@
     return { ok: false, reason: lastErrorMsg || 'API_ERROR' };
   }
 
-  function buildLocalFallbackReply(q) {
-    const info = typeof storeInfo !== 'undefined' ? storeInfo : {};
-    const prices = typeof storePriceList !== 'undefined' && Array.isArray(storePriceList) ? storePriceList : [];
-    const fmt = typeof formatVND === 'function'
-      ? formatVND
-      : function (n) { return Math.round(Number(n) || 0).toLocaleString('vi-VN') + ' đ'; };
-    const esc = typeof escapeHtmlSafe === 'function'
-      ? escapeHtmlSafe
-      : function (s) { return String(s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
-    const norm = typeof normalizeVietnameseText === 'function'
-      ? normalizeVietnameseText
-      : function (s) { return String(s || '').toLowerCase(); };
-
-    const qLow = norm(q);
-    if (qLow.includes('mai') || qLow.includes('cat')) {
-      return 'Máy mài góc / cắt sắt ăn dòng rất lớn, anh/chị nên chọn khối <strong>21V 10 Cell (Plus hoặc Premium)</strong> hoặc <strong>15 Cell</strong> để xả khỏe 60A–75A không bị ngắt tải nhé!';
-    }
-    if (qLow.includes('bulong') || qLow.includes('khoan')) {
-      return 'Với máy khoan tường / bắn bulong, gói <strong>21V 5 Cell Plus</strong> gọn nhẹ hoặc <strong>21V 10 Cell</strong> dùng cả ngày rất bền ạ.';
-    }
-    if (qLow.includes('bao hanh') || qLow.includes('giao')) {
-      return 'Tất cả pin đóng tại <strong>' + esc(info.name || 'NTT Store') + '</strong> đều dùng cell mới chính hãng đo nội trở chuẩn và <strong>bảo hành 06 tháng</strong>. Ship COD toàn quốc kiểm tra hàng trước khi thanh toán ạ!';
-    }
-    const samplePrices = prices.slice(0, 4).map(function (p) {
-      return '• ' + esc(p.group) + ' ' + esc(p.cells) + ' (' + esc(p.tier) + ' - ' + esc(p.capacity) + '): ' + fmt(p.price);
-    }).join('<br/>');
-    return 'Dạ shop đang có sẵn các cấu hình pin phổ biến:<br/>' + samplePrices + '<br/>Anh/chị có thể bấm vào mục <strong>Pin</strong> bên dưới hoặc nhắn Zalo <strong>' + esc(info.phone || '0900.000.000') + '</strong> để thợ tư vấn chi tiết hơn ạ!';
-  }
-
   function installGeminiOverride() {
     if (typeof window.handleAiChatSubmit !== 'function') return;
     if (window.handleAiChatSubmit.__geminiWrappedV2) return;
@@ -143,7 +114,11 @@
       const info = typeof storeInfo !== 'undefined' ? storeInfo : {};
       const hasRemote = Boolean(String(info.geminiApiKey || '').trim() || String(info.geminiProxyUrl || '').trim());
       if (!hasRemote) {
-        return fallbackSubmit.call(this, e);
+        inp.value = '';
+        msgBox.innerHTML += '<div class="ml-8 p-3 rounded-2xl bg-sky-600 text-white font-semibold leading-relaxed">' + esc(q) + '</div>';
+        msgBox.innerHTML += '<div class="mr-6 p-3 rounded-2xl bg-white border border-amber-200 text-amber-700 font-bold leading-relaxed shadow-2xs">⚠️ Chưa nhập Gemini API Key! Vui lòng vào mục <strong>Cài đặt AI</strong> ở Trang chủ Shop để dán khóa API trước nhé.</div>';
+        msgBox.scrollTop = msgBox.scrollHeight;
+        return;
       }
 
       inp.value = '';
@@ -169,8 +144,8 @@
 
       const warnTag = result.reason && result.reason !== 'NO_KEY'
         ? '<div class="mt-2 pt-1.5 border-t border-slate-200/70 text-[10px] text-amber-600 font-bold">⚠️ Lỗi API Key: ' + esc(result.reason) + '</div>'
-        : '';
-      msgBox.innerHTML += '<div class="mr-6 p-3 rounded-2xl bg-white border border-slate-200 text-slate-800 leading-relaxed shadow-2xs">' + buildLocalFallbackReply(q) + warnTag + '</div>';
+      const warnReason = result.reason ? esc(result.reason) : 'Không nhận được phản hồi từ Gemini AI';
+      msgBox.innerHTML += '<div class="mr-6 p-3 rounded-2xl bg-white border border-rose-200 text-rose-600 font-bold leading-relaxed shadow-2xs">⚠️ Trợ lý AI chưa trả lời được: ' + warnReason + '</div>';
       msgBox.scrollTop = msgBox.scrollHeight;
     };
 
