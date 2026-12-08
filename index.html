@@ -1568,7 +1568,7 @@
         </div>
       </section>
 
-      <div id="cell-lib-grid" class="space-y-2.5"></div>
+ <div id="cell-lib-grid" class="grid grid-cols-2 gap-2.5"></div>
     </div>
   </main>
 
@@ -6956,21 +6956,31 @@
       return list;
     }
 
-    function renderCellLibraryVisual(cell, heightPx = 112) {
+  function renderCellLibraryVisual(cell, isSquareCard = false) {
+      const sizeTag = `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-slate-900/90 text-white font-black text-[9px] tracking-wide">${escapeHtmlSafe(cell.size || '18650')}</span>`;
+      const specTag = `<span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/65 text-amber-300 font-extrabold text-[9px]">${escapeHtmlSafe(cell.capacityMah || 0)}mAh • ${escapeHtmlSafe(cell.dischargeContA || 0)}A</span>`;
+
       if (cell.image && String(cell.image).trim()) {
-        return `<div class="w-full rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden p-1.5" style="height:${heightPx}px;"><img src="${escapeHtmlSafe(cell.image)}" alt="" class="max-h-full max-w-full object-contain rounded-lg" /></div>`;
+        return `
+          <div class="relative w-full ${isSquareCard ? 'aspect-square' : 'h-32'} rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden">
+            <img src="${escapeHtmlSafe(cell.image)}" alt="${escapeHtmlSafe(cell.shortName || cell.name)}" class="w-full h-full object-cover" />
+            ${isSquareCard ? sizeTag + specTag : ''}
+          </div>
+        `;
       }
+
       const wrapColor = cell.wrapColor || '#0d9488';
       return `
-        <div class="w-full rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center p-2" style="height:${heightPx}px;">
-          <div class="relative h-16 w-44 max-w-full rounded-xl px-3 flex items-center justify-between text-white shadow-sm" style="background:linear-gradient(135deg, ${escapeHtmlSafe(wrapColor)} 0%, #0f172a 145%);">
-            <div class="min-w-0">
-              <div class="text-xs font-black truncate">${escapeHtmlSafe(cell.shortName || cell.name)}</div>
-              <div class="text-[10px] font-bold opacity-95">${escapeHtmlSafe(cell.capacityMah || 0)}mAh • ${escapeHtmlSafe(cell.dischargeContA || 0)}A</div>
-              <div class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-black/30 text-[9px] font-extrabold">${escapeHtmlSafe(cell.size || '18650')}</div>
+        <div class="relative w-full ${isSquareCard ? 'aspect-square p-2.5' : 'h-32 p-3'} rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden">
+          ${isSquareCard ? sizeTag : ''}
+          <div class="relative w-full ${isSquareCard ? 'h-14 px-2.5' : 'h-16 max-w-[190px] px-3'} rounded-xl flex items-center justify-between text-white shadow-sm" style="background:linear-gradient(135deg, ${escapeHtmlSafe(wrapColor)} 0%, #0f172a 145%);">
+            <div class="min-w-0 pr-1">
+              <div class="text-[11px] font-black truncate">${escapeHtmlSafe(cell.shortName || cell.name)}</div>
+              <div class="text-[9px] font-bold opacity-95 truncate">${escapeHtmlSafe(cell.capacityMah || 0)}mAh • ${escapeHtmlSafe(cell.dischargeContA || 0)}A</div>
             </div>
-            <span class="w-2 h-6 rounded-r bg-slate-200 text-slate-900 text-[9px] font-black flex items-center justify-center">+</span>
+            <span class="w-1.5 h-5 rounded-r bg-slate-200 text-slate-900 text-[8px] font-black flex items-center justify-center shrink-0">+</span>
           </div>
+          ${isSquareCard ? `<span class="absolute bottom-1.5 right-1.5 text-[9px] font-bold text-slate-400">Chạm xem chi tiết</span>` : ''}
         </div>
       `;
     }
@@ -7045,6 +7055,52 @@
       renderCellLibraryCards();
     }
 
+    function renderCellLibraryCards() {
+      const grid = document.getElementById('cell-lib-grid');
+      const badge = document.getElementById('cell-lib-count-badge');
+      if (!grid) return;
+
+      grid.className = 'grid grid-cols-2 gap-2.5';
+      const list = getFilteredCellLibrary();
+      if (badge) badge.textContent = `${list.length}/${storeCellLibrary.length} mẫu`;
+
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="col-span-2 rounded-2xl bg-white/95 p-6 text-center text-xs font-bold text-slate-400 border border-slate-200">Không tìm thấy cell pin phù hợp bộ lọc.</div>';
+        return;
+      }
+
+      const hideEdits = isCustomerPreviewActive || isQuickEditLocked;
+      grid.innerHTML = list
+        .map((c) => {
+          const isCmp = cellCompareIds.includes(c.id);
+          return `
+          <article class="bg-white/95 rounded-2xl p-2.5 border ${isCmp ? 'border-sky-500 ring-2 ring-sky-200' : 'border-slate-200/90'} modern-card-shadow flex flex-col justify-between gap-2 transition">
+            <div onclick="openCellDetailModal('${c.id}')" class="cursor-pointer group space-y-1.5">
+              ${renderCellLibraryVisual(c, true)}
+              <div class="pt-0.5">
+                <div class="text-[10px] font-extrabold text-sky-700 truncate">${escapeHtmlSafe(c.brand || '')}</div>
+                <h3 class="text-xs font-black text-slate-900 line-clamp-2 leading-snug group-hover:text-sky-700 transition">${escapeHtmlSafe(c.name)}</h3>
+              </div>
+            </div>
+
+            <div class="space-y-1 pt-0.5">
+              <button type="button" onclick="toggleCellCompareId('${c.id}')" class="w-full h-7 rounded-xl ${isCmp ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 hover:bg-sky-50 text-slate-800'} font-extrabold text-[10px] transition">
+                ${isCmp ? '✓ Đang so sánh' : '⚖️ So sánh'}
+              </button>
+              ${
+                !hideEdits
+                  ? `<div class="grid grid-cols-2 gap-1">
+                       <button type="button" onclick="openCellFormModal('${c.id}')" class="h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-[10px]">Sửa</button>
+                       <button type="button" onclick="deleteCellItem('${c.id}')" class="h-7 rounded-lg bg-rose-50 text-rose-600 font-bold text-[10px]">Xóa</button>
+                     </div>`
+                  : ''
+              }
+            </div>
+          </article>
+        `;
+        })
+        .join('');
+    }
     function renderCellLibraryCards() {
       const grid = document.getElementById('cell-lib-grid');
       const badge = document.getElementById('cell-lib-count-badge');
@@ -7137,7 +7193,7 @@
       const c = storeCellLibrary.find((item) => item.id === id);
       if (!c) return;
       const html = `
-        ${renderCellLibraryVisual(c, 130)}
+        ${renderCellLibraryVisual(c, false)}
         <div class="space-y-1.5 pt-1">
           <div class="text-[11px] font-extrabold text-sky-700">${escapeHtmlSafe(c.brand)} • Size ${escapeHtmlSafe(c.size)}</div>
           <h4 class="text-sm font-black text-slate-900">${escapeHtmlSafe(c.name)}</h4>
@@ -7182,8 +7238,8 @@
       const c2 = items[1];
       const html = `
         <div class="grid grid-cols-2 gap-2">
-          <div>${renderCellLibraryVisual(c1, 88)}<div class="text-center font-black mt-1">${escapeHtmlSafe(c1.shortName || c1.name)}</div></div>
-          <div>${renderCellLibraryVisual(c2, 88)}<div class="text-center font-black mt-1">${escapeHtmlSafe(c2.shortName || c2.name)}</div></div>
+          <div>${renderCellLibraryVisual(c1, false)}<div class="text-center font-black mt-1">${escapeHtmlSafe(c1.shortName || c1.name)}</div></div>
+          <div>${renderCellLibraryVisual(c2, false)}<div class="text-center font-black mt-1">${escapeHtmlSafe(c2.shortName || c2.name)}</div></div>
         </div>
         <div class="rounded-xl border border-slate-200 overflow-hidden">
           <div class="grid grid-cols-3 px-2.5 py-2 border-b border-slate-100 font-bold"><span class="text-slate-500">Hãng / Size</span><span>${escapeHtmlSafe(c1.brand + ' • ' + c1.size)}</span><span>${escapeHtmlSafe(c2.brand + ' • ' + c2.size)}</span></div>
