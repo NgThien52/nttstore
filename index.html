@@ -8248,7 +8248,7 @@ async function handleAiChatSubmit(e) {
       const MAX_DAILY_AI_QUOTA = 10;
       const QUOTA_STORAGE_KEY = 'ntt_vip_ai_quota_v1';
       const LIVE_CHAT_KEY = 'ntt_vip_live_chats_v1';
-      const FIREBASE_CHATS_URL = 'https://ntt-store-sync-default-rtdb.asia-southeast1.firebasedatabase.app/ntt_store_live_chats.json';
+    const FIREBASE_CHATS_BASE = 'https://ntt-store-sync-default-rtdb.asia-southeast1.firebasedatabase.app/ntt_store_live_chats';
       let activeShopChatPhone = '';
       let lastKnownUnreadTotal = -1;
       let isSyncingChats = false;
@@ -8318,42 +8318,47 @@ async function handleAiChatSubmit(e) {
         try { return JSON.parse(localStorage.getItem(LIVE_CHAT_KEY) || '{}') || {}; } catch (e) { return {}; }
       }
 
-      async function pushChatsToFirebase(chatsObj) {
+      async function pushSingleChatToFirebase(phone, chatObj) {
+        if (!phone || !chatObj) return;
         try {
-          await fetch(FIREBASE_CHATS_URL, {
+          await fetch(FIREBASE_CHATS_BASE + '/' + encodeURIComponent(phone) + '.json', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(chatsObj)
+            body: JSON.stringify(chatObj)
           });
         } catch (e) {}
       }
 
-      function writeAllChats(chatsObj, skipCloud) {
+      function writeAllChats(chatsObj, targetPhoneToPush) {
         try { localStorage.setItem(LIVE_CHAT_KEY, JSON.stringify(chatsObj)); } catch (e) {}
         updateShopInboxBadge();
-        if (!skipCloud) pushChatsToFirebase(chatsObj);
+        if (targetPhoneToPush && chatsObj[targetPhoneToPush]) {
+          pushSingleChatToFirebase(targetPhoneToPush, chatsObj[targetPhoneToPush]);
+        }
       }
 
-      function appendChatMessage(phone, name, sender, text) {
+      function appendChatMessage(phone, name, sender, text, extraFields) {
         if (!phone || !text) return;
         const chats = readAllChats();
         if (!chats[phone]) {
           chats[phone] = { phone: phone, name: name || 'Khách VIP', unread: 0, updatedAt: Date.now(), messages: [] };
         }
         if (name && name !== 'Khách VIP') chats[phone].name = name;
-        chats[phone].messages.push({
+        const msgObj = Object.assign({
+          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           sender: sender,
           text: String(text),
           time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-        });
-        if (chats[phone].messages.length > 60) {
-          chats[phone].messages = chats[phone].messages.slice(-60);
+        }, extraFields || {});
+        chats[phone].messages.push(msgObj);
+        if (chats[phone].messages.length > 80) {
+          chats[phone].messages = chats[phone].messages.slice(-80);
         }
         chats[phone].updatedAt = Date.now();
         if (sender === 'customer') {
           chats[phone].unread = (Number(chats[phone].unread) || 0) + 1;
         }
-        writeAllChats(chats, false);
+        writeAllChats(chats, phone);
       }
 
       function playSoftNotifyBeep() {
@@ -8378,7 +8383,7 @@ async function handleAiChatSubmit(e) {
         if (isSyncingChats) return;
         isSyncingChats = true;
         try {
-          const res = await fetch(FIREBASE_CHATS_URL + '?t=' + Date.now());
+          const res = await fetch(FIREBASE_CHATS_BASE + '.json?t=' + Date.now());
           if (!res.ok) return;
           const remote = await res.json();
           if (!remote || typeof remote !== 'object') return;
@@ -8587,7 +8592,7 @@ async function handleAiChatSubmit(e) {
         if (!chat) return;
         if (chat.unread > 0) {
           chat.unread = 0;
-          writeAllChats(chats, false);
+          writeAllChats(chats, phone);
         }
 
         const listView = document.getElementById('shop-inbox-list-view');
@@ -8664,13 +8669,13 @@ async function handleAiChatSubmit(e) {
               });
               markHandoffNotifiedToday();
             }
-            writeAllChats(chats, false);
+           writeAllChats(chats, vip.phone);
             renderCustomerFullThread();
             updateAiQuotaBadgeUI();
             return;
           }
 
-          writeAllChats(chats, false);
+          writeAllChats(chats, vip.phone);
           incrementVipQuotaUsed();
           const beforeCount = msgBox.children.length;
           await origSubmit.apply(this, arguments);
