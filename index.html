@@ -2042,10 +2042,14 @@
             <span id="edit-product-img-empty" class="text-[10px] font-bold text-slate-400 text-center px-1">Chưa có ảnh</span>
           </div>
           <div class="flex-1 space-y-1.5">
-            <label class="w-full h-9 px-3 rounded-xl btn-primary-gradient active:scale-95 font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition">
-              <span>Chọn ảnh từ máy</span>
-              <input type="file" id="upload-product-img" accept="image/*" onchange="handleProductImageUpload(this)" class="hidden" />
-            </label>
+           <button
+              type="button"
+              onclick="const inp = document.getElementById('upload-product-img'); if (inp) { inp.value=''; inp.click(); }"
+              class="w-full h-9 px-3 rounded-xl btn-primary-gradient active:scale-95 font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
+            >
+              <span>📷 Chọn ảnh từ máy</span>
+            </button>
+            <input type="file" id="upload-product-img" accept="image/*" onchange="handleProductImageUpload(this)" class="sr-only" />
             <input
               type="text"
               id="edit-product-img-url"
@@ -3399,12 +3403,14 @@
     }
 
     function compressImageFileToDataUrl(file, maxSide, quality, callback) {
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        const img = new Image();
-        img.onload = function () {
-          let w = img.width;
-          let h = img.height;
+      if (!file) return;
+      showToast('⏳ Đang xử lý ảnh...');
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = function () {
+        try {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
           if (w > maxSide || h > maxSide) {
             if (w >= h) {
               h = Math.round((h * maxSide) / w);
@@ -3414,6 +3420,26 @@
               h = maxSide;
             }
           }
+          const cvs = document.createElement('canvas');
+          cvs.width = w;
+          cvs.height = h;
+          const ctx = cvs.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = cvs.toDataURL('image/jpeg', quality);
+          URL.revokeObjectURL(objectUrl);
+          callback(dataUrl);
+          showToast('✓ Đã chọn ảnh xong!');
+        } catch (err) {
+          URL.revokeObjectURL(objectUrl);
+          showToast('⚠️ Không nén được ảnh này, hãy thử ảnh khác!');
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(objectUrl);
+        showToast('⚠️ Điện thoại không đọc được định dạng ảnh này!');
+      };
+      img.src = objectUrl;
+    }
           const cvs = document.createElement('canvas');
           cvs.width = w;
           cvs.height = h;
