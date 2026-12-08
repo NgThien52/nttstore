@@ -7503,31 +7503,28 @@ async function handleAiChatSubmit(e) {
           .map((p) => `- ${p.name || ''}: ${formatVND(p.price)}${p.note ? ' (' + p.note + ')' : ''}`)
           .join('\n');
 
-        const cellText = (storeCellLibrary || [])
-          .map((c) => `- ${c.name || c.shortName || ''} (${c.size || ''}): ${c.capacityMah || 0}mAh, xả liên tục ${c.dischargeContA || 0}A, nội trở ${c.irText || '--'}${c.shopNote ? ' (' + c.shopNote + ')' : ''}`)
+       const cellText = (storeCellLibrary || [])
+          .map((c) => `- ${c.name || c.shortName || ''} (${c.size || ''}): ${c.capacityMah || 0}mAh, xả liên tục ${c.dischargeContA || 0}A, nội trở ${c.irText || '--'}`)
           .join('\n');
 
-        const nowTimeText = new Date().toLocaleString('vi-VN', {
-          weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
-        });
         const systemInstruction = [
           `Thời gian hiện tại: ${nowTimeText}.`,
           `Bạn là nhân viên tư vấn kỹ thuật pin máy công cụ chuyên nghiệp, thân thiện của cửa hàng "${storeInfo.name || 'NTT Store'}".`,
           `Thông tin cửa hàng: Hotline/Zalo ${storeInfo.phone || ''}, Địa chỉ: ${storeInfo.address || ''}, Giờ làm việc: ${storeInfo.hours || ''}.`,
           storeInfo.geminiCustomPrompt ? `Quy tắc riêng của shop: ${storeInfo.geminiCustomPrompt}` : '',
-          `Bảng giá pin hiện có:\n${priceText || 'Đang cập nhật'}`,
-          `Sản phẩm/phụ kiện:\n${prodText || 'Đang cập nhật'}`,
-          `Thư viện cell pin:\n${cellText || 'Đang cập nhật'}`,
-          `Trả lời súc tích, trọn vẹn ý bằng tiếng Việt, xưng "em" và gọi khách là "anh/chị", không cần lặp lại chữ ký địa chỉ/giờ làm việc ở cuối mỗi tin nhắn trừ khi khách hỏi. Chỉ báo đúng giá có trong danh sách; nếu cấu hình chưa có thì gợi ý nhắn Zalo ${storeInfo.phone || ''} để thợ báo chi tiết.`
+          `DANH MỤC HÀNG SHOP ĐANG BÁN & BÁO GIÁ (CHỈ ĐƯỢC TƯ VẤN VÀ BÁO GIÁ CÁC MỤC NÀY):\n1. Bảng giá khối pin:\n${priceText || 'Đang cập nhật'}\n2. Sản phẩm/phụ kiện:\n${prodText || 'Đang cập nhật'}`,
+          `TÀI LIỆU TRA CỨU THÔNG SỐ CELL THAM KHẢO (KHÔNG PHẢI DANH SÁCH HÀNG BÁN SẴN):\n${cellText || 'Đang cập nhật'}`,
+          `QUY TẮC BẮT BUỘC:\n1. Tuyệt đối KHÔNG nhận là shop có bán sẵn hay tự bịa giá cho các mã cell chỉ nằm trong "Tài liệu tra cứu" (ví dụ Molicel, Highstar 1500, Ampace...) nếu mã đó KHÔNG có trong "Bảng giá khối pin" hoặc "Sản phẩm/phụ kiện".\n2. Nếu khách hỏi mã cell hoặc cấu hình không có trong bảng giá (như Molicel, Highstar 1500...), hãy trả lời rõ: "Hiện bên em chuyên đóng sẵn các cấu hình trong bảng giá; các mã cell đặc biệt khác anh/chị nhắn Zalo ${storeInfo.phone || ''} để thợ kiểm tra kho và báo giá riêng ạ!" và gợi ý cấu hình tương đương đang có trong bảng giá.\n3. Trả lời súc tích, ngắn gọn, luôn kết thúc trọn vẹn câu (không để lửng câu), xưng "em" và gọi khách là "anh/chị".`
         ].filter(Boolean).join('\n\n');
 
         const reqBody = JSON.stringify({
           systemInstruction: { parts: [{ text: systemInstruction }] },
           contents: [{ role: 'user', parts: [{ text: q }] }],
-          generationConfig: { temperature: 0.4,
-            maxOutputTokens: 1000,
+          generationConfig: {
+            temperature: 0.3,
+            maxOutputTokens: 4096,
             thinkingConfig: { thinkingLevel: 'minimal' }
-            }
+          }
         });
 
         const targets = proxyUrl
@@ -8247,8 +8244,10 @@ async function handleAiChatSubmit(e) {
       const MAX_DAILY_AI_QUOTA = 10;
       const QUOTA_STORAGE_KEY = 'ntt_vip_ai_quota_v1';
       const LIVE_CHAT_KEY = 'ntt_vip_live_chats_v1';
+      const FIREBASE_CHATS_URL = 'https://ntt-store-sync-default-rtdb.asia-southeast1.firebasedatabase.app/ntt_store_live_chats.json';
       let activeShopChatPhone = '';
-      let lastKnownUnreadTotal = 0;
+      let lastKnownUnreadTotal = -1;
+      let isSyncingChats = false;
 
       function getTodayKey() {
         const d = new Date();
@@ -8281,15 +8280,23 @@ async function handleAiChatSubmit(e) {
         const map = readQuotaMap();
         const rec = map[vip.phone];
         const used = rec && rec.date === today ? (Number(rec.used) || 0) : 0;
-        return { vipId: vip.phone, today, used, remaining: Math.max(0, MAX_DAILY_AI_QUOTA - used) };
+        const handoffNotified = Boolean(rec && rec.date === today && rec.handoffNotified);
+        return { vipId: vip.phone, today, used, remaining: Math.max(0, MAX_DAILY_AI_QUOTA - used), handoffNotified };
       }
 
       function incrementVipQuotaUsed() {
         const info = getVipQuotaInfo();
         const map = readQuotaMap();
-        map[info.vipId] = { date: info.today, used: info.used + 1 };
+        map[info.vipId] = { date: info.today, used: info.used + 1, handoffNotified: false };
         try { localStorage.setItem(QUOTA_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
         updateAiQuotaBadgeUI();
+      }
+
+      function markHandoffNotifiedToday() {
+        const info = getVipQuotaInfo();
+        const map = readQuotaMap();
+        map[info.vipId] = { date: info.today, used: info.used, handoffNotified: true };
+        try { localStorage.setItem(QUOTA_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
       }
 
       function updateAiQuotaBadgeUI() {
@@ -8299,21 +8306,28 @@ async function handleAiChatSubmit(e) {
         if (info.remaining > 0) {
           badge.innerHTML = 'Còn <strong>' + info.remaining + '/' + MAX_DAILY_AI_QUOTA + '</strong> lượt hỏi AI hôm nay';
         } else {
-          badge.innerHTML = '<span class="text-amber-300">Hết 10/10 lượt AI • Đã chuyển Chủ Shop</span>';
+          badge.innerHTML = '<span class="text-amber-300">Hết 10/10 lượt AI • Đang chat với Chủ Shop</span>';
         }
       }
 
-      // Lưu & đọc lịch sử chat của từng Khách VIP (đồng bộ qua localStorage + Firebase nếu có)
       function readAllChats() {
         try { return JSON.parse(localStorage.getItem(LIVE_CHAT_KEY) || '{}') || {}; } catch (e) { return {}; }
       }
 
-      function writeAllChats(chatsObj) {
+      async function pushChatsToFirebase(chatsObj) {
+        try {
+          await fetch(FIREBASE_CHATS_URL, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(chatsObj)
+          });
+        } catch (e) {}
+      }
+
+      function writeAllChats(chatsObj, skipCloud) {
         try { localStorage.setItem(LIVE_CHAT_KEY, JSON.stringify(chatsObj)); } catch (e) {}
-        if (typeof window.syncLiveChatsToFirebase === 'function') {
-          try { window.syncLiveChatsToFirebase(chatsObj); } catch (e) {}
-        }
         updateShopInboxBadge();
+        if (!skipCloud) pushChatsToFirebase(chatsObj);
       }
 
       function appendChatMessage(phone, name, sender, text) {
@@ -8324,7 +8338,7 @@ async function handleAiChatSubmit(e) {
         }
         if (name && name !== 'Khách VIP') chats[phone].name = name;
         chats[phone].messages.push({
-          sender: sender, // 'customer' | 'ai' | 'shop'
+          sender: sender,
           text: String(text),
           time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
         });
@@ -8335,10 +8349,51 @@ async function handleAiChatSubmit(e) {
         if (sender === 'customer') {
           chats[phone].unread = (Number(chats[phone].unread) || 0) + 1;
         }
-        writeAllChats(chats);
+        writeAllChats(chats, false);
       }
 
-      // Hiển thị tin nhắn từ Chủ Shop trên khung chat của Khách VIP
+      function playSoftNotifyBeep() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.28);
+        } catch (e) {}
+      }
+
+      async function pullChatsFromFirebase() {
+        if (isSyncingChats) return;
+        isSyncingChats = true;
+        try {
+          const res = await fetch(FIREBASE_CHATS_URL + '?t=' + Date.now());
+          if (!res.ok) return;
+          const remote = await res.json();
+          if (!remote || typeof remote !== 'object') return;
+          const localStr = localStorage.getItem(LIVE_CHAT_KEY) || '{}';
+          const remoteStr = JSON.stringify(remote);
+          if (localStr !== remoteStr) {
+            writeAllChats(remote, true);
+            if (activeShopChatPhone) renderShopInboxThread(activeShopChatPhone);
+            const aiModal = document.getElementById('modal-ai-chat');
+            if (aiModal && !aiModal.classList.contains('hidden')) {
+              renderCustomerFullThread();
+            }
+          }
+        } catch (e) {
+        } finally {
+          isSyncingChats = false;
+        }
+      }
+
       function renderCustomerFullThread() {
         const msgBox = document.getElementById('ai-chat-messages');
         if (!msgBox) return;
@@ -8353,7 +8408,10 @@ async function handleAiChatSubmit(e) {
         const html = chat.messages.map(function (m) {
           const formatted = esc(m.text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br/>');
           if (m.sender === 'customer') {
-            return '<div class="ml-8 p-3 rounded-2xl bg-sky-600 text-white font-semibold leading-relaxed">' + formatted + '</div>';
+            return '<div class="ml-8 space-y-0.5">' +
+              '<div class="p-3 rounded-2xl bg-sky-600 text-white font-semibold leading-relaxed">' + formatted + '</div>' +
+              (m.sentToShop ? '<div class="text-right text-[10px] font-bold text-slate-400 pr-1">✓ Đã gửi tới Chủ Shop • ' + esc(m.time || '') + '</div>' : '') +
+            '</div>';
           }
           if (m.sender === 'shop') {
             return '<div class="mr-6 p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-slate-900 leading-relaxed shadow-xs">' +
@@ -8368,7 +8426,6 @@ async function handleAiChatSubmit(e) {
         msgBox.scrollTop = msgBox.scrollHeight;
       }
 
-      // Nút Hộp thư khách chat dành riêng cho Chủ Shop ở Trang chủ
       function injectShopInboxCard() {
         const appCard = document.getElementById('home-customer-app-card');
         if (!appCard || document.getElementById('ntt-shop-inbox-card')) return;
@@ -8417,7 +8474,8 @@ async function handleAiChatSubmit(e) {
             ? (unreadTotal > 0 ? ('Có ' + unreadTotal + ' tin nhắn mới từ khách!') : ('Đang lưu ' + list.length + ' cuộc trò chuyện'))
             : 'Xem khách đang hỏi AI & nhắn tiếp thay AI';
         }
-        if (unreadTotal > lastKnownUnreadTotal && !(typeof isCustomerPreviewActive !== 'undefined' && isCustomerPreviewActive)) {
+        if (lastKnownUnreadTotal >= 0 && unreadTotal > lastKnownUnreadTotal && !(typeof isCustomerPreviewActive !== 'undefined' && isCustomerPreviewActive)) {
+          playSoftNotifyBeep();
           if (typeof showToast === 'function') showToast('💬 Có tin nhắn mới từ Khách VIP!');
         }
         lastKnownUnreadTotal = unreadTotal;
@@ -8469,6 +8527,7 @@ async function handleAiChatSubmit(e) {
             renderShopInboxThread(activeShopChatPhone);
           };
         }
+        pullChatsFromFirebase().then(renderShopInboxListView);
         renderShopInboxListView();
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -8521,8 +8580,10 @@ async function handleAiChatSubmit(e) {
         const chats = readAllChats();
         const chat = chats[phone];
         if (!chat) return;
-        chat.unread = 0;
-        writeAllChats(chats);
+        if (chat.unread > 0) {
+          chat.unread = 0;
+          writeAllChats(chats, false);
+        }
 
         const listView = document.getElementById('shop-inbox-list-view');
         const threadView = document.getElementById('shop-inbox-thread-view');
@@ -8555,6 +8616,7 @@ async function handleAiChatSubmit(e) {
       function installVipChatGuardAndLogger() {
         injectShopInboxCard();
         updateShopInboxBadge();
+        pullChatsFromFirebase();
 
         if (typeof window.handleAiChatSubmit !== 'function' || window.handleAiChatSubmit.__vipLiveHooked) return;
         const origSubmit = window.handleAiChatSubmit;
@@ -8569,24 +8631,45 @@ async function handleAiChatSubmit(e) {
           const vip = getActiveVipUser();
           const info = getVipQuotaInfo();
 
-          // Ghi lại câu hỏi của khách vào hộp thư
-          appendChatMessage(vip.phone, vip.name, 'customer', q);
+          // Ghi câu hỏi của khách lên Firebase & Hộp thư
+          const chats = readAllChats();
+          if (!chats[vip.phone]) {
+            chats[vip.phone] = { phone: vip.phone, name: vip.name, unread: 0, updatedAt: Date.now(), messages: [] };
+          }
+          chats[vip.phone].name = vip.name;
+          chats[vip.phone].messages.push({
+            sender: 'customer',
+            text: q,
+            sentToShop: info.remaining <= 0,
+            time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+          });
+          chats[vip.phone].unread = (Number(chats[vip.phone].unread) || 0) + 1;
+          chats[vip.phone].updatedAt = Date.now();
 
           if (info.remaining <= 0) {
             inp.value = '';
-            const shopName = (typeof storeInfo !== 'undefined' && storeInfo.name) ? storeInfo.name : 'NTT Store';
-            const handoffText = '💬 Trợ lý AI đã hết 10/10 lượt tự động hôm nay — tin nhắn của anh/chị đã được chuyển trực tiếp cho Chủ Shop ' + shopName + ', shop sẽ phản hồi ngay ạ!';
-            appendChatMessage(vip.phone, vip.name, 'ai', handoffText);
+            // Lỗi 4: Chỉ hiện thông báo chuyển Chủ Shop ĐÚNG 1 LẦN DUY NHẤT
+            if (!info.handoffNotified) {
+              const shopName = (typeof storeInfo !== 'undefined' && storeInfo.name) ? storeInfo.name : 'NTT Store';
+              const handoffText = '💬 Trợ lý AI đã hết 10/10 lượt tự động hôm nay — tin nhắn của anh/chị đã được chuyển trực tiếp cho Chủ Shop ' + shopName + ', shop sẽ phản hồi ngay ạ!';
+              chats[vip.phone].messages.push({
+                sender: 'ai',
+                text: handoffText,
+                time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+              });
+              markHandoffNotifiedToday();
+            }
+            writeAllChats(chats, false);
             renderCustomerFullThread();
             updateAiQuotaBadgeUI();
             return;
           }
 
+          writeAllChats(chats, false);
           incrementVipQuotaUsed();
           const beforeCount = msgBox.children.length;
           await origSubmit.apply(this, arguments);
 
-          // Lấy câu trả lời mới nhất của AI trên màn hình để lưu vào lịch sử
           if (msgBox.children.length > beforeCount) {
             const lastNode = msgBox.lastElementChild;
             const aiReplyText = lastNode ? (lastNode.innerText || lastNode.textContent || '').trim() : '';
@@ -8605,6 +8688,7 @@ async function handleAiChatSubmit(e) {
             const res = origToggle.apply(this, arguments);
             if (show) {
               updateAiQuotaBadgeUI();
+              pullChatsFromFirebase().then(renderCustomerFullThread);
               renderCustomerFullThread();
             }
             return res;
@@ -8614,17 +8698,8 @@ async function handleAiChatSubmit(e) {
         }
       }
 
-      // Lắng nghe cập nhật real-time giữa tab Khách & tab Chủ Shop
-      window.addEventListener('storage', function (ev) {
-        if (ev.key === LIVE_CHAT_KEY) {
-          updateShopInboxBadge();
-          if (activeShopChatPhone) renderShopInboxThread(activeShopChatPhone);
-          const aiModal = document.getElementById('modal-ai-chat');
-          if (aiModal && !aiModal.classList.contains('hidden')) {
-            renderCustomerFullThread();
-          }
-        }
-      });
+      // Đồng bộ tự động mỗi 4 giây giữa điện thoại Khách & điện thoại Chủ Shop
+      setInterval(pullChatsFromFirebase, 4000);
 
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', installVipChatGuardAndLogger);
