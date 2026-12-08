@@ -1506,17 +1506,8 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2 flex-wrap">
             <h2 class="text-sm sm:text-base font-black text-slate-900">🔋 Thư viện Thông tin Cell Pin</h2>
-            <span id="cell-lib-count-badge" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-[10px]">0 mẫu</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <button
-              type="button"
-              id="btn-cell-lib-compare"
-              onclick="openCellCompareModal()"
-              class="h-8 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-[11px] transition"
-            >
-              ⚖️ So sánh (<span id="cell-lib-cmp-count">0</span>/2)
-            </button>
             <button
               type="button"
               id="btn-cell-lib-add"
@@ -6978,7 +6969,6 @@
               <div class="text-[11px] font-black truncate">${escapeHtmlSafe(cell.shortName || cell.name)}</div>
               <div class="text-[9px] font-bold opacity-95 truncate">${escapeHtmlSafe(cell.capacityMah || 0)}mAh • ${escapeHtmlSafe(cell.dischargeContA || 0)}A</div>
             </div>
-            <span class="w-1.5 h-5 rounded-r bg-slate-200 text-slate-900 text-[8px] font-black flex items-center justify-center shrink-0">+</span>
           </div>
           ${isSquareCard ? `<span class="absolute bottom-1.5 right-1.5 text-[9px] font-bold text-slate-400">Chạm xem chi tiết</span>` : ''}
         </div>
