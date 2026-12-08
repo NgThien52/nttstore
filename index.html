@@ -7525,9 +7525,8 @@ async function handleAiChatSubmit(e) {
           systemInstruction: { parts: [{ text: systemInstruction }] },
           contents: [{ role: 'user', parts: [{ text: q }] }],
           generationConfig: {
-            temperature: 0.3,
+            temperature: 0.4,
             maxOutputTokens: 4096,
-            thinkingConfig: { thinkingLevel: 'minimal' }
           }
         });
 
@@ -7934,9 +7933,8 @@ async function handleAiChatSubmit(e) {
             systemInstruction: { parts: [{ text: systemInstruction }] },
             contents: shopChatHistory,
             generationConfig: {
-              temperature: 0.5,
-              maxOutputTokens: 1000,
-              thinkingConfig: { thinkingLevel: 'minimal' }
+              temperature: 0.4,
+              maxOutputTokens: 4096,
             }
           });
 
