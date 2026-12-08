@@ -7611,6 +7611,148 @@ async function handleAiChatSubmit(e) {
       initApp();
     }
   </script>
+  
+  <script>
+    (function () {
+      'use strict';
+
+      const MAX_DAILY_AI_QUOTA = 10;
+      const QUOTA_STORAGE_KEY = 'ntt_vip_ai_quota_v1';
+
+      function getTodayKey() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function esc(s) {
+        if (typeof escapeHtmlSafe === 'function') return escapeHtmlSafe(s);
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function getVipQuotaKey() {
+        const sess = typeof getCustomerAuthSession === 'function' ? getCustomerAuthSession() : null;
+        if (sess && sess.phone) return String(sess.phone).replace(/\D/g, '');
+        return 'shop_preview';
+      }
+
+      function readQuotaMap() {
+        try { return JSON.parse(localStorage.getItem(QUOTA_STORAGE_KEY) || '{}') || {}; } catch (e) { return {}; }
+      }
+
+      function getVipQuotaInfo() {
+        const key = getVipQuotaKey();
+        const today = getTodayKey();
+        const map = readQuotaMap();
+        const rec = map[key];
+        const used = rec && rec.date === today ? (Number(rec.used) || 0) : 0;
+        return { key, today, used, remaining: Math.max(0, MAX_DAILY_AI_QUOTA - used) };
+      }
+
+      function incrementVipQuotaUsed() {
+        const info = getVipQuotaInfo();
+        const map = readQuotaMap();
+        map[info.key] = { date: info.today, used: info.used + 1 };
+        try { localStorage.setItem(QUOTA_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
+        updateAiQuotaBadgeUI();
+      }
+
+      function updateAiQuotaBadgeUI() {
+        const badge = document.getElementById('ai-chat-mode-badge');
+        if (!badge) return;
+        const info = getVipQuotaInfo();
+        if (info.remaining > 0) {
+          badge.innerHTML = 'Còn <strong>' + info.remaining + '/' + MAX_DAILY_AI_QUOTA + '</strong> lượt hỏi AI hôm nay';
+        } else {
+          badge.innerHTML = '<span class="text-amber-300">Hết 10/10 lượt AI • Nhắn Zalo Shop</span>';
+        }
+      }
+
+      function buildZaloHandoffHtml() {
+        const shopName = (typeof storeInfo !== 'undefined' && storeInfo.name) ? storeInfo.name : 'NTT Store';
+        const phone = (typeof storeInfo !== 'undefined' && storeInfo.phone) ? storeInfo.phone : '0900.000.000';
+        const digits = phone.replace(/\D/g, '') || '0900000000';
+        const rawZalo = (typeof storeInfo !== 'undefined' && storeInfo.zaloUrl) ? String(storeInfo.zaloUrl).trim() : '';
+        const zaloHref = /^https?:\/\//i.test(rawZalo) ? rawZalo : ('https://zalo.me/' + digits);
+        return (
+          '<div class="mr-6 p-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 font-semibold leading-relaxed shadow-2xs space-y-2">' +
+            '<div>💬 Anh/chị đã dùng hết <strong>10/10 lượt hỏi AI tự động</strong> hôm nay. Để được tư vấn tiếp hoặc chốt đơn nhanh, anh/chị nhắn trực tiếp qua <strong>Zalo ' + esc(shopName) + ' (' + esc(phone) + ')</strong> nhé!</div>' +
+            '<a href="' + esc(zaloHref) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-[11px] no-underline">💬 Mở Zalo Shop ngay</a>' +
+          '</div>'
+        );
+      }
+
+      // Thêm model dự phòng khi model chính báo quá tải tạm thời
+      const origFetch = window.fetch.bind(window);
+      window.fetch = async function (input, init) {
+        const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+        const isGeminiCall = urlStr.indexOf('generativelanguage.googleapis.com') !== -1;
+        const res = await origFetch(input, init);
+        if (!isGeminiCall || res.status !== 503) return res;
+
+        const fallbackUrls = [
+          urlStr.replace(/models\/[^:?]+/, 'models/gemini-2.5-flash'),
+          urlStr.replace(/models\/[^:?]+/, 'models/gemini-2.0-flash')
+        ].filter(function (u, idx, arr) { return u && u !== urlStr && arr.indexOf(u) === idx; });
+
+        for (let i = 0; i < fallbackUrls.length; i++) {
+          try {
+            const retryRes = await origFetch(fallbackUrls[i], init);
+            if (retryRes.ok) return retryRes;
+          } catch (e) {}
+        }
+        return res;
+      };
+
+      function installQuotaGuard() {
+        if (typeof window.handleAiChatSubmit !== 'function' || window.handleAiChatSubmit.__quota10Only) return;
+        const origSubmit = window.handleAiChatSubmit;
+
+        const wrapped = async function (e) {
+          if (e && typeof e.preventDefault === 'function') e.preventDefault();
+          const inp = document.getElementById('ai-chat-input');
+          const msgBox = document.getElementById('ai-chat-messages');
+          const q = (inp && inp.value ? inp.value : '').trim();
+          if (!q || !msgBox) return;
+
+          const info = getVipQuotaInfo();
+          if (info.remaining <= 0) {
+            inp.value = '';
+            msgBox.innerHTML += '<div class="ml-8 p-3 rounded-2xl bg-sky-600 text-white font-semibold leading-relaxed">' + esc(q) + '</div>';
+            msgBox.innerHTML += buildZaloHandoffHtml();
+            msgBox.scrollTop = msgBox.scrollHeight;
+            updateAiQuotaBadgeUI();
+            return;
+          }
+
+          incrementVipQuotaUsed();
+          return origSubmit.apply(this, arguments);
+        };
+
+        wrapped.__quota10Only = true;
+        window.handleAiChatSubmit = wrapped;
+
+        if (typeof window.toggleAiChatModal === 'function' && !window.toggleAiChatModal.__quota10Hooked) {
+          const origToggle = window.toggleAiChatModal;
+          const wrappedToggle = function (show) {
+            const res = origToggle.apply(this, arguments);
+            if (show) updateAiQuotaBadgeUI();
+            return res;
+          };
+          wrappedToggle.__quota10Hooked = true;
+          window.toggleAiChatModal = wrappedToggle;
+        }
+        updateAiQuotaBadgeUI();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', installQuotaGuard);
+      } else {
+        installQuotaGuard();
+      }
+      setTimeout(installQuotaGuard, 300);
+    })();
+  </script>
+  
   <script src="./firebase-sync.js"></script>
   <script>
     (function () {
