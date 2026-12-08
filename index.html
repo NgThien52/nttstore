@@ -7862,7 +7862,7 @@ async function handleAiChatSubmit(e) {
       }
     })();
   </script>
-  <script>
+ <script>
     (function () {
       'use strict';
 
@@ -7985,12 +7985,8 @@ async function handleAiChatSubmit(e) {
         return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
       }
 
-      function importPresetCommonCells() {
-        if (typeof isQuickEditLocked !== 'undefined' && isQuickEditLocked) {
-          toast('Đang khóa chỉnh sửa, hãy mở khóa trước!');
-          return;
-        }
-        if (typeof storeCellLibrary === 'undefined' || !Array.isArray(storeCellLibrary)) return;
+      function importPresetCommonCells(silent) {
+        if (typeof storeCellLibrary === 'undefined' || !Array.isArray(storeCellLibrary)) return 0;
 
         const existingKeys = new Set();
         storeCellLibrary.forEach((c) => {
@@ -8017,10 +8013,11 @@ async function handleAiChatSubmit(e) {
         if (addedCount > 0) {
           if (typeof saveCellLibraryToStorage === 'function') saveCellLibraryToStorage();
           if (typeof renderCellLibrary === 'function') renderCellLibrary();
-          toast(`🎉 Đã nạp thêm ${addedCount} mã cell chuẩn vào thư viện!`);
-        } else {
+          if (!silent) toast('🎉 Đã nạp thêm ' + addedCount + ' mã cell chuẩn vào thư viện!');
+        } else if (!silent) {
           toast('✓ Toàn bộ mã cell chuẩn đã có sẵn trong thư viện rồi!');
         }
+        return addedCount;
       }
 
       function injectCellToolbarButtons() {
@@ -8042,7 +8039,7 @@ async function handleAiChatSubmit(e) {
         presetBtn.id = 'btn-cell-lib-preset-pack';
         presetBtn.className = 'h-8 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] transition';
         presetBtn.textContent = '📥 Nạp 60+ cell';
-        presetBtn.onclick = importPresetCommonCells;
+        presetBtn.onclick = function () { importPresetCommonCells(false); };
 
         wrap.insertBefore(presetBtn, addBtn);
         wrap.insertBefore(aiBtn, addBtn);
@@ -8246,10 +8243,14 @@ async function handleAiChatSubmit(e) {
         if (typeof saveCellLibraryToStorage === 'function') saveCellLibraryToStorage();
         if (typeof renderCellLibrary === 'function') renderCellLibrary();
         if (typeof closeCellModal === 'function') closeCellModal();
-        toast(`🎉 Đã thêm ${selected.length} mã cell vào thư viện!`);
+        toast('🎉 Đã thêm ' + selected.length + ' mã cell vào thư viện!');
       };
 
       function init() {
+        if (!localStorage.getItem('ntt_preset_cells_autoloaded_v1')) {
+          importPresetCommonCells(true);
+          try { localStorage.setItem('ntt_preset_cells_autoloaded_v1', '1'); } catch (e) {}
+        }
         injectCellToolbarButtons();
         syncToolbarVisibility();
         if (typeof window.applyCustomerViewMode === 'function' && !window.applyCustomerViewMode.__cellImporterHooked) {
