@@ -7526,7 +7526,7 @@ async function handleAiChatSubmit(e) {
           contents: [{ role: 'user', parts: [{ text: q }] }],
           generationConfig: {
             temperature: 0.25,
-            maxOutputTokens: 900,
+            maxOutputTokens: 2500,
           }
         });
 
@@ -7938,7 +7938,7 @@ async function handleAiChatSubmit(e) {
             contents: shopChatHistory,
             generationConfig: {
               temperature: 0.4,
-              maxOutputTokens: 4096,
+              maxOutputTokens: 2500,
             }
           });
 
