@@ -15,6 +15,7 @@
   <title>NTT Store - Chuyên Đóng Pin & Thiết Bị Công Cụ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -3402,10 +3403,33 @@
       copyTextToClipboard(currentZoomQrData.qrValue || currentZoomQrData.desc, 'Đã copy nội dung mã QR!');
     }
 
-  function compressImageFileToDataUrl(file, maxSide, quality, callback) {
+ async function compressImageFileToDataUrl(file, maxSide, quality, callback) {
       if (!file) return;
       showToast('⏳ Đang xử lý ảnh...');
-      const objectUrl = URL.createObjectURL(file);
+      let workingFile = file;
+      const isHeic = /\.heic$|\.heif$/i.test(file.name || '') || /heic|heif/i.test(file.type || '');
+
+      if (isHeic) {
+        if (typeof window.heic2any === 'function') {
+          try {
+            showToast('🔄 Đang chuyển ảnh HEIC sang JPG...');
+            const converted = await window.heic2any({
+              blob: file,
+              toType: 'image/jpeg',
+              quality: 0.85
+            });
+            workingFile = Array.isArray(converted) ? converted[0] : converted;
+          } catch (heicErr) {
+            showToast('⚠️ Không chuyển được ảnh HEIC này, hãy chụp màn hình ảnh đó rồi tải lên nhé!');
+            return;
+          }
+        } else {
+          showToast('⚠️ Trình duyệt chưa tải xong bộ chuyển HEIC, thử lại sau 2 giây nhé!');
+          return;
+        }
+      }
+
+      const objectUrl = URL.createObjectURL(workingFile);
       const img = new Image();
       img.onload = function () {
         try {
@@ -3440,7 +3464,6 @@
       };
       img.src = objectUrl;
     }
-
     function openStoreEditModal(tab = 'info') {
       if (isQuickEditLocked) {
         showToast('Đang khóa chỉnh sửa, hãy mở khóa trước!');
