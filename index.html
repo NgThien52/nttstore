@@ -7862,5 +7862,414 @@ async function handleAiChatSubmit(e) {
       }
     })();
   </script>
+  <script>
+    (function () {
+      'use strict';
+
+      const PRESET_COMMON_CELLS = [
+        // SAMSUNG
+        { name: 'Samsung INR18650-20R', shortName: 'Samsung 20R', brand: 'Samsung', size: '18650', capacityMah: 2000, dischargeContA: 22, dischargePulseA: 35, irText: '11 – 13 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1A • Nhanh 4A', chemistry: 'INR', weight: '45g', cycleLife: '≥ 250 chu kỳ', origin: 'Hàn Quốc / Malaysia', wrapColor: '#0284c7', shopNote: 'Cell xả cao đời đầu cực bền của Samsung, chịu tải khỏe cho máy mài, cắt.' },
+        { name: 'Samsung INR18650-25R', shortName: 'Samsung 25R', brand: 'Samsung', size: '18650', capacityMah: 2500, dischargeContA: 20, dischargePulseA: 30, irText: '12 – 14 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.25A • Nhanh 4A', chemistry: 'INR', weight: '45g', cycleLife: '≥ 250 chu kỳ', origin: 'Hàn Quốc / Malaysia', wrapColor: '#16a34a', shopNote: 'Cell quốc dân bền bỉ, ít tụt áp, hợp đóng pin 10S - 15S cho máy khoan, bắn vít.' },
+        { name: 'Samsung INR18650-30Q', shortName: 'Samsung 30Q', brand: 'Samsung', size: '18650', capacityMah: 3000, dischargeContA: 15, dischargePulseA: 25, irText: '14 – 17 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.5A • Nhanh 4A', chemistry: 'INR', weight: '45.6g', cycleLife: '≥ 300 chu kỳ', origin: 'Hàn Quốc / Malaysia', wrapColor: '#ec4899', shopNote: 'Vỏ hồng dung lượng cao 3000mAh, hợp đóng pin 2P-3P cho máy khoan, đèn, quạt tích điện.' },
+        { name: 'Samsung INR18650-35E', shortName: 'Samsung 35E', brand: 'Samsung', size: '18650', capacityMah: 3500, dischargeContA: 8, dischargePulseA: 13, irText: '20 – 25 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.65V)', chargeSpec: 'Chuẩn 1.7A • Max 2A', chemistry: 'INR', weight: '48g', cycleLife: '≥ 500 chu kỳ', origin: 'Hàn Quốc', wrapColor: '#f472b6', shopNote: 'Chuyên dung lượng siêu cao cho xe điện, loa kéo, box sạc dự phòng, đèn pin.' },
+        { name: 'Samsung INR18650-29E', shortName: 'Samsung 29E', brand: 'Samsung', size: '18650', capacityMah: 2900, dischargeContA: 8, dischargePulseA: 12, irText: '22 – 28 mΩ', voltage: '3.65V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.37A • Max 2.75A', chemistry: 'INR', weight: '46.5g', cycleLife: '≥ 500 chu kỳ', origin: 'Hàn Quốc', wrapColor: '#38bdf8', shopNote: 'Cell dòng xả thấp tuổi thọ cao, chuyên đóng pin xe đạp điện, lưu trữ nhẹ.' },
+        { name: 'Samsung ICR18650-26J', shortName: 'Samsung 26J', brand: 'Samsung', size: '18650', capacityMah: 2600, dischargeContA: 5, dischargePulseA: 10, irText: '28 – 35 mΩ', voltage: '3.63V (Sạc 4.2V • Ngắt 2.75V)', chargeSpec: 'Chuẩn 1.3A • Max 2.6A', chemistry: 'ICR', weight: '45g', cycleLife: '≥ 300 chu kỳ', origin: 'Hàn Quốc / Trung Quốc', wrapColor: '#f9a8d4', shopNote: 'Phù hợp đèn pin, quạt mini, thiết bị ăn dòng nhẹ dưới 5A.' },
+        { name: 'Samsung INR21700-30T', shortName: 'Samsung 30T', brand: 'Samsung', size: '21700', capacityMah: 3000, dischargeContA: 35, dischargePulseA: 50, irText: '9 – 11 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.5A • Nhanh 4A', chemistry: 'INR', weight: '68g', cycleLife: '≥ 250 chu kỳ', origin: 'Hàn Quốc', wrapColor: '#94a3b8', shopNote: 'Siêu xả 21700 nội trở cực thấp, trị mọi loại máy mài, máy cắt, đục bê tông tải nặng.' },
+        { name: 'Samsung INR21700-40T', shortName: 'Samsung 40T', brand: 'Samsung', size: '21700', capacityMah: 4000, dischargeContA: 35, dischargePulseA: 45, irText: '11 – 14 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2A • Nhanh 6A', chemistry: 'INR', weight: '67g', cycleLife: '≥ 250 chu kỳ', origin: 'Hàn Quốc / Malaysia', wrapColor: '#0f766e', shopNote: 'Cân bằng hoàn hảo giữa dung lượng 4000mAh và xả 35A cho máy công cụ hạng nặng.' },
+        { name: 'Samsung INR21700-50S', shortName: 'Samsung 50S', brand: 'Samsung', size: '21700', capacityMah: 5000, dischargeContA: 25, dischargePulseA: 45, irText: '11 – 14 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2.5A • Nhanh 6A', chemistry: 'INR', weight: '72g', cycleLife: '≥ 250 chu kỳ', origin: 'Hàn Quốc', wrapColor: '#0d9488', shopNote: 'Dung lượng khủng 5000mAh mà vẫn xả khỏe 25A, giúp máy chạy cực lâu.' },
+        { name: 'Samsung INR21700-50E', shortName: 'Samsung 50E', brand: 'Samsung', size: '21700', capacityMah: 5000, dischargeContA: 10, dischargePulseA: 15, irText: '18 – 22 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2.45A • Max 4.9A', chemistry: 'INR', weight: '69g', cycleLife: '≥ 500 chu kỳ', origin: 'Hàn Quốc', wrapColor: '#06b6d4', shopNote: 'Chuyên đóng pin xe điện, trạm sạc di động, lưu trữ năng lượng.' },
+
+        // SONY / MURATA
+        { name: 'Sony / Murata US18650VTC4', shortName: 'Sony VTC4', brand: 'Sony / Murata', size: '18650', capacityMah: 2100, dischargeContA: 30, dischargePulseA: 45, irText: '11 – 13 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.0V)', chargeSpec: 'Chuẩn 2A • Nhanh 4A', chemistry: 'INR', weight: '45g', cycleLife: '≥ 300 chu kỳ', origin: 'Nhật Bản / Singapore', wrapColor: '#16a34a', shopNote: 'Huyền thoại xả cao 30A của Sony, chịu dòng đột biến cực tốt cho máy khoan đục.' },
+        { name: 'Sony / Murata US18650VTC5', shortName: 'Sony VTC5', brand: 'Sony / Murata', size: '18650', capacityMah: 2600, dischargeContA: 20, dischargePulseA: 35, irText: '12 – 15 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.0V)', chargeSpec: 'Chuẩn 2.5A • Nhanh 4A', chemistry: 'INR', weight: '44.3g', cycleLife: '≥ 300 chu kỳ', origin: 'Nhật Bản / Singapore', wrapColor: '#15803d', shopNote: 'Bền bỉ, ổn định, hợp đóng pin máy khoan, bulong, máy hút bụi cầm tay.' },
+        { name: 'Sony / Murata US18650VTC5A', shortName: 'Sony VTC5A', brand: 'Sony / Murata', size: '18650', capacityMah: 2600, dischargeContA: 25, dischargePulseA: 40, irText: '10 – 13 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.0V)', chargeSpec: 'Chuẩn 2.5A • Nhanh 6A', chemistry: 'INR', weight: '47.8g', cycleLife: '≥ 300 chu kỳ', origin: 'Nhật Bản / Singapore', wrapColor: '#166534', shopNote: 'Dòng xả khỏe hơn VTC5 thường, giữ áp cực tốt khi ép tải nặng.' },
+        { name: 'Sony / Murata US18650VTC5D', shortName: 'Sony VTC5D', brand: 'Sony / Murata', size: '18650', capacityMah: 2800, dischargeContA: 25, dischargePulseA: 40, irText: '11 – 14 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.0V)', chargeSpec: 'Chuẩn 2.5A • Nhanh 5A', chemistry: 'INR', weight: '47.5g', cycleLife: '≥ 300 chu kỳ', origin: 'Nhật Bản', wrapColor: '#047857', shopNote: 'Bản nâng cấp dung lượng 2800mAh của VTC5A, vừa khỏe vừa lâu hết pin.' },
+        { name: 'Sony / Murata US18650VTC6', shortName: 'Sony VTC6', brand: 'Sony / Murata', size: '18650', capacityMah: 3000, dischargeContA: 15, dischargePulseA: 30, irText: '14 – 18 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.0V)', chargeSpec: 'Chuẩn 1.5A • Nhanh 5A', chemistry: 'INR', weight: '46.6g', cycleLife: '≥ 300 chu kỳ', origin: 'Nhật Bản / Malaysia', wrapColor: '#22c55e', shopNote: 'Dung lượng 3000mAh xả khá, hợp máy khoan vít, quạt, thiết bị cần thời gian dùng dài.' },
+        { name: 'Sony / Murata US21700VTC6A', shortName: 'Sony VTC6A', brand: 'Sony / Murata', size: '21700', capacityMah: 4000, dischargeContA: 30, dischargePulseA: 45, irText: '10 – 12 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.0V)', chargeSpec: 'Chuẩn 3A • Nhanh 6A', chemistry: 'INR', weight: '71g', cycleLife: '≥ 350 chu kỳ', origin: 'Nhật Bản', wrapColor: '#15803d', shopNote: 'Cell 21700 cao cấp của Murata, nội trở thấp, chịu tải nặng cực mát.' },
+
+        // LG
+        { name: 'LG INR18650HG2', shortName: 'LG HG2 (Nâu)', brand: 'LG', size: '18650', capacityMah: 3000, dischargeContA: 20, dischargePulseA: 30, irText: '14 – 17 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.5A • Nhanh 4A', chemistry: 'INR', weight: '47g', cycleLife: '≥ 300 chu kỳ', origin: 'Hàn Quốc', wrapColor: '#78350f', shopNote: 'Cell vỏ nâu nổi tiếng 3000mAh xả 20A, hợp máy khoan, hút bụi, thiết bị cầm tay.' },
+        { name: 'LG INR18650HE2', shortName: 'LG HE2 (Đỏ)', brand: 'LG', size: '18650', capacityMah: 2500, dischargeContA: 20, dischargePulseA: 35, irText: '13 – 16 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.25A • Nhanh 4A', chemistry: 'INR', weight: '46g', cycleLife: '≥ 300 chu kỳ', origin: 'Hàn Quốc', wrapColor: '#dc2626', shopNote: 'Phân khúc tương đương Samsung 25R, dùng tốt cho máy khoan bắt vít 12V-21V.' },
+        { name: 'LG INR18650HE4', shortName: 'LG HE4 (Vàng)', brand: 'LG', size: '18650', capacityMah: 2500, dischargeContA: 20, dischargePulseA: 35, irText: '13 – 16 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.25A • Nhanh 4A', chemistry: 'INR', weight: '46g', cycleLife: '≥ 300 chu kỳ', origin: 'Hàn Quốc', wrapColor: '#eab308', shopNote: 'Cell vỏ vàng xả 20A ổn định, phổ biến trong các khối pin máy công cụ.' },
+        { name: 'LG INR18650HD2', shortName: 'LG HD2', brand: 'LG', size: '18650', capacityMah: 2000, dischargeContA: 25, dischargePulseA: 40, irText: '12 – 15 mΩ', voltage: '3.65V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.25A • Nhanh 4A', chemistry: 'INR', weight: '45g', cycleLife: '≥ 300 chu kỳ', origin: 'Hàn Quốc', wrapColor: '#0284c7', shopNote: 'Chuyên trị tải nặng cho máy mài, máy cắt nhờ dòng xả liên tục 25A.' },
+        { name: 'LG INR18650MJ1', shortName: 'LG MJ1', brand: 'LG', size: '18650', capacityMah: 3500, dischargeContA: 10, dischargePulseA: 15, irText: '20 – 25 mΩ', voltage: '3.63V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.7A • Max 3.4A', chemistry: 'INR', weight: '49g', cycleLife: '≥ 400 chu kỳ', origin: 'Hàn Quốc', wrapColor: '#16a34a', shopNote: 'Cell dung lượng 3500mAh chuyên xe điện, lưu trữ, đèn pin siêu sáng.' },
+        { name: 'LG INR21700M50LT', shortName: 'LG M50LT', brand: 'LG', size: '21700', capacityMah: 5000, dischargeContA: 14, dischargePulseA: 20, irText: '16 – 20 mΩ', voltage: '3.63V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.5A • Nhanh 3.4A', chemistry: 'INR', weight: '68g', cycleLife: '≥ 500 chu kỳ', origin: 'Hàn Quốc', wrapColor: '#64748b', shopNote: 'Cell 21700 5000mAh xả khá, đóng pin xe điện, trạm sạc và máy tải vừa rất bền.' },
+        { name: 'LG INR21700H40', shortName: 'LG H40', brand: 'LG', size: '21700', capacityMah: 4000, dischargeContA: 30, dischargePulseA: 45, irText: '11 – 14 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2A • Nhanh 4A', chemistry: 'INR', weight: '68g', cycleLife: '≥ 300 chu kỳ', origin: 'Hàn Quốc', wrapColor: '#b45309', shopNote: 'Dòng 21700 xả cao 30A của LG chuyên máy công cụ nặng.' },
+
+        // MOLICEL
+        { name: 'Molicel INR18650-P26A', shortName: 'Molicel P26A', brand: 'Molicel', size: '18650', capacityMah: 2600, dischargeContA: 35, dischargePulseA: 50, irText: '10 – 12 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2.6A • Nhanh 6A', chemistry: 'INR', weight: '46g', cycleLife: '≥ 500 chu kỳ', origin: 'Đài Loan', wrapColor: '#475569', shopNote: 'Vua xả cao size 18650 (35A thực), chuyên trị máy cắt, máy mài, máy đục cực nặng.' },
+        { name: 'Molicel INR18650-P28A', shortName: 'Molicel P28A', brand: 'Molicel', size: '18650', capacityMah: 2800, dischargeContA: 35, dischargePulseA: 50, irText: '10 – 12 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2.8A • Nhanh 6A', chemistry: 'INR', weight: '46g', cycleLife: '≥ 500 chu kỳ', origin: 'Đài Loan', wrapColor: '#334155', shopNote: 'Nâng cấp từ P26A lên 2800mAh vẫn giữ xả 35A, hàng tuyển đóng pin cao cấp.' },
+        { name: 'Molicel INR18650-P30B', shortName: 'Molicel P30B', brand: 'Molicel', size: '18650', capacityMah: 3000, dischargeContA: 30, dischargePulseA: 45, irText: '10 – 12 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 3A • Nhanh 6A', chemistry: 'INR', weight: '47g', cycleLife: '≥ 500 chu kỳ', origin: 'Đài Loan', wrapColor: '#1e293b', shopNote: 'Đỉnh cao công nghệ 18650: 3000mAh kết hợp xả thực 30A và sạc siêu nhanh.' },
+        { name: 'Molicel INR18650-M35A', shortName: 'Molicel M35A', brand: 'Molicel', size: '18650', capacityMah: 3500, dischargeContA: 10, dischargePulseA: 15, irText: '18 – 22 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.7A • Max 3.5A', chemistry: 'INR', weight: '48g', cycleLife: '≥ 500 chu kỳ', origin: 'Đài Loan', wrapColor: '#0f766e', shopNote: 'Dung lượng 3500mAh siêu bền bỉ, hợp xe điện, lưu trữ năng lượng.' },
+        { name: 'Molicel INR21700-P42A', shortName: 'Molicel P42A', brand: 'Molicel', size: '21700', capacityMah: 4200, dischargeContA: 45, dischargePulseA: 60, irText: '9 – 11 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 4.2A • Nhanh 8.4A', chemistry: 'INR', weight: '70g', cycleLife: '≥ 500 chu kỳ', origin: 'Đài Loan', wrapColor: '#475569', shopNote: 'Dòng xả liên tục 45A, nội trở dưới 11mΩ, chuyên đóng pin siêu tải hạng nặng.' },
+        { name: 'Molicel INR21700-P45B', shortName: 'Molicel P45B', brand: 'Molicel', size: '21700', capacityMah: 4500, dischargeContA: 45, dischargePulseA: 65, irText: '7 – 9 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 4.5A • Nhanh 13.5A', chemistry: 'INR', weight: '70g', cycleLife: '≥ 500 chu kỳ', origin: 'Đài Loan', wrapColor: '#1e293b', shopNote: 'Siêu phẩm nội trở chỉ 8mΩ, xả 45A không nóng cell, trùm phân khúc Premium.' },
+        { name: 'Molicel INR21700-P50B', shortName: 'Molicel P50B', brand: 'Molicel', size: '21700', capacityMah: 5000, dischargeContA: 50, dischargePulseA: 70, irText: '6 – 8 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 5A • Nhanh 15A', chemistry: 'INR', weight: '71g', cycleLife: '≥ 500 chu kỳ', origin: 'Đài Loan', wrapColor: '#0f172a', shopNote: 'Thế hệ mới nhất 5000mAh xả tới 50A, hiệu năng đầu bảng thế giới.' },
+
+        // EVE
+        { name: 'EVE INR18650-15P', shortName: 'EVE 15P', brand: 'EVE', size: '18650', capacityMah: 1500, dischargeContA: 25, dischargePulseA: 35, irText: '11 – 13 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 0.75A • Nhanh 3A', chemistry: 'INR', weight: '43g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#0ea5e9', shopNote: 'Giá tiết kiệm, xả khỏe 25A, hợp đóng pin máy khoan vít gia đình.' },
+        { name: 'EVE INR18650-20P', shortName: 'EVE 20P', brand: 'EVE', size: '18650', capacityMah: 2000, dischargeContA: 30, dischargePulseA: 45, irText: '10 – 12 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1A • Nhanh 4A', chemistry: 'INR', weight: '45g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#0284c7', shopNote: 'Nội trở thấp, xả 30A mát cell, tối ưu chi phí cho khối pin cần dòng xả khỏe.' },
+        { name: 'EVE INR18650-25P', shortName: 'EVE 25P', brand: 'EVE', size: '18650', capacityMah: 2500, dischargeContA: 30, dischargePulseA: 45, irText: '11 – 13 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.25A • Nhanh 5A', chemistry: 'INR', weight: '46g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#0d9488', shopNote: 'Cell xả cao chủ lực của EVE, giữ áp tốt khi tải nặng như máy mài, siết bulong.' },
+        { name: 'EVE INR18650-30P', shortName: 'EVE 30P', brand: 'EVE', size: '18650', capacityMah: 3000, dischargeContA: 25, dischargePulseA: 40, irText: '12 – 14 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.5A • Nhanh 4A', chemistry: 'INR', weight: '47g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#059669', shopNote: 'Dung lượng 3000mAh mà xả tới 25A, đóng khối 10 cell đạt 6Ah siêu khỏe.' },
+        { name: 'EVE ICR18650-26V', shortName: 'EVE 26V', brand: 'EVE', size: '18650', capacityMah: 2550, dischargeContA: 8, dischargePulseA: 13, irText: '18 – 22 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.25A • Max 2.5A', chemistry: 'ICR', weight: '45g', cycleLife: '≥ 500 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#06b6d4', shopNote: 'Chuyên đóng pin xe đạp điện, lưu trữ, đèn pin, loa kéo.' },
+        { name: 'EVE INR18650-29V', shortName: 'EVE 29V', brand: 'EVE', size: '18650', capacityMah: 2850, dischargeContA: 9, dischargePulseA: 14, irText: '18 – 22 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.4A • Max 2.8A', chemistry: 'INR', weight: '46g', cycleLife: '≥ 500 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#0891b2', shopNote: 'Tuổi thọ cao, độ đồng đều tốt, hợp đóng pin xe điện và lưu trữ.' },
+        { name: 'EVE INR18650-33V', shortName: 'EVE 33V', brand: 'EVE', size: '18650', capacityMah: 3200, dischargeContA: 10, dischargePulseA: 15, irText: '20 – 24 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.6A • Max 3.2A', chemistry: 'INR', weight: '47g', cycleLife: '≥ 500 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#2563eb', shopNote: 'Dung lượng 3200mAh giá rất tốt cho pin lưu trữ, box sạc, xe điện.' },
+        { name: 'EVE INR21700-30P', shortName: 'EVE 21700-30P', brand: 'EVE', size: '21700', capacityMah: 3000, dischargeContA: 35, dischargePulseA: 50, irText: '9 – 11 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.5A • Nhanh 5A', chemistry: 'INR', weight: '67g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#0284c7', shopNote: 'Cell 21700 xả cao 35A, chịu tải nặng tốt.' },
+        { name: 'EVE INR21700-40P', shortName: 'EVE 40P', brand: 'EVE', size: '21700', capacityMah: 4000, dischargeContA: 40, dischargePulseA: 60, irText: '8 – 10 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2A • Nhanh 6A', chemistry: 'INR', weight: '68g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#0f766e', shopNote: 'Rất được anh em thợ ưa chuộng vì 4000mAh xả tới 40A mà giá cực hợp lý.' },
+        { name: 'EVE INR21700-40PL', shortName: 'EVE 40PL (Tabless)', brand: 'EVE', size: '21700', capacityMah: 4000, dischargeContA: 60, dischargePulseA: 80, irText: '4 – 6 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 4A • Nhanh 10A', chemistry: 'INR Tabless', weight: '69g', cycleLife: '≥ 500 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#115e59', shopNote: 'Công nghệ không tai (Tabless) nội trở siêu thấp ~5mΩ, xả 60A cực mát.' },
+        { name: 'EVE INR21700-50E', shortName: 'EVE 50E', brand: 'EVE', size: '21700', capacityMah: 5000, dischargeContA: 15, dischargePulseA: 25, irText: '14 – 18 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2.5A • Max 5A', chemistry: 'INR', weight: '69g', cycleLife: '≥ 500 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#0369a1', shopNote: 'Dung lượng 5000mAh cho xe điện, trạm điện di động, máy phun thuốc.' },
+
+        // LISHEN
+        { name: 'Lishen LR1865LA (Xám)', shortName: 'Lishen 1865LA', brand: 'Lishen', size: '18650', capacityMah: 2000, dischargeContA: 25, dischargePulseA: 35, irText: '12 – 14 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1A • Nhanh 3A', chemistry: 'INR', weight: '44g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#64748b', shopNote: 'Cell quốc dân đóng pin máy khoan cầm tay, bền bỉ và giá thành kinh tế.' },
+        { name: 'Lishen LR1865SA', shortName: 'Lishen 1865SA', brand: 'Lishen', size: '18650', capacityMah: 2000, dischargeContA: 30, dischargePulseA: 45, irText: '11 – 13 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1A • Nhanh 4A', chemistry: 'INR', weight: '45g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#0d9488', shopNote: 'Xả 30A khỏe, nội trở thấp, dùng tốt cho máy khoan tường và bulong.' },
+        { name: 'Lishen LR1865SF', shortName: 'Lishen 1865SF', brand: 'Lishen', size: '18650', capacityMah: 2500, dischargeContA: 20, dischargePulseA: 30, irText: '13 – 16 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.25A • Nhanh 3.5A', chemistry: 'INR', weight: '45g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#0284c7', shopNote: 'Dung lượng 2500mAh ổn định, thay thế tốt cho các khối pin máy công cụ.' },
+        { name: 'Lishen LR1865SZ', shortName: 'Lishen 1865SZ', brand: 'Lishen', size: '18650', capacityMah: 2500, dischargeContA: 10, dischargePulseA: 15, irText: '20 – 25 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.25A • Max 2.5A', chemistry: 'INR', weight: '45g', cycleLife: '≥ 500 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#38bdf8', shopNote: 'Chuyên đóng pin xe điện, lưu trữ, thiết bị dòng xả vừa.' },
+        { name: 'Lishen LR2170LA (Xám)', shortName: 'Lishen 2170LA', brand: 'Lishen', size: '21700', capacityMah: 4000, dischargeContA: 35, dischargePulseA: 50, irText: '10 – 12 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2A • Nhanh 4A', chemistry: 'INR', weight: '67g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#475569', shopNote: 'Cell 21700 xả cao cực nổi tiếng của Lishen, đóng pin 21V 10 cell đạt 8Ah siêu trâu.' },
+        { name: 'Lishen LR2170SA', shortName: 'Lishen 2170SA', brand: 'Lishen', size: '21700', capacityMah: 4000, dischargeContA: 25, dischargePulseA: 35, irText: '12 – 15 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2A • Nhanh 4A', chemistry: 'INR', weight: '67g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#0891b2', shopNote: '4000mAh xả 25A, phù hợp máy khoan, máy cưa, bình xịt điện.' },
+        { name: 'Lishen LR2170SD', shortName: 'Lishen 2170SD', brand: 'Lishen', size: '21700', capacityMah: 5000, dischargeContA: 15, dischargePulseA: 22, irText: '15 – 18 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2.5A • Max 5A', chemistry: 'INR', weight: '69g', cycleLife: '≥ 500 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#2563eb', shopNote: 'Cell 21700 5000mAh chuyên đóng pin xe điện, lưu trữ, đèn năng lượng.' },
+
+        // BAK
+        { name: 'BAK N18650CNP', shortName: 'BAK CNP 2500', brand: 'BAK', size: '18650', capacityMah: 2500, dischargeContA: 30, dischargePulseA: 45, irText: '11 – 13 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.25A • Nhanh 4A', chemistry: 'INR', weight: '46g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#7c3aed', shopNote: 'Cell xả cao 30A cực khỏe của BAK, giữ áp tốt ngang ngửa EVE 25P.' },
+        { name: 'BAK N18650COP', shortName: 'BAK COP 2500', brand: 'BAK', size: '18650', capacityMah: 2500, dischargeContA: 30, dischargePulseA: 45, irText: '10 – 12 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.25A • Nhanh 5A', chemistry: 'INR', weight: '46g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#6d28d9', shopNote: 'Bản nâng cấp nội trở thấp hơn CNP, chạy máy mài, cắt cầm tay cực mát.' },
+        { name: 'BAK N18650CL', shortName: 'BAK CL 2900', brand: 'BAK', size: '18650', capacityMah: 2900, dischargeContA: 10, dischargePulseA: 15, irText: '20 – 24 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.4A • Max 2.9A', chemistry: 'INR', weight: '46.5g', cycleLife: '≥ 500 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#8b5cf6', shopNote: 'Chuyên đóng pin xe đạp điện, lưu trữ, thiết bị dòng xả nhẹ.' },
+        { name: 'BAK N18650CP', shortName: 'BAK CP 3350', brand: 'BAK', size: '18650', capacityMah: 3350, dischargeContA: 10, dischargePulseA: 15, irText: '22 – 26 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.6A • Max 3.3A', chemistry: 'INR', weight: '47g', cycleLife: '≥ 500 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#a855f7', shopNote: 'Dung lượng 3350mAh cho xe điện, box sạc, đèn tích điện.' },
+        { name: 'BAK N21700CG-50', shortName: 'BAK 21700-5000', brand: 'BAK', size: '21700', capacityMah: 5000, dischargeContA: 15, dischargePulseA: 25, irText: '14 – 18 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2.5A • Max 5A', chemistry: 'INR', weight: '69g', cycleLife: '≥ 500 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#7c3aed', shopNote: 'Cell 21700 5000mAh chất lượng cao cho xe điện và lưu trữ.' },
+
+        // HIGHSTAR
+        { name: 'Highstar ISR18650-1500', shortName: 'Highstar 1500', brand: 'Highstar', size: '18650', capacityMah: 1500, dischargeContA: 22, dischargePulseA: 30, irText: '12 – 14 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 0.75A • Nhanh 3A', chemistry: 'INR', weight: '43g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#16a34a', shopNote: 'Chuyên đóng pin giá rẻ cho máy khoan bắt vít gia đình.' },
+        { name: 'Highstar ISR18650-2000', shortName: 'Highstar 2000', brand: 'Highstar', size: '18650', capacityMah: 2000, dischargeContA: 30, dischargePulseA: 40, irText: '11 – 13 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1A • Nhanh 4A', chemistry: 'INR', weight: '45g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#15803d', shopNote: 'Cell quốc dân phân khúc Standard, xả khỏe 30A, tỷ lệ lỗi cực thấp.' },
+        { name: 'Highstar ISR18650-2500', shortName: 'Highstar 2500', brand: 'Highstar', size: '18650', capacityMah: 2500, dischargeContA: 30, dischargePulseA: 45, irText: '11 – 13 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.25A • Nhanh 4A', chemistry: 'INR', weight: '46g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#059669', shopNote: 'Dung lượng 2500mAh xả thực 30A, giá thành tốt, đóng khối 10 cell đạt 5Ah.' },
+        { name: 'Highstar ISR21700-4000', shortName: 'Highstar 21700-4000', brand: 'Highstar', size: '21700', capacityMah: 4000, dischargeContA: 35, dischargePulseA: 50, irText: '9 – 12 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2A • Nhanh 5A', chemistry: 'INR', weight: '68g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#047857', shopNote: 'Cell 21700 xả cao 35A của Highstar, hợp máy công cụ tải nặng.' },
+
+        // DMEGC
+        { name: 'DMEGC INR18650-20P', shortName: 'DMEGC 20P', brand: 'DMEGC', size: '18650', capacityMah: 2000, dischargeContA: 30, dischargePulseA: 40, irText: '11 – 13 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1A • Nhanh 4A', chemistry: 'INR', weight: '45g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#ea580c', shopNote: 'Hãng DMEGC lớn nội địa Trung, cell đồng đều, xả 30A khỏe.' },
+        { name: 'DMEGC INR18650-25P', shortName: 'DMEGC 25P', brand: 'DMEGC', size: '18650', capacityMah: 2500, dischargeContA: 25, dischargePulseA: 35, irText: '12 – 14 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.25A • Nhanh 4A', chemistry: 'INR', weight: '46g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#d97706', shopNote: 'Đóng pin máy khoan, bulong rất ổn định, ít lệch áp.' },
+        { name: 'DMEGC INR18650-26E', shortName: 'DMEGC 26E', brand: 'DMEGC', size: '18650', capacityMah: 2600, dischargeContA: 10, dischargePulseA: 15, irText: '18 – 22 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.3A • Max 2.6A', chemistry: 'INR', weight: '45g', cycleLife: '≥ 500 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#f59e0b', shopNote: 'Chuyên xe đạp điện, lưu trữ, đèn năng lượng mặt trời.' },
+        { name: 'DMEGC INR18650-29E', shortName: 'DMEGC 29E', brand: 'DMEGC', size: '18650', capacityMah: 2900, dischargeContA: 10, dischargePulseA: 15, irText: '20 – 24 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.45A • Max 2.9A', chemistry: 'INR', weight: '46g', cycleLife: '≥ 500 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#b45309', shopNote: 'Tuổi thọ cao, độ bền tốt cho pin xe điện và lưu trữ.' },
+        { name: 'DMEGC INR21700-40P', shortName: 'DMEGC 40P', brand: 'DMEGC', size: '21700', capacityMah: 4000, dischargeContA: 35, dischargePulseA: 50, irText: '9 – 12 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2A • Nhanh 5A', chemistry: 'INR', weight: '68g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#c2410c', shopNote: 'Cell 21700 xả 35A đóng pin máy công cụ cực khỏe.' },
+        { name: 'DMEGC INR21700-50E', shortName: 'DMEGC 50E', brand: 'DMEGC', size: '21700', capacityMah: 5000, dischargeContA: 15, dischargePulseA: 20, irText: '15 – 18 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2.5A • Max 5A', chemistry: 'INR', weight: '69g', cycleLife: '≥ 500 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#ea580c', shopNote: 'Dung lượng 5000mAh cho xe điện và lưu trữ.' },
+
+        // TENPOWER
+        { name: 'Tenpower INR18650-20SG', shortName: 'Tenpower 20SG', brand: 'Tenpower', size: '18650', capacityMah: 2000, dischargeContA: 30, dischargePulseA: 40, irText: '11 – 13 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1A • Nhanh 4A', chemistry: 'INR', weight: '45g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#0284c7', shopNote: 'Cell chuyên dụng cho hãng máy công cụ lớn (TTI, Bosch, Stanley), xả 30A cực bền.' },
+        { name: 'Tenpower INR18650-25PG', shortName: 'Tenpower 25PG', brand: 'Tenpower', size: '18650', capacityMah: 2500, dischargeContA: 30, dischargePulseA: 45, irText: '10 – 12 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.25A • Nhanh 5A', chemistry: 'INR', weight: '46g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#0369a1', shopNote: 'Chất lượng chuẩn OEM máy công cụ, nội trở thấp, xả 30A mạnh mẽ.' },
+        { name: 'Tenpower INR21700-40TG', shortName: 'Tenpower 40TG', brand: 'Tenpower', size: '21700', capacityMah: 4000, dischargeContA: 35, dischargePulseA: 50, irText: '9 – 11 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2A • Nhanh 6A', chemistry: 'INR', weight: '68g', cycleLife: '≥ 300 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#1d4ed8', shopNote: 'Cell 21700 xả cao chuyên cho pin máy công cụ đời mới.' },
+        { name: 'Tenpower INR21700-50ME', shortName: 'Tenpower 50ME', brand: 'Tenpower', size: '21700', capacityMah: 5000, dischargeContA: 15, dischargePulseA: 25, irText: '14 – 17 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 2.5A • Max 5A', chemistry: 'INR', weight: '69g', cycleLife: '≥ 500 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#2563eb', shopNote: 'Cell 21700 5000mAh cho xe điện và lưu trữ.' },
+
+        // AMPACE (TABLESS)
+        { name: 'Ampace JP30 (18650 Tabless)', shortName: 'Ampace JP30', brand: 'Ampace', size: '18650', capacityMah: 3000, dischargeContA: 36, dischargePulseA: 60, irText: '5 – 7 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 3A • Nhanh 9A', chemistry: 'INR Tabless', weight: '48g', cycleLife: '≥ 600 chu kỳ', origin: 'Trung Quốc (Liên doanh ATL/TDK)', wrapColor: '#dc2626', shopNote: 'Công nghệ Tabless không tai, 3000mAh xả tới 36A nội trở ~6mΩ, siêu phẩm size 18650.' },
+        { name: 'Ampace JP40 (21700 Tabless)', shortName: 'Ampace JP40', brand: 'Ampace', size: '21700', capacityMah: 4000, dischargeContA: 60, dischargePulseA: 100, irText: '3.5 – 5 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 4A • Nhanh 12A', chemistry: 'INR Tabless', weight: '70g', cycleLife: '≥ 600 chu kỳ', origin: 'Trung Quốc (Liên doanh ATL/TDK)', wrapColor: '#b91c1c', shopNote: 'Quái vật xả 60A liên tục, nội trở dưới 5mΩ, dùng trong pin Makita XGT / Milwaukee Forge.' },
+
+        // SANYO / PANASONIC
+        { name: 'Sanyo / Panasonic NCR18650GA', shortName: 'Sanyo GA (Đỏ)', brand: 'Sanyo / Panasonic', size: '18650', capacityMah: 3500, dischargeContA: 10, dischargePulseA: 15, irText: '20 – 25 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.67A • Max 3.35A', chemistry: 'NCR', weight: '48g', cycleLife: '≥ 500 chu kỳ', origin: 'Nhật Bản / Trung Quốc', wrapColor: '#dc2626', shopNote: 'Cell dung lượng cao 3500mAh danh tiếng của Sanyo, siêu bền cho xe điện, lưu trữ.' },
+        { name: 'Panasonic NCR18650B', shortName: 'Panasonic 3400B', brand: 'Sanyo / Panasonic', size: '18650', capacityMah: 3400, dischargeContA: 5, dischargePulseA: 8, irText: '30 – 38 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.62A • Max 2A', chemistry: 'NCR', weight: '47.5g', cycleLife: '≥ 500 chu kỳ', origin: 'Nhật Bản', wrapColor: '#16a34a', shopNote: 'Chuyên đèn pin, box sạc dự phòng, thiết bị dòng thấp.' },
+        { name: 'Panasonic NCR18650PF', shortName: 'Panasonic PF', brand: 'Sanyo / Panasonic', size: '18650', capacityMah: 2900, dischargeContA: 10, dischargePulseA: 15, irText: '18 – 22 mΩ', voltage: '3.6V (Sạc 4.2V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 1.37A • Max 2.75A', chemistry: 'NCR', weight: '46.5g', cycleLife: '≥ 500 chu kỳ', origin: 'Nhật Bản', wrapColor: '#15803d', shopNote: 'Dòng cell xe điện nổi tiếng về độ bền và giữ dung lượng.' },
+
+        // LiFePO4 (32700 / 26650)
+        { name: 'EVE LiFePO4 32700 6000mAh', shortName: 'EVE 32700 (6Ah)', brand: 'EVE', size: '32700', capacityMah: 6000, dischargeContA: 18, dischargePulseA: 30, irText: '6 – 8 mΩ', voltage: '3.2V (Sạc 3.65V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 3A • Nhanh 6A', chemistry: 'LiFePO4 (Pin sắt)', weight: '140g', cycleLife: '≥ 2000 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#0284c7', shopNote: 'Pin sắt 3.2V tuổi thọ trên 2000 chu kỳ, chuyên đóng pin lưu trữ mặt trời, kích cá, xe điện.' },
+        { name: 'Guoxuan LiFePO4 32700 6000mAh', shortName: 'Guoxuan 32700', brand: 'Guoxuan', size: '32700', capacityMah: 6000, dischargeContA: 18, dischargePulseA: 30, irText: '6 – 9 mΩ', voltage: '3.2V (Sạc 3.65V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 3A • Nhanh 6A', chemistry: 'LiFePO4 (Pin sắt)', weight: '142g', cycleLife: '≥ 2000 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#16a34a', shopNote: 'Pin sắt 32700 phổ biến nhất thị trường, chống cháy nổ, bền bỉ.' },
+        { name: 'Lishen LiFePO4 32700 6500mAh', shortName: 'Lishen 32700 (6.5Ah)', brand: 'Lishen', size: '32700', capacityMah: 6500, dischargeContA: 20, dischargePulseA: 35, irText: '5 – 7 mΩ', voltage: '3.2V (Sạc 3.65V • Ngắt 2.5V)', chargeSpec: 'Chuẩn 3.2A • Nhanh 6.5A', chemistry: 'LiFePO4 (Pin sắt)', weight: '145g', cycleLife: '≥ 2000 chu kỳ', origin: 'Trung Quốc chính hãng', wrapColor: '#0d9488', shopNote: 'Dung lượng thực 6500mAh cao nhất phân khúc 32700, xả khỏe 20A.' },
+        { name: 'A123 ANR26650M1B 2500mAh', shortName: 'A123 26650', brand: 'A123 Systems', size: '26650', capacityMah: 2500, dischargeContA: 50, dischargePulseA: 120, irText: '5 – 7 mΩ', voltage: '3.3V (Sạc 3.6V • Ngắt 2.0V)', chargeSpec: 'Chuẩn 2.5A • Nhanh 10A', chemistry: 'LiFePO4 (Siêu xả)', weight: '76g', cycleLife: '≥ 2000 chu kỳ', origin: 'Mỹ / Trung Quốc', wrapColor: '#16a34a', shopNote: 'Pin sắt siêu xả 50A liên tục, chuyên kích đề ô tô/xe máy và thiết bị dòng cực lớn.' }
+      ];
+
+      let aiDraftCells = [];
+
+      function esc(s) {
+        if (typeof escapeHtmlSafe === 'function') return escapeHtmlSafe(s);
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function toast(msg) {
+        if (typeof showToast === 'function') showToast(msg);
+      }
+
+      function normKey(s) {
+        return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      }
+
+      function importPresetCommonCells() {
+        if (typeof isQuickEditLocked !== 'undefined' && isQuickEditLocked) {
+          toast('Đang khóa chỉnh sửa, hãy mở khóa trước!');
+          return;
+        }
+        if (typeof storeCellLibrary === 'undefined' || !Array.isArray(storeCellLibrary)) return;
+
+        const existingKeys = new Set();
+        storeCellLibrary.forEach((c) => {
+          existingKeys.add(normKey(c.name));
+          existingKeys.add(normKey(c.shortName));
+        });
+
+        let addedCount = 0;
+        const now = Date.now();
+        PRESET_COMMON_CELLS.forEach((item, idx) => {
+          const k1 = normKey(item.name);
+          const k2 = normKey(item.shortName);
+          if (existingKeys.has(k1) || existingKeys.has(k2)) return;
+          existingKeys.add(k1);
+          existingKeys.add(k2);
+          storeCellLibrary.push({
+            ...item,
+            id: 'cell_preset_' + now + '_' + idx,
+            image: ''
+          });
+          addedCount++;
+        });
+
+        if (addedCount > 0) {
+          if (typeof saveCellLibraryToStorage === 'function') saveCellLibraryToStorage();
+          if (typeof renderCellLibrary === 'function') renderCellLibrary();
+          toast(`🎉 Đã nạp thêm ${addedCount} mã cell chuẩn vào thư viện!`);
+        } else {
+          toast('✓ Toàn bộ mã cell chuẩn đã có sẵn trong thư viện rồi!');
+        }
+      }
+
+      function injectCellToolbarButtons() {
+        const addBtn = document.getElementById('btn-cell-lib-add');
+        if (!addBtn || document.getElementById('btn-cell-lib-ai-batch')) return;
+
+        const wrap = addBtn.parentElement;
+        if (!wrap) return;
+
+        const aiBtn = document.createElement('button');
+        aiBtn.type = 'button';
+        aiBtn.id = 'btn-cell-lib-ai-batch';
+        aiBtn.className = 'h-8 px-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-extrabold text-[11px] transition';
+        aiBtn.textContent = '✨ Nhập AI';
+        aiBtn.onclick = openAiBatchCellModal;
+
+        const presetBtn = document.createElement('button');
+        presetBtn.type = 'button';
+        presetBtn.id = 'btn-cell-lib-preset-pack';
+        presetBtn.className = 'h-8 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] transition';
+        presetBtn.textContent = '📥 Nạp 60+ cell';
+        presetBtn.onclick = importPresetCommonCells;
+
+        wrap.insertBefore(presetBtn, addBtn);
+        wrap.insertBefore(aiBtn, addBtn);
+      }
+
+      function syncToolbarVisibility() {
+        const hide = (typeof isCustomerPreviewActive !== 'undefined' && isCustomerPreviewActive) ||
+          (typeof isQuickEditLocked !== 'undefined' && isQuickEditLocked);
+        ['btn-cell-lib-ai-batch', 'btn-cell-lib-preset-pack'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('hidden', hide);
+        });
+      }
+
+      function openAiBatchCellModal() {
+        if ((typeof isCustomerPreviewActive !== 'undefined' && isCustomerPreviewActive) ||
+            (typeof isQuickEditLocked !== 'undefined' && isQuickEditLocked)) {
+          toast('Đang khóa chỉnh sửa hoặc ở chế độ Khách!');
+          return;
+        }
+        aiDraftCells = [];
+        const html = `
+          <div class="space-y-2.5">
+            <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-950 leading-relaxed">
+              Gõ hoặc dán danh sách tên cell (cách nhau bằng <strong>dấu phẩy</strong> hoặc <strong>xuống dòng</strong>), AI sẽ tự tra datasheet chuẩn và điền đủ thông số:
+            </div>
+            <textarea
+              id="ai-batch-cell-input"
+              rows="4"
+              placeholder="Ví dụ:&#10;Samsung 30Q, LG HG2, Molicel P45B&#10;Lishen 2170LA, Ampace JP40, EVE 40PL"
+              class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900 text-xs focus:outline-none focus:border-indigo-500"
+            ></textarea>
+            <button
+              type="button"
+              id="btn-run-ai-batch-cells"
+              onclick="window.__runAiBatchCellLookup()"
+              class="w-full h-10 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition"
+            >
+              <span>✨ AI tự tra thông số ngay</span>
+            </button>
+            <div id="ai-batch-cell-preview" class="space-y-2 max-h-60 overflow-y-auto"></div>
+          </div>
+        `;
+        if (typeof openCellModal === 'function') {
+          openCellModal('✨ Nhập nhanh Cell bằng AI', html);
+        }
+      }
+
+      window.__runAiBatchCellLookup = async function () {
+        const raw = (document.getElementById('ai-batch-cell-input')?.value || '').trim();
+        const prevBox = document.getElementById('ai-batch-cell-preview');
+        const btn = document.getElementById('btn-run-ai-batch-cells');
+        if (!raw) {
+          toast('Vui lòng nhập ít nhất 1 tên cell pin!');
+          return;
+        }
+
+        const info = typeof storeInfo !== 'undefined' ? storeInfo : {};
+        const apiKey = String(info.geminiApiKey || '').trim();
+        const proxyUrl = String(info.geminiProxyUrl || '').trim();
+        if (!apiKey && !proxyUrl) {
+          if (prevBox) {
+            prevBox.innerHTML = '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold">⚠️ Chưa nhập Gemini API Key! Hãy vào mục <strong>🤖 Cài đặt AI</strong> ở Trang chủ để dán khóa API trước nhé.</div>';
+          }
+          return;
+        }
+
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = '⏳ AI đang tra datasheet các mã cell...';
+        }
+        if (prevBox) {
+          prevBox.innerHTML = '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center text-slate-500 font-bold">Đang phân tích thông số kỹ thuật từng cell...</div>';
+        }
+
+        const prompt = [
+          'Hãy trả về DUY NHẤT một mảng JSON hợp lệ (không markdown, không giải thích thêm) chứa thông số kỹ thuật chuẩn datasheet của các cell pin sau:',
+          raw,
+          'Mỗi phần tử trong mảng JSON phải có đúng các trường:',
+          '{"name":"Tên mã đầy đủ","shortName":"Tên gọi ngắn gọn","brand":"Hãng sản xuất","size":"18650 hoặc 21700 hoặc 26650 hoặc 32700","capacityMah":2500,"dischargeContA":30,"dischargePulseA":45,"irText":"11 – 13 mΩ","voltage":"3.6V (Sạc 4.2V • Ngắt 2.5V)","chargeSpec":"Chuẩn 1.5A • Nhanh 4A","chemistry":"INR hoặc LiFePO4","weight":"46g","cycleLife":"≥ 300 chu kỳ","origin":"Xuất xứ","wrapColor":"#0d9488","shopNote":"1 câu tư vấn ứng dụng đóng pin thực tế bằng tiếng Việt"}'
+        ].join('\n');
+
+        const reqBody = JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.2, maxOutputTokens: 3000 }
+        });
+
+        const targets = proxyUrl
+          ? [{ url: proxyUrl, headers: { 'Content-Type': 'application/json' } }]
+          : [
+              {
+                url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey),
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
+              },
+              {
+                url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(apiKey),
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
+              }
+            ];
+
+        try {
+          let jsonArr = null;
+          let errMsg = '';
+          for (let i = 0; i < targets.length; i++) {
+            try {
+              const res = await fetch(targets[i].url, {
+                method: 'POST',
+                headers: targets[i].headers,
+                body: reqBody
+              });
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) {
+                errMsg = data?.error?.message || ('HTTP ' + res.status);
+                continue;
+              }
+              const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              const cleaned = txt.replace(/
+```json/gi, '').replace(/```/g, '').trim();
+              const startIdx = cleaned.indexOf('[');
+              const endIdx = cleaned.lastIndexOf(']');
+              if (startIdx !== -1 && endIdx !== -1) {
+                jsonArr = JSON.parse(cleaned.slice(startIdx, endIdx + 1));
+                break;
+              }
+            } catch (e) {
+              errMsg = e?.message || 'Lỗi kết nối';
+            }
+          }
+
+          if (!Array.isArray(jsonArr) || jsonArr.length === 0) {
+            if (prevBox) {
+              prevBox.innerHTML = `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold">⚠️ Không lấy được dữ liệu: ${esc(errMsg || 'Thử nhập rõ tên mã cell hơn')}</div>`;
+            }
+            return;
+          }
+
+          aiDraftCells = jsonArr.map((c, idx) => ({
+            id: 'cell_ai_' + Date.now() + '_' + idx,
+            name: String(c.name || c.shortName || 'Cell mới').trim(),
+            shortName: String(c.shortName || c.name || 'Cell').trim(),
+            brand: String(c.brand || 'Khác').trim(),
+            size: String(c.size || '18650').trim(),
+            capacityMah: Number(c.capacityMah) || 0,
+            dischargeContA: Number(c.dischargeContA) || 0,
+            dischargePulseA: Number(c.dischargePulseA) || 0,
+            irText: String(c.irText || '--').trim(),
+            voltage: String(c.voltage || '3.6V (Sạc 4.2V • Ngắt 2.5V)').trim(),
+            chargeSpec: String(c.chargeSpec || 'Chuẩn 1.5A').trim(),
+            chemistry: String(c.chemistry || 'INR').trim(),
+            weight: String(c.weight || '45g').trim(),
+            cycleLife: String(c.cycleLife || '≥ 300 chu kỳ').trim(),
+            origin: String(c.origin || '').trim(),
+            wrapColor: /^#[0-9a-f]{6}$/i.test(String(c.wrapColor || '')) ? c.wrapColor : '#0d9488',
+            image: '',
+            shopNote: String(c.shopNote || '').trim(),
+            _checked: true
+          }));
+
+          if (prevBox) {
+            prevBox.innerHTML =
+              `<div class="text-[11px] font-black text-emerald-700">✓ AI đã tra xong ${aiDraftCells.length} mã cell:</div>` +
+              aiDraftCells
+                .map(
+                  (c, i) => `
+                  <label class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" checked onchange="window.__toggleAiDraftCell(${i}, this.checked)" class="mt-0.5 accent-indigo-600" />
+                    <div class="min-w-0 flex-1">
+                      <div class="font-black text-slate-900">${esc(c.name)} <span class="text-[10px] text-sky-700">(${esc(c.size)})</span></div>
+                      <div class="text-[10px] font-bold text-slate-600">${c.capacityMah}mAh • Xả ${c.dischargeContA}A • Nội trở ${esc(c.irText)}</div>
+                      <div class="text-[10px] text-slate-500 line-clamp-1">${esc(c.shopNote)}</div>
+                    </div>
+                  </label>
+                `
+                )
+                .join('') +
+              `<button type="button" onclick="window.__saveAiDraftCells()" class="w-full h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">✓ Lưu tất cả vào Thư viện</button>`;
+          }
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = '✨ AI tự tra thông số ngay';
+          }
+        }
+      };
+
+      window.__toggleAiDraftCell = function (idx, checked) {
+        if (aiDraftCells[idx]) aiDraftCells[idx]._checked = Boolean(checked);
+      };
+
+      window.__saveAiDraftCells = function () {
+        const selected = aiDraftCells.filter((c) => c._checked);
+        if (selected.length === 0) {
+          toast('Chưa chọn cell nào để lưu!');
+          return;
+        }
+        selected.forEach((c) => {
+          const clean = { ...c };
+          delete clean._checked;
+          storeCellLibrary.unshift(clean);
+        });
+        if (typeof saveCellLibraryToStorage === 'function') saveCellLibraryToStorage();
+        if (typeof renderCellLibrary === 'function') renderCellLibrary();
+        if (typeof closeCellModal === 'function') closeCellModal();
+        toast(`🎉 Đã thêm ${selected.length} mã cell vào thư viện!`);
+      };
+
+      function init() {
+        injectCellToolbarButtons();
+        syncToolbarVisibility();
+        if (typeof window.applyCustomerViewMode === 'function' && !window.applyCustomerViewMode.__cellImporterHooked) {
+          const orig = window.applyCustomerViewMode;
+          const wrapped = function () {
+            const res = orig.apply(this, arguments);
+            syncToolbarVisibility();
+            return res;
+          };
+          wrapped.__cellImporterHooked = true;
+          window.applyCustomerViewMode = wrapped;
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
 </body>
 </html>
