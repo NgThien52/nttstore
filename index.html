@@ -3929,13 +3929,19 @@
       }
     }
 
-    function copyCustomerAppLink() {
+   function copyCustomerAppLink() {
       const link = getCustomerAppShareUrl();
-      copyTextToClipboard(link, 'Đã copy link App Khách hàng!');
-      openManualCopyModal(
-        `🔗 Link App Khách hàng ${storeInfo.name || 'NTT Store'}:\n${link}\n\n(Gửi link này cho khách mở bằng Chrome hoặc Safari để cài App lên màn hình chính)`,
-        'Link App Khách hàng'
-      );
+      const storeName = storeInfo.name || 'NTT Store';
+      const msg = [
+        `🔗 Link App Khách hàng ${storeName}:`,
+        link,
+        ``,
+        `📲 Hướng dẫn cài App về màn hình chính:`,
+        `• Android (Chrome): Mở link bằng Chrome → bấm dấu 3 chấm (⋮) góc trên → chọn "Thêm vào Màn hình chính" (hoặc "Cài đặt ứng dụng").`,
+        `• iPhone (Safari): Mở link bằng Safari → bấm nút Chia sẻ (ô vuông có mũi tên lên) → chọn "Thêm vào MH chính".`
+      ].join('\n');
+      copyTextToClipboard(msg, 'Đã copy link & hướng dẫn cài App!');
+      openManualCopyModal(msg, 'Link & Hướng dẫn cài App');
     }
 
     function shareCustomerAppToFriends() {
