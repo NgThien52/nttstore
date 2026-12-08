@@ -7055,7 +7055,7 @@
       renderCellLibraryCards();
     }
 
-    function renderCellLibraryCards() {
+   function renderCellLibraryCards() {
       const grid = document.getElementById('cell-lib-grid');
       const badge = document.getElementById('cell-lib-count-badge');
       if (!grid) return;
@@ -7092,74 +7092,6 @@
                   ? `<div class="grid grid-cols-2 gap-1">
                        <button type="button" onclick="openCellFormModal('${c.id}')" class="h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-[10px]">Sửa</button>
                        <button type="button" onclick="deleteCellItem('${c.id}')" class="h-7 rounded-lg bg-rose-50 text-rose-600 font-bold text-[10px]">Xóa</button>
-                     </div>`
-                  : ''
-              }
-            </div>
-          </article>
-        `;
-        })
-        .join('');
-    }
-    function renderCellLibraryCards() {
-      const grid = document.getElementById('cell-lib-grid');
-      const badge = document.getElementById('cell-lib-count-badge');
-      if (!grid) return;
-
-      const list = getFilteredCellLibrary();
-      if (badge) badge.textContent = `${list.length}/${storeCellLibrary.length} mẫu`;
-
-      if (list.length === 0) {
-        grid.innerHTML = '<div class="rounded-2xl bg-white/95 p-6 text-center text-xs font-bold text-slate-400 border border-slate-200">Không tìm thấy cell pin phù hợp bộ lọc.</div>';
-        return;
-      }
-
-      const hideEdits = isCustomerPreviewActive || isQuickEditLocked;
-      grid.innerHTML = list
-        .map((c) => {
-          const isCmp = cellCompareIds.includes(c.id);
-          return `
-          <article class="bg-white/95 rounded-2xl p-3.5 border ${isCmp ? 'border-sky-500 ring-2 ring-sky-200' : 'border-slate-200/90'} modern-card-shadow space-y-2.5 text-xs">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-black text-[10px]">${escapeHtmlSafe(c.size || '18650')}</span>
-            </div>
-
-            ${renderCellLibraryVisual(c, 108)}
-
-            <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold text-sky-700">
-              <span>${escapeHtmlSafe(c.brand || '')}</span>
-              <span class="text-slate-500">Xả tức thời: ${escapeHtmlSafe(c.dischargePulseA || '--')}A</span>
-            </div>
-
-            <h3 class="text-sm font-black text-slate-900 leading-snug">${escapeHtmlSafe(c.name)}</h3>
-
-            <div class="grid grid-cols-3 gap-1.5 text-center">
-              <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div class="text-[9px] font-extrabold text-slate-400 uppercase">Dung lượng</div>
-                <div class="text-xs font-black text-sky-700 mt-0.5">${escapeHtmlSafe(c.capacityMah || 0)} mAh</div>
-              </div>
-              <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div class="text-[9px] font-extrabold text-slate-400 uppercase">Xả liên tục</div>
-                <div class="text-xs font-black text-amber-600 mt-0.5">${escapeHtmlSafe(c.dischargeContA || 0)} A</div>
-              </div>
-              <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div class="text-[9px] font-extrabold text-slate-400 uppercase">Nội trở</div>
-                <div class="text-xs font-black text-emerald-700 mt-0.5">${escapeHtmlSafe(c.irText || '--')}</div>
-              </div>
-            </div>
-
-            ${c.shopNote ? `<div class="p-2.5 rounded-xl bg-slate-50 border-l-2 border-sky-500 text-[11px] text-slate-600 font-medium leading-relaxed">${escapeHtmlSafe(c.shopNote)}</div>` : ''}
-
-            <div class="flex items-center justify-between gap-1.5 pt-1 flex-wrap">
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="openCellDetailModal('${c.id}')" class="px-2.5 py-1.5 rounded-xl btn-primary-gradient font-extrabold text-[11px]">Chi tiết</button>
-                <button type="button" onclick="toggleCellCompareId('${c.id}')" class="px-2.5 py-1.5 rounded-xl ${isCmp ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 text-slate-800'} font-extrabold text-[11px]">${isCmp ? '✓ Đang chọn' : '⚖️ So sánh'}</button>
-              </div>
-              ${
-                !hideEdits
-                  ? `<div class="flex items-center gap-1">
-                       <button type="button" onclick="openCellFormModal('${c.id}')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-bold text-[11px]">Sửa</button>
-                       <button type="button" onclick="deleteCellItem('${c.id}')" class="px-2 py-1.5 rounded-xl bg-rose-50 text-rose-600 font-bold text-[11px]">Xóa</button>
                      </div>`
                   : ''
               }
