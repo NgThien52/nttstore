@@ -7995,7 +7995,7 @@ async function handleAiChatSubmit(e) {
         return addedCount;
       }
 
-      function injectCellToolbarButtons() {
+    function injectCellToolbarButtons() {
         const addBtn = document.getElementById('btn-cell-lib-add');
         if (!addBtn || document.getElementById('btn-cell-lib-ai-batch')) return;
 
@@ -8008,16 +8008,29 @@ async function handleAiChatSubmit(e) {
         aiBtn.className = 'h-8 px-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-extrabold text-[11px] transition';
         aiBtn.textContent = '✨ Nhập AI';
         aiBtn.onclick = openAiBatchCellModal;
-
-        const presetBtn = document.createElement('button');
-        presetBtn.type = 'button';
-        presetBtn.id = 'btn-cell-lib-preset-pack';
-        presetBtn.className = 'h-8 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] transition';
-        presetBtn.textContent = '📥 Nạp 60+ cell';
-        presetBtn.onclick = function () { importPresetCommonCells(false); };
-
-        wrap.insertBefore(presetBtn, addBtn);
         wrap.insertBefore(aiBtn, addBtn);
+
+        const existingKeys = new Set();
+        (typeof storeCellLibrary !== 'undefined' ? storeCellLibrary : []).forEach(function (c) {
+          existingKeys.add(normKey(c.name));
+          existingKeys.add(normKey(c.shortName));
+        });
+        const hasMissingPresets = PRESET_COMMON_CELLS.some(function (item) {
+          return !existingKeys.has(normKey(item.name)) && !existingKeys.has(normKey(item.shortName));
+        });
+
+        if (hasMissingPresets) {
+          const presetBtn = document.createElement('button');
+          presetBtn.type = 'button';
+          presetBtn.id = 'btn-cell-lib-preset-pack';
+          presetBtn.className = 'h-8 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] transition';
+          presetBtn.textContent = '📥 Nạp 60+ cell';
+          presetBtn.onclick = function () {
+            importPresetCommonCells(false);
+            presetBtn.remove();
+          };
+          wrap.insertBefore(presetBtn, addBtn);
+        }
       }
 
       function syncToolbarVisibility() {
