@@ -3402,7 +3402,7 @@
       copyTextToClipboard(currentZoomQrData.qrValue || currentZoomQrData.desc, 'Đã copy nội dung mã QR!');
     }
 
-    function compressImageFileToDataUrl(file, maxSide, quality, callback) {
+  function compressImageFileToDataUrl(file, maxSide, quality, callback) {
       if (!file) return;
       showToast('⏳ Đang xử lý ảnh...');
       const objectUrl = URL.createObjectURL(file);
@@ -3439,17 +3439,6 @@
         showToast('⚠️ Điện thoại không đọc được định dạng ảnh này!');
       };
       img.src = objectUrl;
-    }
-          const cvs = document.createElement('canvas');
-          cvs.width = w;
-          cvs.height = h;
-          const ctx = cvs.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          callback(cvs.toDataURL('image/jpeg', quality));
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
     }
 
     function openStoreEditModal(tab = 'info') {
