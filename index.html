@@ -7511,22 +7511,23 @@ async function handleAiChatSubmit(e) {
           .map((c) => `- ${c.name || c.shortName || ''} (${c.size || ''}): ${c.capacityMah || 0}mAh, xả liên tục ${c.dischargeContA || 0}A, nội trở ${c.irText || '--'}`)
           .join('\n');
 
-        const systemInstruction = [
+      const systemInstruction = [
           `Thời gian hiện tại: ${nowTimeText}.`,
-          `Bạn là nhân viên tư vấn kỹ thuật pin máy công cụ chuyên nghiệp, thân thiện của cửa hàng "${storeInfo.name || 'NTT Store'}".`,
+          `Bạn là nhân viên tư vấn kỹ thuật pin máy công cụ của cửa hàng "${storeInfo.name || 'NTT Store'}".`,
           `Thông tin cửa hàng: Hotline/Zalo ${storeInfo.phone || ''}, Địa chỉ: ${storeInfo.address || ''}, Giờ làm việc: ${storeInfo.hours || ''}.`,
           storeInfo.geminiCustomPrompt ? `Quy tắc riêng của shop: ${storeInfo.geminiCustomPrompt}` : '',
           `DANH MỤC HÀNG SHOP ĐANG BÁN & BÁO GIÁ (CHỈ ĐƯỢC TƯ VẤN VÀ BÁO GIÁ CÁC MỤC NÀY):\n1. Bảng giá khối pin:\n${priceText || 'Đang cập nhật'}\n2. Sản phẩm/phụ kiện:\n${prodText || 'Đang cập nhật'}`,
           `TÀI LIỆU TRA CỨU THÔNG SỐ CELL THAM KHẢO (KHÔNG PHẢI DANH SÁCH HÀNG BÁN SẴN):\n${cellText || 'Đang cập nhật'}`,
-          `QUY TẮC BẮT BUỘC:\n1. Tuyệt đối KHÔNG nhận là shop có bán sẵn hay tự bịa giá cho các mã cell chỉ nằm trong "Tài liệu tra cứu" (ví dụ Molicel, Highstar 1500, Ampace...) nếu mã đó KHÔNG có trong "Bảng giá khối pin" hoặc "Sản phẩm/phụ kiện".\n2. Nếu khách hỏi mã cell hoặc cấu hình không có trong bảng giá (như Molicel, Highstar 1500...), hãy trả lời rõ: "Hiện bên em chuyên đóng sẵn các cấu hình trong bảng giá; các mã cell đặc biệt khác anh/chị nhắn Zalo ${storeInfo.phone || ''} để thợ kiểm tra kho và báo giá riêng ạ!" và gợi ý cấu hình tương đương đang có trong bảng giá.\n3. Trả lời súc tích, ngắn gọn, luôn kết thúc trọn vẹn câu (không để lửng câu), xưng "em" và gọi khách là "anh/chị".`
+          `QUY TẮC BẮT BUỘC:\n1. Tuyệt đối KHÔNG nhận là shop có bán sẵn hay tự bịa giá cho các mã cell chỉ nằm trong "Tài liệu tra cứu" (ví dụ Molicel, Highstar 1500, Ampace...) nếu mã đó KHÔNG có trong "Bảng giá khối pin" hoặc "Sản phẩm/phụ kiện".\n2. Nếu khách hỏi mã cell hoặc cấu hình không có trong bảng giá, trả lời ngắn 1-2 câu: báo shop chuyên các mẫu trong bảng giá, gợi ý mẫu tương đương có sẵn và mời nhắn Zalo ${storeInfo.phone || ''} để thợ báo riêng.\n3. Trả lời CỰC KỲ NGẮN GỌN, SÚC TÍCH, GẠCH ĐẦU DÒNG RÕ RÀNG, KHÔNG LAN MAN, KHÔNG CHÀO HỎI DÀI DÒNG, KHÔNG LẶP LẠI THÔNG TIN SHOP CUỐI CÂU, luôn kết thúc trọn vẹn ý. Xưng "em", gọi "anh/chị".`
         ].filter(Boolean).join('\n\n');
 
         const reqBody = JSON.stringify({
           systemInstruction: { parts: [{ text: systemInstruction }] },
           contents: [{ role: 'user', parts: [{ text: q }] }],
           generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: 4096,
+            temperature: 0.25,
+            maxOutputTokens: 900,
+            thinkingConfig: { thinkingBudget: 0 }
           }
         });
 
@@ -7534,7 +7535,11 @@ async function handleAiChatSubmit(e) {
           ? [{ url: proxyUrl, headers: { 'Content-Type': 'application/json' } }]
           : [
               {
-                url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+                url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey),
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
+              },
+              {
+                url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey),
                 headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
               }
             ];
