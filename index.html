@@ -8387,8 +8387,9 @@ async function handleAiChatSubmit(e) {
     (function () {
       'use strict';
 
-      const SFX_MUTE_KEY = 'ntt_ui_sfx_muted_v4';
+      const SFX_MUTE_KEY = 'ntt_ui_sfx_muted_v5';
       let audioCtx = null;
+      let noiseBuffer = null;
 
       function isSfxMuted() {
         return localStorage.getItem(SFX_MUTE_KEY) === '1';
@@ -8405,100 +8406,150 @@ async function handleAiChatSubmit(e) {
         return audioCtx;
       }
 
-      // Bộ hiệu ứng âm thanh UI Tương Lai (Futuristic Sci-Fi / Hologram) rõ nét trên loa điện thoại
-      function playFuturisticSound(type) {
+      // Tạo bộ đệm nhiễu trắng để tổng hợp tiếng lướt gió không gian (Air Whoosh) & tiếng chạm cơ học
+      function getNoiseBuffer(ctx) {
+        if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) return noiseBuffer;
+        const length = Math.floor(ctx.sampleRate * 0.4);
+        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        noiseBuffer = buffer;
+        return buffer;
+      }
+
+      // Bộ tổng hợp FM (Carrier + Modulator) tạo chất âm kim loại / thủy tinh / AI tương lai
+      function playFmTone(ctx, start, dur, carrierFreq, modFreq, modDepth, vol) {
+        const carrier = ctx.createOscillator();
+        const mod = ctx.createOscillator();
+        const modGain = ctx.createGain();
+        const outGain = ctx.createGain();
+
+        carrier.type = 'sine';
+        carrier.frequency.setValueAtTime(carrierFreq, start);
+
+        mod.type = 'sine';
+        mod.frequency.setValueAtTime(modFreq, start);
+
+        modGain.gain.setValueAtTime(modDepth, start);
+        modGain.gain.exponentialRampToValueAtTime(1, start + dur);
+
+        outGain.gain.setValueAtTime(0.0001, start);
+        outGain.gain.linearRampToValueAtTime(vol, start + 0.004);
+        outGain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+        mod.connect(modGain);
+        modGain.connect(carrier.frequency);
+        carrier.connect(outGain);
+        outGain.connect(ctx.destination);
+
+        carrier.start(start);
+        mod.start(start);
+        carrier.stop(start + dur + 0.01);
+        mod.stop(start + dur + 0.01);
+      }
+
+      // Tiếng Bass trầm tạo lực đầm chắc (Sub-Bass Thump)
+      function playSubPunch(ctx, start, dur, fStart, fEnd, vol) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(fStart, start);
+        osc.frequency.exponentialRampToValueAtTime(fEnd, start + dur);
+
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(vol, start + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.01);
+      }
+
+      // Tiếng lướt gió / chạm hạt không khí (Filtered Noise)
+      function playAirTransient(ctx, start, dur, fStart, fEnd, q, vol) {
+        const src = ctx.createBufferSource();
+        src.buffer = getNoiseBuffer(ctx);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(fStart, start);
+        filter.frequency.exponentialRampToValueAtTime(fEnd, start + dur);
+        filter.Q.setValueAtTime(q, start);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(vol, start + dur * 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        src.start(start);
+        src.stop(start + dur + 0.01);
+      }
+
+      function playNextGenSound(type) {
         if (isSfxMuted()) return;
         const ctx = getCtx();
         if (!ctx) return;
-        const now = ctx.currentTime;
-
-        function pulse(opts) {
-          const osc = ctx.createOscillator();
-          const subOsc = ctx.createOscillator();
-          const filter = ctx.createBiquadFilter();
-          const gain = ctx.createGain();
-
-          const start = now + (opts.delay || 0);
-          const dur = opts.dur || 0.08;
-
-          osc.type = opts.wave || 'sawtooth';
-          osc.frequency.setValueAtTime(opts.f1, start);
-          if (opts.f2 && opts.f2 !== opts.f1) {
-            osc.frequency.exponentialRampToValueAtTime(opts.f2, start + dur);
-          }
-
-          // Tạo độ vang kim loại tương lai (detune harmonic)
-          subOsc.type = 'sine';
-          subOsc.frequency.setValueAtTime(opts.f1 * 1.5, start);
-          if (opts.f2 && opts.f2 !== opts.f1) {
-            subOsc.frequency.exponentialRampToValueAtTime(opts.f2 * 1.5, start + dur);
-          }
-
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(opts.cutoff || 4800, start);
-          filter.Q.setValueAtTime(opts.q || 4.5, start);
-
-          const subGain = ctx.createGain();
-          subGain.gain.setValueAtTime(0.45, start);
-
-          gain.gain.setValueAtTime(0.0001, start);
-          gain.gain.linearRampToValueAtTime(opts.vol || 0.14, start + 0.006);
-          gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-
-          osc.connect(filter);
-          subOsc.connect(subGain);
-          subGain.connect(filter);
-          filter.connect(gain);
-          gain.connect(ctx.destination);
-
-          osc.start(start);
-          subOsc.start(start);
-          osc.stop(start + dur + 0.015);
-          subOsc.stop(start + dur + 0.015);
-        }
+        const t = ctx.currentTime;
 
         switch (type) {
-          case 'ai': // Quét Hologram AI 3 nhịp tương lai
-            pulse({ f1: 620, f2: 1480, wave: 'sawtooth', dur: 0.075, cutoff: 5200, q: 5.5, vol: 0.14 });
-            pulse({ f1: 1180, f2: 2360, wave: 'triangle', delay: 0.06, dur: 0.085, cutoff: 6200, q: 5.0, vol: 0.13 });
-            pulse({ f1: 1760, f2: 3100, wave: 'sine', delay: 0.125, dur: 0.13, cutoff: 7000, q: 4.0, vol: 0.12 });
+          case 'tap': // Haptic Glass Click: tiếng chạm kính xúc giác + âm vọng pha lê siêu ngắn
+            playAirTransient(ctx, t, 0.018, 3200, 1400, 2.5, 0.14);
+            playFmTone(ctx, t, 0.045, 1950, 3900, 420, 0.09);
             break;
 
-          case 'cart': // Nạp năng lượng giỏ hàng
-            pulse({ f1: 880, f2: 1760, wave: 'triangle', dur: 0.08, cutoff: 5000, q: 4.5, vol: 0.15 });
-            pulse({ f1: 1320, f2: 2640, wave: 'sawtooth', delay: 0.065, dur: 0.12, cutoff: 6000, q: 4.5, vol: 0.13 });
+          case 'tab': // Holo Air Slide: tiếng lướt gió không gian + ping định vị khoang
+            playAirTransient(ctx, t, 0.11, 650, 3400, 3.8, 0.16);
+            playFmTone(ctx, t + 0.025, 0.09, 1320, 2640, 280, 0.085);
             break;
 
-          case 'success': // Xác nhận hệ thống / Chốt đơn
-            pulse({ f1: 780, f2: 1170, wave: 'triangle', dur: 0.08, cutoff: 4800, q: 4.0, vol: 0.14 });
-            pulse({ f1: 1170, f2: 1560, wave: 'triangle', delay: 0.065, dur: 0.09, cutoff: 5400, q: 4.0, vol: 0.14 });
-            pulse({ f1: 1560, f2: 2340, wave: 'sine', delay: 0.13, dur: 0.16, cutoff: 6800, q: 3.5, vol: 0.14 });
+          case 'ai': // Neural Core Pulse: âm thanh biến tần FM đặc trưng của AI / Robot thông minh
+            playFmTone(ctx, t, 0.075, 720, 2150, 950, 0.11);
+            playFmTone(ctx, t + 0.06, 0.08, 1080, 3240, 1200, 0.11);
+            playFmTone(ctx, t + 0.125, 0.15, 1620, 810, 600, 0.10);
+            playAirTransient(ctx, t + 0.05, 0.14, 1800, 4600, 4.5, 0.09);
             break;
 
-          case 'vip': // Kích hoạt chế độ VIP
-            pulse({ f1: 1046, f2: 2093, wave: 'sine', dur: 0.09, cutoff: 6000, q: 5.0, vol: 0.14 });
-            pulse({ f1: 1568, f2: 3136, wave: 'triangle', delay: 0.06, dur: 0.15, cutoff: 7200, q: 5.0, vol: 0.13 });
+          case 'cart': // Capacitor Charge: tiếng tụ nạp năng lượng + chuông thủy tinh kép
+            playSubPunch(ctx, t, 0.09, 140, 55, 0.18);
+            playFmTone(ctx, t + 0.015, 0.11, 1174.66, 2349.32, 520, 0.11); // D6
+            playFmTone(ctx, t + 0.075, 0.15, 1760.00, 3520.00, 640, 0.11); // A6
             break;
 
-          case 'tab': // Chuyển khoang / Tab màn hình HUD
-            pulse({ f1: 540, f2: 1420, wave: 'sawtooth', dur: 0.075, cutoff: 4200, q: 5.0, vol: 0.12 });
+          case 'success': // Quantum Unlock: bass đầm + hợp âm chuông pha lê 3 nốt mở khóa
+            playSubPunch(ctx, t, 0.12, 120, 48, 0.20);
+            playFmTone(ctx, t + 0.01, 0.12, 1046.50, 2093.00, 380, 0.11); // C6
+            playFmTone(ctx, t + 0.065, 0.14, 1567.98, 3135.96, 460, 0.11); // G6
+            playFmTone(ctx, t + 0.12, 0.22, 2349.32, 4698.64, 520, 0.10); // D7
             break;
 
-          case 'toggle': // Khóa / Mở chốt điện tử
-            pulse({ f1: 1850, f2: 920, wave: 'square', dur: 0.045, cutoff: 4600, q: 4.0, vol: 0.11 });
+          case 'vip': // Cyber Diamond Shimmer: chuỗi ánh kim 4 nốt siêu tốc
+            playFmTone(ctx, t, 0.10, 1318.51, 3955.53, 700, 0.10);        // E6
+            playFmTone(ctx, t + 0.045, 0.11, 1661.22, 4983.66, 750, 0.10); // G#6
+            playFmTone(ctx, t + 0.09, 0.12, 1975.53, 5926.59, 800, 0.10);  // B6
+            playFmTone(ctx, t + 0.135, 0.20, 2637.02, 5274.04, 600, 0.11); // E7
             break;
 
-          case 'close': // Thu hồi / Đóng cửa sổ HUD
-            pulse({ f1: 1100, f2: 320, wave: 'sawtooth', dur: 0.09, cutoff: 3400, q: 4.5, vol: 0.13 });
+          case 'toggle': // Magnetic Latch: tiếng chốt nam châm hút sắc gọn
+            playAirTransient(ctx, t, 0.015, 4500, 2000, 3.0, 0.15);
+            playFmTone(ctx, t + 0.008, 0.035, 2400, 1200, 500, 0.09);
             break;
 
-          default: // 'tap': Tiếng chạm màn hình cảm ứng Sci-Fi kép
-            pulse({ f1: 1350, f2: 2025, wave: 'triangle', dur: 0.042, cutoff: 5200, q: 4.8, vol: 0.12 });
+          case 'close': // Power Retract: tiếng thu hồi năng lượng + bass hạ
+            playSubPunch(ctx, t, 0.09, 130, 42, 0.16);
+            playFmTone(ctx, t, 0.09, 980, 320, 680, 0.10);
+            playAirTransient(ctx, t, 0.08, 2400, 500, 2.5, 0.10);
             break;
         }
       }
 
-      window.playNttUiSound = playFuturisticSound;
+      window.playNttUiSound = playNextGenSound;
 
       document.addEventListener('pointerdown', function (e) {
         const el = e.target && e.target.closest('button, a, [role="button"], label, input[type="checkbox"], select');
@@ -8510,21 +8561,21 @@ async function handleAiChatSubmit(e) {
         const cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
 
         if (txt.includes('giỏ') || txt.trim() === '+' || id.includes('cart')) {
-          playFuturisticSound('cart');
+          playNextGenSound('cart');
         } else if (txt.includes('lưu') || txt.includes('đặt hàng') || txt.includes('chốt') || txt.includes('xác nhận') || txt.includes('nạp')) {
-          playFuturisticSound('success');
+          playNextGenSound('success');
         } else if (id.includes('ai') || txt.includes('trợ lý') || txt.includes('nhập ai')) {
-          playFuturisticSound('ai');
+          playNextGenSound('ai');
         } else if (id.includes('vip') || txt.includes('vip') || txt.includes('ưu đãi')) {
-          playFuturisticSound('vip');
+          playNextGenSound('vip');
         } else if (txt.includes('đóng') || txt.includes('hủy') || txt.includes('xóa') || txt.trim() === '×' || txt.trim() === '✕') {
-          playFuturisticSound('close');
+          playNextGenSound('close');
         } else if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'LABEL') {
-          playFuturisticSound('toggle');
+          playNextGenSound('toggle');
         } else if (cls.includes('tab') || id.includes('tab') || id.includes('nav')) {
-          playFuturisticSound('tab');
+          playNextGenSound('tab');
         } else {
-          playFuturisticSound('tap');
+          playNextGenSound('tap');
         }
       }, { passive: true });
 
@@ -8550,7 +8601,7 @@ async function handleAiChatSubmit(e) {
           const nextMuted = !isSfxMuted();
           localStorage.setItem(SFX_MUTE_KEY, nextMuted ? '1' : '0');
           syncIcon();
-          if (!nextMuted) playFuturisticSound('ai');
+          if (!nextMuted) playNextGenSound('ai');
         });
 
         syncIcon();
