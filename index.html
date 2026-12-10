@@ -8387,7 +8387,7 @@ async function handleAiChatSubmit(e) {
     (function () {
       'use strict';
 
-      const SFX_MUTE_KEY = 'ntt_ui_sfx_muted_v3';
+      const SFX_MUTE_KEY = 'ntt_ui_sfx_muted_v4';
       let audioCtx = null;
 
       function isSfxMuted() {
@@ -8405,84 +8405,100 @@ async function handleAiChatSubmit(e) {
         return audioCtx;
       }
 
-      // Bộ 8 hiệu ứng âm thanh UI phong cách Công nghệ / Cyber-Glass hiện đại
-      function playTechSound(type) {
+      // Bộ hiệu ứng âm thanh UI Tương Lai (Futuristic Sci-Fi / Hologram) rõ nét trên loa điện thoại
+      function playFuturisticSound(type) {
         if (isSfxMuted()) return;
         const ctx = getCtx();
         if (!ctx) return;
         const now = ctx.currentTime;
 
-        function synth(opts) {
+        function pulse(opts) {
           const osc = ctx.createOscillator();
+          const subOsc = ctx.createOscillator();
           const filter = ctx.createBiquadFilter();
           const gain = ctx.createGain();
 
           const start = now + (opts.delay || 0);
-          const dur = opts.dur || 0.06;
+          const dur = opts.dur || 0.08;
 
-          osc.type = opts.wave || 'sine';
+          osc.type = opts.wave || 'sawtooth';
           osc.frequency.setValueAtTime(opts.f1, start);
           if (opts.f2 && opts.f2 !== opts.f1) {
             osc.frequency.exponentialRampToValueAtTime(opts.f2, start + dur);
           }
 
-          filter.type = opts.filterType || 'bandpass';
-          filter.frequency.setValueAtTime(opts.cutoff || 2200, start);
-          filter.Q.setValueAtTime(opts.q || 1.4, start);
+          // Tạo độ vang kim loại tương lai (detune harmonic)
+          subOsc.type = 'sine';
+          subOsc.frequency.setValueAtTime(opts.f1 * 1.5, start);
+          if (opts.f2 && opts.f2 !== opts.f1) {
+            subOsc.frequency.exponentialRampToValueAtTime(opts.f2 * 1.5, start + dur);
+          }
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(opts.cutoff || 4800, start);
+          filter.Q.setValueAtTime(opts.q || 4.5, start);
+
+          const subGain = ctx.createGain();
+          subGain.gain.setValueAtTime(0.45, start);
 
           gain.gain.setValueAtTime(0.0001, start);
-          gain.gain.linearRampToValueAtTime(opts.vol || 0.07, start + Math.min(0.008, dur * 0.25));
+          gain.gain.linearRampToValueAtTime(opts.vol || 0.14, start + 0.006);
           gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
 
           osc.connect(filter);
+          subOsc.connect(subGain);
+          subGain.connect(filter);
           filter.connect(gain);
           gain.connect(ctx.destination);
 
           osc.start(start);
-          osc.stop(start + dur + 0.01);
+          subOsc.start(start);
+          osc.stop(start + dur + 0.015);
+          subOsc.stop(start + dur + 0.015);
         }
 
         switch (type) {
-          case 'cart': // Tiếng thêm giỏ hàng: 2 xung tinh thể tăng bậc
-            synth({ f1: 980, f2: 1480, wave: 'sine', dur: 0.07, cutoff: 2800, vol: 0.075 });
-            synth({ f1: 1480, f2: 2220, wave: 'triangle', delay: 0.05, dur: 0.11, cutoff: 3400, vol: 0.065 });
+          case 'ai': // Quét Hologram AI 3 nhịp tương lai
+            pulse({ f1: 620, f2: 1480, wave: 'sawtooth', dur: 0.075, cutoff: 5200, q: 5.5, vol: 0.14 });
+            pulse({ f1: 1180, f2: 2360, wave: 'triangle', delay: 0.06, dur: 0.085, cutoff: 6200, q: 5.0, vol: 0.13 });
+            pulse({ f1: 1760, f2: 3100, wave: 'sine', delay: 0.125, dur: 0.13, cutoff: 7000, q: 4.0, vol: 0.12 });
             break;
 
-          case 'success': // Tiếng Lưu / Chốt đơn / Xác nhận: hợp âm công nghệ 3 tầng
-            synth({ f1: 740, f2: 1110, wave: 'sine', dur: 0.09, cutoff: 2400, vol: 0.07 });
-            synth({ f1: 1110, f2: 1480, wave: 'sine', delay: 0.055, dur: 0.11, cutoff: 3000, vol: 0.07 });
-            synth({ f1: 1480, f2: 1975, wave: 'triangle', delay: 0.11, dur: 0.16, cutoff: 3800, vol: 0.055 });
+          case 'cart': // Nạp năng lượng giỏ hàng
+            pulse({ f1: 880, f2: 1760, wave: 'triangle', dur: 0.08, cutoff: 5000, q: 4.5, vol: 0.15 });
+            pulse({ f1: 1320, f2: 2640, wave: 'sawtooth', delay: 0.065, dur: 0.12, cutoff: 6000, q: 4.5, vol: 0.13 });
             break;
 
-          case 'ai': // Tiếng Trợ lý AI: quét tần số cyber mượt
-            synth({ f1: 420, f2: 1260, wave: 'sine', dur: 0.12, cutoff: 2600, q: 2.2, vol: 0.075 });
-            synth({ f1: 840, f2: 2100, wave: 'triangle', delay: 0.045, dur: 0.14, cutoff: 3600, q: 1.8, vol: 0.05 });
+          case 'success': // Xác nhận hệ thống / Chốt đơn
+            pulse({ f1: 780, f2: 1170, wave: 'triangle', dur: 0.08, cutoff: 4800, q: 4.0, vol: 0.14 });
+            pulse({ f1: 1170, f2: 1560, wave: 'triangle', delay: 0.065, dur: 0.09, cutoff: 5400, q: 4.0, vol: 0.14 });
+            pulse({ f1: 1560, f2: 2340, wave: 'sine', delay: 0.13, dur: 0.16, cutoff: 6800, q: 3.5, vol: 0.14 });
             break;
 
-          case 'vip': // Tiếng VIP / Ưu đãi: lấp lánh tần số cao
-            synth({ f1: 1320, f2: 1760, wave: 'sine', dur: 0.08, cutoff: 3200, vol: 0.065 });
-            synth({ f1: 1760, f2: 2640, wave: 'sine', delay: 0.05, dur: 0.14, cutoff: 4200, vol: 0.06 });
+          case 'vip': // Kích hoạt chế độ VIP
+            pulse({ f1: 1046, f2: 2093, wave: 'sine', dur: 0.09, cutoff: 6000, q: 5.0, vol: 0.14 });
+            pulse({ f1: 1568, f2: 3136, wave: 'triangle', delay: 0.06, dur: 0.15, cutoff: 7200, q: 5.0, vol: 0.13 });
             break;
 
-          case 'tab': // Tiếng chuyển tab: lướt không khí ngắn
-            synth({ f1: 520, f2: 1040, wave: 'sine', dur: 0.055, cutoff: 2000, q: 1.6, vol: 0.06 });
+          case 'tab': // Chuyển khoang / Tab màn hình HUD
+            pulse({ f1: 540, f2: 1420, wave: 'sawtooth', dur: 0.075, cutoff: 4200, q: 5.0, vol: 0.12 });
             break;
 
-          case 'toggle': // Tiếng gạt công tắc / ô chọn: tách điện tử sắc gọn
-            synth({ f1: 1600, f2: 820, wave: 'triangle', dur: 0.032, cutoff: 3000, q: 2.0, vol: 0.065 });
+          case 'toggle': // Khóa / Mở chốt điện tử
+            pulse({ f1: 1850, f2: 920, wave: 'square', dur: 0.045, cutoff: 4600, q: 4.0, vol: 0.11 });
             break;
 
-          case 'close': // Tiếng đóng / hủy / xóa: hạ xung trầm mượt
-            synth({ f1: 680, f2: 240, wave: 'sine', dur: 0.075, cutoff: 1400, q: 1.5, vol: 0.075 });
+          case 'close': // Thu hồi / Đóng cửa sổ HUD
+            pulse({ f1: 1100, f2: 320, wave: 'sawtooth', dur: 0.09, cutoff: 3400, q: 4.5, vol: 0.13 });
             break;
 
-          default: // 'tap': tiếng chạm kính cảm ứng siêu gọn
-            synth({ f1: 1180, f2: 590, wave: 'sine', dur: 0.036, cutoff: 2600, q: 1.8, vol: 0.065 });
+          default: // 'tap': Tiếng chạm màn hình cảm ứng Sci-Fi kép
+            pulse({ f1: 1350, f2: 2025, wave: 'triangle', dur: 0.042, cutoff: 5200, q: 4.8, vol: 0.12 });
             break;
         }
       }
 
-      window.playNttUiSound = playTechSound;
+      window.playNttUiSound = playFuturisticSound;
 
       document.addEventListener('pointerdown', function (e) {
         const el = e.target && e.target.closest('button, a, [role="button"], label, input[type="checkbox"], select');
@@ -8494,30 +8510,29 @@ async function handleAiChatSubmit(e) {
         const cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
 
         if (txt.includes('giỏ') || txt.trim() === '+' || id.includes('cart')) {
-          playTechSound('cart');
+          playFuturisticSound('cart');
         } else if (txt.includes('lưu') || txt.includes('đặt hàng') || txt.includes('chốt') || txt.includes('xác nhận') || txt.includes('nạp')) {
-          playTechSound('success');
+          playFuturisticSound('success');
         } else if (id.includes('ai') || txt.includes('trợ lý') || txt.includes('nhập ai')) {
-          playTechSound('ai');
+          playFuturisticSound('ai');
         } else if (id.includes('vip') || txt.includes('vip') || txt.includes('ưu đãi')) {
-          playTechSound('vip');
+          playFuturisticSound('vip');
         } else if (txt.includes('đóng') || txt.includes('hủy') || txt.includes('xóa') || txt.trim() === '×' || txt.trim() === '✕') {
-          playTechSound('close');
+          playFuturisticSound('close');
         } else if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'LABEL') {
-          playTechSound('toggle');
+          playFuturisticSound('toggle');
         } else if (cls.includes('tab') || id.includes('tab') || id.includes('nav')) {
-          playTechSound('tab');
+          playFuturisticSound('tab');
         } else {
-          playTechSound('tap');
+          playFuturisticSound('tap');
         }
       }, { passive: true });
 
-      // Nút loa đơn gọn gàng ngay phía trên nút AI
       function mountAudioDock() {
         if (document.getElementById('ntt-audio-dock')) return;
         const dock = document.createElement('div');
         dock.id = 'ntt-audio-dock';
-        dock.style.cssText = 'position:fixed;right:14px;bottom:134px;z-index:9990;display:flex;align-items:center;justify-content:center;padding:2px;border-radius:9999px;border:1px solid rgba(56,189,248,0.35);background:rgba(15,23,42,0.88);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,0.3);';
+        dock.style.cssText = 'position:fixed;right:14px;bottom:134px;z-index:9990;display:flex;align-items:center;justify-content:center;padding:2px;border-radius:9999px;border:1px solid rgba(56,189,248,0.45);background:rgba(15,23,42,0.88);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,0.3);';
 
         const sfxBtn = document.createElement('button');
         sfxBtn.type = 'button';
@@ -8535,7 +8550,7 @@ async function handleAiChatSubmit(e) {
           const nextMuted = !isSfxMuted();
           localStorage.setItem(SFX_MUTE_KEY, nextMuted ? '1' : '0');
           syncIcon();
-          if (!nextMuted) playTechSound('ai');
+          if (!nextMuted) playFuturisticSound('ai');
         });
 
         syncIcon();
