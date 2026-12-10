@@ -4889,6 +4889,7 @@
       const installShareRow = document.getElementById('customer-install-share-row');
       const powerLbl = document.getElementById('tab-power-label');
       const knowLbl = document.getElementById('tab-knowledge-label');
+      const celllibLbl = document.getElementById('tab-celllib-label');
       const pricingTabBtn = document.getElementById('tab-detailed');
       const navGrid = document.getElementById('bottom-nav-grid');
 
@@ -4916,6 +4917,7 @@
         if (cardBtn) cardBtn.textContent = 'Tài khoản';
         if (powerLbl) powerLbl.textContent = 'Công suất';
         if (knowLbl) knowLbl.textContent = 'Kiến thức';
+        if (celllibLbl) celllibLbl.textContent = 'Thư viện pin';
       } else {
         if (headerIcon) headerIcon.textContent = '🔑';
         if (headerLabel) headerLabel.textContent = 'Đăng nhập VIP';
@@ -4928,6 +4930,7 @@
         if (cardBtn) cardBtn.textContent = 'Đăng nhập VIP';
         if (powerLbl) powerLbl.textContent = isCustomerPreviewActive ? 'Công suất 🔒' : 'Công suất';
         if (knowLbl) knowLbl.textContent = isCustomerPreviewActive ? 'Kiến thức 🔒' : 'Kiến thức';
+        if (celllibLbl) celllibLbl.textContent = isCustomerPreviewActive ? 'Thư viện pin 🔒' : 'Thư viện pin';
       }
     }
 
