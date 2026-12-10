@@ -8387,12 +8387,16 @@ async function handleAiChatSubmit(e) {
     (function () {
       'use strict';
 
-      const SFX_MUTE_KEY = 'ntt_ui_sfx_muted_v5';
+      const SFX_MUTE_KEY = 'ntt_ui_sfx_muted_v6';
       let audioCtx = null;
       let noiseBuffer = null;
 
       function isSfxMuted() {
-        return localStorage.getItem(SFX_MUTE_KEY) === '1';
+        try {
+          return localStorage.getItem(SFX_MUTE_KEY) === '1';
+        } catch (e) {
+          return false;
+        }
       }
 
       function getCtx() {
@@ -8406,7 +8410,6 @@ async function handleAiChatSubmit(e) {
         return audioCtx;
       }
 
-      // Tạo bộ đệm nhiễu trắng để tổng hợp tiếng lướt gió không gian (Air Whoosh) & tiếng chạm cơ học
       function getNoiseBuffer(ctx) {
         if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) return noiseBuffer;
         const length = Math.floor(ctx.sampleRate * 0.4);
@@ -8419,7 +8422,6 @@ async function handleAiChatSubmit(e) {
         return buffer;
       }
 
-      // Bộ tổng hợp FM (Carrier + Modulator) tạo chất âm kim loại / thủy tinh / AI tương lai
       function playFmTone(ctx, start, dur, carrierFreq, modFreq, modDepth, vol) {
         const carrier = ctx.createOscillator();
         const mod = ctx.createOscillator();
@@ -8450,7 +8452,6 @@ async function handleAiChatSubmit(e) {
         mod.stop(start + dur + 0.01);
       }
 
-      // Tiếng Bass trầm tạo lực đầm chắc (Sub-Bass Thump)
       function playSubPunch(ctx, start, dur, fStart, fEnd, vol) {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -8468,7 +8469,6 @@ async function handleAiChatSubmit(e) {
         osc.stop(start + dur + 0.01);
       }
 
-      // Tiếng lướt gió / chạm hạt không khí (Filtered Noise)
       function playAirTransient(ctx, start, dur, fStart, fEnd, q, vol) {
         const src = ctx.createBufferSource();
         src.buffer = getNoiseBuffer(ctx);
@@ -8499,49 +8499,42 @@ async function handleAiChatSubmit(e) {
         const t = ctx.currentTime;
 
         switch (type) {
-          case 'tap': // Haptic Glass Click: tiếng chạm kính xúc giác + âm vọng pha lê siêu ngắn
+          case 'tap':
             playAirTransient(ctx, t, 0.018, 3200, 1400, 2.5, 0.14);
             playFmTone(ctx, t, 0.045, 1950, 3900, 420, 0.09);
             break;
-
-          case 'tab': // Holo Air Slide: tiếng lướt gió không gian + ping định vị khoang
+          case 'tab':
             playAirTransient(ctx, t, 0.11, 650, 3400, 3.8, 0.16);
             playFmTone(ctx, t + 0.025, 0.09, 1320, 2640, 280, 0.085);
             break;
-
-          case 'ai': // Neural Core Pulse: âm thanh biến tần FM đặc trưng của AI / Robot thông minh
+          case 'ai':
             playFmTone(ctx, t, 0.075, 720, 2150, 950, 0.11);
             playFmTone(ctx, t + 0.06, 0.08, 1080, 3240, 1200, 0.11);
             playFmTone(ctx, t + 0.125, 0.15, 1620, 810, 600, 0.10);
             playAirTransient(ctx, t + 0.05, 0.14, 1800, 4600, 4.5, 0.09);
             break;
-
-          case 'cart': // Capacitor Charge: tiếng tụ nạp năng lượng + chuông thủy tinh kép
+          case 'cart':
             playSubPunch(ctx, t, 0.09, 140, 55, 0.18);
-            playFmTone(ctx, t + 0.015, 0.11, 1174.66, 2349.32, 520, 0.11); // D6
-            playFmTone(ctx, t + 0.075, 0.15, 1760.00, 3520.00, 640, 0.11); // A6
+            playFmTone(ctx, t + 0.015, 0.11, 1174.66, 2349.32, 520, 0.11);
+            playFmTone(ctx, t + 0.075, 0.15, 1760.00, 3520.00, 640, 0.11);
             break;
-
-          case 'success': // Quantum Unlock: bass đầm + hợp âm chuông pha lê 3 nốt mở khóa
+          case 'success':
             playSubPunch(ctx, t, 0.12, 120, 48, 0.20);
-            playFmTone(ctx, t + 0.01, 0.12, 1046.50, 2093.00, 380, 0.11); // C6
-            playFmTone(ctx, t + 0.065, 0.14, 1567.98, 3135.96, 460, 0.11); // G6
-            playFmTone(ctx, t + 0.12, 0.22, 2349.32, 4698.64, 520, 0.10); // D7
+            playFmTone(ctx, t + 0.01, 0.12, 1046.50, 2093.00, 380, 0.11);
+            playFmTone(ctx, t + 0.065, 0.14, 1567.98, 3135.96, 460, 0.11);
+            playFmTone(ctx, t + 0.12, 0.22, 2349.32, 4698.64, 520, 0.10);
             break;
-
-          case 'vip': // Cyber Diamond Shimmer: chuỗi ánh kim 4 nốt siêu tốc
-            playFmTone(ctx, t, 0.10, 1318.51, 3955.53, 700, 0.10);        // E6
-            playFmTone(ctx, t + 0.045, 0.11, 1661.22, 4983.66, 750, 0.10); // G#6
-            playFmTone(ctx, t + 0.09, 0.12, 1975.53, 5926.59, 800, 0.10);  // B6
-            playFmTone(ctx, t + 0.135, 0.20, 2637.02, 5274.04, 600, 0.11); // E7
+          case 'vip':
+            playFmTone(ctx, t, 0.10, 1318.51, 3955.53, 700, 0.10);
+            playFmTone(ctx, t + 0.045, 0.11, 1661.22, 4983.66, 750, 0.10);
+            playFmTone(ctx, t + 0.09, 0.12, 1975.53, 5926.59, 800, 0.10);
+            playFmTone(ctx, t + 0.135, 0.20, 2637.02, 5274.04, 600, 0.11);
             break;
-
-          case 'toggle': // Magnetic Latch: tiếng chốt nam châm hút sắc gọn
+          case 'toggle':
             playAirTransient(ctx, t, 0.015, 4500, 2000, 3.0, 0.15);
             playFmTone(ctx, t + 0.008, 0.035, 2400, 1200, 500, 0.09);
             break;
-
-          case 'close': // Power Retract: tiếng thu hồi năng lượng + bass hạ
+          case 'close':
             playSubPunch(ctx, t, 0.09, 130, 42, 0.16);
             playFmTone(ctx, t, 0.09, 980, 320, 680, 0.10);
             playAirTransient(ctx, t, 0.08, 2400, 500, 2.5, 0.10);
@@ -8554,13 +8547,13 @@ async function handleAiChatSubmit(e) {
       document.addEventListener('pointerdown', function (e) {
         const el = e.target && e.target.closest('button, a, [role="button"], label, input[type="checkbox"], select');
         if (!el || el.disabled) return;
-       if (el.closest('.ntt-header-sfx-btn')) return;
+        if (el.closest('.ntt-header-sfx-btn')) return;
 
         const txt = (el.textContent || '').toLowerCase();
         const id = (el.id || '').toLowerCase();
         const cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
 
-      if (txt.includes('giỏ') || txt.trim() === '+' || id.includes('cart')) {
+        if (txt.includes('giỏ') || txt.trim() === '+' || id.includes('cart')) {
           playNextGenSound('cart');
         } else if (txt.includes('lưu') || txt.includes('đặt hàng') || txt.includes('chốt') || txt.includes('xác nhận') || txt.includes('nạp')) {
           playNextGenSound('success');
@@ -8579,7 +8572,7 @@ async function handleAiChatSubmit(e) {
         }
       }, { passive: true });
 
-    function mountAudioDock() {
+      function mountAudioDock() {
         const themeBtns = document.querySelectorAll('button[onclick="toggleDarkWorkshopMode()"]');
         if (!themeBtns.length) return;
 
@@ -8602,7 +8595,9 @@ async function handleAiChatSubmit(e) {
           sfxBtn.addEventListener('click', function (ev) {
             ev.stopPropagation();
             const nextMuted = !isSfxMuted();
-            localStorage.setItem(SFX_MUTE_KEY, nextMuted ? '1' : '0');
+            try {
+              localStorage.setItem(SFX_MUTE_KEY, nextMuted ? '1' : '0');
+            } catch (e) {}
             syncAllIcons();
             if (!nextMuted) playNextGenSound('ai');
           });
@@ -8612,30 +8607,13 @@ async function handleAiChatSubmit(e) {
 
         syncAllIcons();
       }
-        function syncIcon() {
-          const sfxOff = isSfxMuted();
-          sfxBtn.textContent = sfxOff ? '🔇' : '🔊';
-          sfxBtn.style.opacity = sfxOff ? '0.45' : '1';
-        }
-
-        sfxBtn.addEventListener('click', function (ev) {
-          ev.stopPropagation();
-          const nextMuted = !isSfxMuted();
-          localStorage.setItem(SFX_MUTE_KEY, nextMuted ? '1' : '0');
-          syncIcon();
-          if (!nextMuted) playNextGenSound('ai');
-        });
-
-        syncIcon();
-        dock.appendChild(sfxBtn);
-        document.body.appendChild(dock);
-      }
 
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', mountAudioDock);
       } else {
         mountAudioDock();
       }
+      setTimeout(mountAudioDock, 300);
     })();
   </script>
 </body>
