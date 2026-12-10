@@ -8554,7 +8554,7 @@ async function handleAiChatSubmit(e) {
       document.addEventListener('pointerdown', function (e) {
         const el = e.target && e.target.closest('button, a, [role="button"], label, input[type="checkbox"], select');
         if (!el || el.disabled) return;
-        if (el.closest('#ntt-audio-dock')) return;
+       if (el.closest('.ntt-header-sfx-btn')) return;
 
         const txt = (el.textContent || '').toLowerCase();
         const id = (el.id || '').toLowerCase();
@@ -8579,17 +8579,39 @@ async function handleAiChatSubmit(e) {
         }
       }, { passive: true });
 
-      function mountAudioDock() {
-        if (document.getElementById('ntt-audio-dock')) return;
-        const dock = document.createElement('div');
-        dock.id = 'ntt-audio-dock';
-        dock.style.cssText = 'position:fixed;right:14px;bottom:134px;z-index:9990;display:flex;align-items:center;justify-content:center;padding:2px;border-radius:9999px;border:1px solid rgba(56,189,248,0.45);background:rgba(15,23,42,0.88);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,0.3);';
+    function mountAudioDock() {
+        const themeBtns = document.querySelectorAll('button[onclick="toggleDarkWorkshopMode()"]');
+        if (!themeBtns.length) return;
 
-        const sfxBtn = document.createElement('button');
-        sfxBtn.type = 'button';
-        sfxBtn.title = 'Bật / Tắt âm thanh chạm';
-        sfxBtn.style.cssText = 'width:34px;height:34px;border-radius:9999px;border:none;background:transparent;color:#f8fafc;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity 0.2s;';
+        function syncAllIcons() {
+          const sfxOff = isSfxMuted();
+          document.querySelectorAll('.ntt-header-sfx-btn').forEach(function (btn) {
+            btn.textContent = sfxOff ? '🔇' : '🔊';
+            btn.style.opacity = sfxOff ? '0.55' : '1';
+          });
+        }
 
+        themeBtns.forEach(function (themeBtn) {
+          if (themeBtn.parentElement && themeBtn.parentElement.querySelector('.ntt-header-sfx-btn')) return;
+
+          const sfxBtn = document.createElement('button');
+          sfxBtn.type = 'button';
+          sfxBtn.className = 'ntt-header-sfx-btn w-8 h-8 rounded-xl bg-white/80 hover:bg-white active:scale-95 border border-sky-200/80 text-slate-700 font-bold text-xs flex items-center justify-center shadow-2xs transition shrink-0';
+          sfxBtn.title = 'Bật / Tắt âm thanh chạm';
+
+          sfxBtn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            const nextMuted = !isSfxMuted();
+            localStorage.setItem(SFX_MUTE_KEY, nextMuted ? '1' : '0');
+            syncAllIcons();
+            if (!nextMuted) playNextGenSound('ai');
+          });
+
+          themeBtn.insertAdjacentElement('afterend', sfxBtn);
+        });
+
+        syncAllIcons();
+      }
         function syncIcon() {
           const sfxOff = isSfxMuted();
           sfxBtn.textContent = sfxOff ? '🔇' : '🔊';
