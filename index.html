@@ -8380,5 +8380,142 @@ async function handleAiChatSubmit(e) {
       }
     })();
   </script>
+  <script>
+    (function () {
+      'use strict';
+
+      const MUTE_KEY = 'ntt_ui_sound_muted_v1';
+      let audioCtx = null;
+
+      function isMuted() {
+        return localStorage.getItem(MUTE_KEY) === '1';
+      }
+
+      function getCtx() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playUiSound(type) {
+        if (isMuted()) return;
+        const ctx = getCtx();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+
+        if (type === 'success') {
+          [523.25, 659.25].forEach(function (freq, idx) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.065);
+            gain.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.065 + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.16);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.065);
+            osc.stop(now + idx * 0.065 + 0.17);
+          });
+          return;
+        }
+
+        if (type === 'close') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.065);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.075);
+          return;
+        }
+
+        if (type === 'pop') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.055);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+          return;
+        }
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(580, now);
+        osc.frequency.exponentialRampToValueAtTime(260, now + 0.038);
+        gain.gain.setValueAtTime(0.065, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      }
+
+      window.playNttUiSound = playUiSound;
+
+      document.addEventListener('pointerdown', function (e) {
+        const el = e.target && e.target.closest('button, a, [role="button"], label');
+        if (!el || el.disabled) return;
+        const txt = (el.textContent || '').toLowerCase();
+        const id = (el.id || '').toLowerCase();
+
+        if (txt.includes('giỏ') || txt.includes('lưu') || txt.includes('đặt hàng') || txt.includes('chốt') || txt.includes('xác nhận')) {
+          playUiSound('success');
+        } else if (txt.includes('đóng') || txt.includes('hủy') || txt.includes('xóa') || txt.trim() === '×' || txt.trim() === '✕') {
+          playUiSound('close');
+        } else if (id.includes('ai') || id.includes('vip') || id.includes('cart') || txt.includes('trợ lý') || txt.includes('vip')) {
+          playUiSound('pop');
+        } else {
+          playUiSound('tap');
+        }
+      }, { passive: true });
+
+      function mountSoundToggleBtn() {
+        if (document.getElementById('ntt-sound-toggle-btn')) return;
+        const btn = document.createElement('button');
+        btn.id = 'ntt-sound-toggle-btn';
+        btn.type = 'button';
+        btn.title = 'Bật / Tắt âm thanh chạm';
+        btn.style.cssText = 'position:fixed;right:12px;bottom:84px;z-index:9990;width:36px;height:36px;border-radius:9999px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.82);color:#f8fafc;font-size:15px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,0.25);cursor:pointer;';
+        function syncIcon() {
+          btn.textContent = isMuted() ? '🔇' : '🔊';
+          btn.style.opacity = isMuted() ? '0.65' : '1';
+        }
+        btn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const nextMuted = !isMuted();
+          localStorage.setItem(MUTE_KEY, nextMuted ? '1' : '0');
+          syncIcon();
+          if (!nextMuted) playUiSound('success');
+        });
+        syncIcon();
+        document.body.appendChild(btn);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mountSoundToggleBtn);
+      } else {
+        mountSoundToggleBtn();
+      }
+    })();
+  </script>
 </body>
 </html>
