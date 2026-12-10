@@ -8392,6 +8392,8 @@ async function handleAiChatSubmit(e) {
       let audioCtx = null;
       let bgmTimer = null;
       let bgmBeat = 0;
+      let currentTrackId = Math.floor(Math.random() * 100) + 1;
+      let currentTrackData = null;
 
       function isSfxMuted() {
         return localStorage.getItem(SFX_MUTE_KEY) === '1';
@@ -8473,35 +8475,91 @@ async function handleAiChatSubmit(e) {
 
       window.playNttUiSound = playUiSound;
 
-      // Nhạc nền Lo-fi Electric Piano + Bass + Giai điệu chính (32 nhịp / vòng lặp)
-      const PROGRESSION = [
-        { bass: 87.31, chord: [174.61, 220.00, 261.63, 329.63, 392.00] },  // Fmaj9
-        { bass: 82.41, chord: [164.81, 196.00, 246.94, 293.66, 392.00] },  // Em7
-        { bass: 73.42, chord: [146.83, 174.61, 220.00, 261.63, 329.63] },  // Dm9
-        { bass: 65.41, chord: [130.81, 196.00, 246.94, 293.66, 329.63] },  // Cmaj9
-        { bass: 110.00, chord: [164.81, 196.00, 220.00, 261.63, 329.63] }, // Am7
-        { bass: 73.42, chord: [146.83, 174.61, 220.00, 261.63, 349.23] },  // Dm7
-        { bass: 98.00, chord: [146.83, 174.61, 220.00, 261.63, 329.63] },  // G13sus4
-        { bass: 65.41, chord: [130.81, 164.81, 196.00, 246.94, 293.66] }   // Cmaj7
+      // Kho 100 bản nhạc nền Lo-fi Piano / Chill tự động phát ngẫu nhiên
+      const BASE_SCALE_SEMITONES = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21];
+      const KEY_SHIFTS = [-5, -3, -2, 0, 2, 3, 5, 7, -4, 4];
+
+      const CHORD_SETS = [
+        [[3,5,7,9], [2,4,6,8], [1,3,5,7], [0,2,4,6], [5,7,9,11], [1,3,5,7], [4,6,8,10], [0,2,4,6]],
+        [[0,2,4,6], [5,7,9,11], [3,5,7,9], [4,6,8,10], [0,2,4,6], [2,4,6,8], [1,3,5,7], [4,6,8,10]],
+        [[5,7,9,11], [3,5,7,9], [0,2,4,6], [4,6,8,10], [5,7,9,11], [1,3,5,7], [2,4,6,8], [0,2,4,6]],
+        [[1,3,5,7], [4,6,8,10], [0,2,4,6], [5,7,9,11], [1,3,5,7], [3,5,7,9], [4,6,8,10], [0,2,4,6]],
+        [[3,5,7,9], [4,6,8,10], [2,4,6,8], [5,7,9,11], [1,3,5,7], [4,6,8,10], [0,2,4,6], [0,2,4,6]],
+        [[0,2,4,6], [2,4,6,8], [3,5,7,9], [4,6,8,10], [5,7,9,11], [3,5,7,9], [1,3,5,7], [4,6,8,10]],
+        [[3,5,7,9], [0,2,4,6], [1,3,5,7], [4,6,8,10], [2,4,6,8], [5,7,9,11], [1,3,5,7], [0,2,4,6]],
+        [[5,7,9,11], [4,6,8,10], [3,5,7,9], [2,4,6,8], [1,3,5,7], [0,2,4,6], [4,6,8,10], [0,2,4,6]],
+        [[0,2,4,6], [3,5,7,9], [5,7,9,11], [4,6,8,10], [2,4,6,8], [1,3,5,7], [3,5,7,9], [0,2,4,6]],
+        [[1,3,5,7], [2,4,6,8], [3,5,7,9], [4,6,8,10], [5,7,9,11], [4,6,8,10], [1,3,5,7], [0,2,4,6]]
       ];
 
-      // Giai điệu piano ngân nga theo từng nhịp (0 = nghỉ ngân)
-      const MELODY_32 = [
-        659.25, 0, 587.33, 523.25,
-        493.88, 0, 392.00, 440.00,
-        523.25, 0, 587.33, 659.25,
-        587.33, 0, 0, 493.88,
-        523.25, 659.25, 783.99, 0,
-        698.46, 659.25, 587.33, 523.25,
-        587.33, 0, 493.88, 440.00,
-        392.00, 0, 493.88, 523.25
+      const MELODY_PATTERNS = [
+        [9,-1,8,7, 6,-1,4,5, 7,-1,8,9, 8,-1,-1,6, 7,9,11,-1, 10,9,8,7, 8,-1,6,5, 4,-1,6,7],
+        [7,9,11,9, 8,-1,7,-1, 5,7,9,8, 7,-1,-1,-1, 9,11,12,11, 9,8,7,5, 6,-1,7,8, 7,-1,-1,-1],
+        [11,-1,9,7, 8,-1,6,-1, 9,-1,7,5, 6,-1,4,-1, 7,8,9,11, 9,-1,7,-1, 8,7,6,5, 4,-1,-1,-1],
+        [4,6,7,9, 8,-1,6,-1, 5,7,8,10, 9,-1,7,-1, 6,8,9,11, 10,9,8,7, 6,-1,5,-1, 4,-1,-1,-1],
+        [9,8,7,6, 7,-1,9,-1, 8,7,6,5, 6,-1,8,-1, 7,9,11,12, 11,9,8,7, 8,-1,9,-1, 7,-1,-1,-1],
+        [12,-1,11,9, 10,-1,8,-1, 9,-1,8,7, 8,-1,6,-1, 7,-1,9,11, 9,-1,7,6, 5,-1,6,8, 7,-1,-1,-1],
+        [7,-1,4,6, 7,-1,8,-1, 9,-1,6,7, 8,-1,-1,-1, 10,-1,8,9, 7,-1,5,6, 7,-1,6,5, 4,-1,-1,-1],
+        [8,9,11,-1, 9,8,7,-1, 6,7,9,-1, 7,6,4,-1, 5,7,8,9, 11,-1,9,-1, 8,-1,6,5, 4,-1,-1,-1],
+        [6,-1,7,8, 9,-1,11,9, 8,-1,7,6, 7,-1,-1,-1, 9,8,7,5, 6,-1,8,-1, 7,6,5,4, 4,-1,-1,-1],
+        [11,9,8,7, 9,-1,7,-1, 10,8,7,6, 8,-1,6,-1, 9,11,12,11, 9,7,8,9, 7,-1,6,5, 4,-1,-1,-1]
       ];
+
+      function midiToFreq(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      function buildTrackByNumber(trackNum) {
+        const idx = ((trackNum - 1) % 100 + 100) % 100;
+        const chordIdx = idx % 10;
+        const melodyIdx = Math.floor(idx / 10);
+        const keyShift = KEY_SHIFTS[(chordIdx + melodyIdx * 3) % KEY_SHIFTS.length];
+        const rootMidi = 60 + keyShift;
+        const tempoMs = 440 + (idx % 5) * 22;
+
+        const bars = CHORD_SETS[chordIdx].map(function (degList) {
+          const bassMidi = rootMidi - 12 + BASE_SCALE_SEMITONES[degList[0]];
+          const chordFreqs = degList.map(function (d) {
+            return midiToFreq(rootMidi + BASE_SCALE_SEMITONES[d]);
+          });
+          return { bass: midiToFreq(bassMidi), chord: chordFreqs };
+        });
+
+        const melody = MELODY_PATTERNS[melodyIdx].map(function (deg, step) {
+          if (deg < 0) return 0;
+          const tweak = (step % 4 === 3 && idx % 3 === 1) ? 1 : 0;
+          const finalDeg = Math.min(BASE_SCALE_SEMITONES.length - 1, deg + tweak);
+          return midiToFreq(rootMidi + 12 + BASE_SCALE_SEMITONES[finalDeg]);
+        });
+
+        return {
+          id: idx + 1,
+          bars: bars,
+          melody: melody,
+          tempoMs: tempoMs
+        };
+      }
+
+      function switchToRandomTrack() {
+        let nextId = Math.floor(Math.random() * 100) + 1;
+        if (nextId === currentTrackId) nextId = (nextId % 100) + 1;
+        currentTrackId = nextId;
+        currentTrackData = buildTrackByNumber(currentTrackId);
+        bgmBeat = 0;
+
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = setInterval(stepBgmBeat, currentTrackData.tempoMs);
+        }
+      }
+
+      currentTrackData = buildTrackByNumber(currentTrackId);
 
       function playRhodesNote(ctx, freq, startTime, dur, peakVol, isMelody) {
         const filter = ctx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(isMelody ? 1350 : 680, startTime);
-        filter.frequency.exponentialRampToValueAtTime(isMelody ? 520 : 280, startTime + dur);
+        filter.frequency.setValueAtTime(isMelody ? 1320 : 660, startTime);
+        filter.frequency.exponentialRampToValueAtTime(isMelody ? 500 : 260, startTime + dur);
         filter.connect(ctx.destination);
 
         const osc1 = ctx.createOscillator();
@@ -8515,7 +8573,7 @@ async function handleAiChatSubmit(e) {
         osc2.frequency.setValueAtTime(freq * 2, startTime);
 
         const subGain = ctx.createGain();
-        subGain.gain.setValueAtTime(isMelody ? 0.16 : 0.12, startTime);
+        subGain.gain.setValueAtTime(isMelody ? 0.15 : 0.11, startTime);
 
         gain.gain.setValueAtTime(0.0001, startTime);
         gain.gain.linearRampToValueAtTime(peakVol, startTime + 0.035);
@@ -8538,29 +8596,35 @@ async function handleAiChatSubmit(e) {
         const ctx = getCtx();
         if (!ctx || ctx.state !== 'running') return;
 
+        // Hết 64 nhịp tự động chuyển ngẫu nhiên sang bản nhạc khác trong kho 100 bài
+        if (bgmBeat >= 64) {
+          switchToRandomTrack();
+        }
+
+        const track = currentTrackData || buildTrackByNumber(1);
         const now = ctx.currentTime;
         const step = bgmBeat % 32;
         const barIdx = Math.floor(step / 4);
         const beatInBar = step % 4;
-        const barData = PROGRESSION[barIdx];
+        const barData = track.bars[barIdx];
 
         if (beatInBar === 0) {
-          playRhodesNote(ctx, barData.bass, now, 1.85, 0.028, false);
+          playRhodesNote(ctx, barData.bass, now, 1.8, 0.026, false);
           barData.chord.forEach(function (noteFreq, i) {
-            playRhodesNote(ctx, noteFreq, now + i * 0.045, 1.85, 0.013, false);
+            playRhodesNote(ctx, noteFreq, now + i * 0.045, 1.8, 0.012, false);
           });
         }
 
         if (beatInBar === 2) {
           barData.chord.slice(1, 4).forEach(function (noteFreq, i) {
-            playRhodesNote(ctx, noteFreq, now + i * 0.03, 0.85, 0.009, false);
+            playRhodesNote(ctx, noteFreq, now + i * 0.03, 0.85, 0.0085, false);
           });
         }
 
-        const leadFreq = MELODY_32[step];
+        const leadFreq = track.melody[step];
         if (leadFreq > 0) {
-          const noteDur = (MELODY_32[(step + 1) % 32] === 0) ? 1.05 : 0.56;
-          playRhodesNote(ctx, leadFreq, now + 0.01, noteDur, 0.024, true);
+          const noteDur = (track.melody[(step + 1) % 32] === 0) ? 1.02 : 0.54;
+          playRhodesNote(ctx, leadFreq, now + 0.01, noteDur, 0.022, true);
         }
 
         bgmBeat++;
@@ -8568,8 +8632,9 @@ async function handleAiChatSubmit(e) {
 
       function startBgmLoop() {
         if (bgmTimer || !isBgmEnabled()) return;
+        if (!currentTrackData) currentTrackData = buildTrackByNumber(currentTrackId);
         stepBgmBeat();
-        bgmTimer = setInterval(stepBgmBeat, 480);
+        bgmTimer = setInterval(stepBgmBeat, currentTrackData.tempoMs);
       }
 
       function stopBgmLoop() {
