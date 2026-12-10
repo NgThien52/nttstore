@@ -8383,7 +8383,7 @@ async function handleAiChatSubmit(e) {
       }
     })();
   </script>
- <script>
+<script>
     (function () {
       'use strict';
 
@@ -8391,14 +8391,13 @@ async function handleAiChatSubmit(e) {
       const BGM_ON_KEY = 'ntt_ui_bgm_on_v2';
       let audioCtx = null;
       let bgmTimer = null;
-      let bgmStep = 0;
+      let bgmBeat = 0;
 
       function isSfxMuted() {
         return localStorage.getItem(SFX_MUTE_KEY) === '1';
       }
 
       function isBgmEnabled() {
-        // Mặc định bật nhạc nền nhẹ; bấm nút 🎵 để tắt/mở bất cứ lúc nào
         return localStorage.getItem(BGM_ON_KEY) !== '0';
       }
 
@@ -8413,7 +8412,7 @@ async function handleAiChatSubmit(e) {
         return audioCtx;
       }
 
-      // 8 loại hiệu ứng âm thanh UI khác nhau
+      // 8 hiệu ứng âm thanh chạm UI
       function playUiSound(type) {
         if (isSfxMuted()) return;
         const ctx = getCtx();
@@ -8438,35 +8437,35 @@ async function handleAiChatSubmit(e) {
         }
 
         switch (type) {
-          case 'cart': // 3 nốt vui tai khi thêm giỏ hàng
+          case 'cart':
             tone(587.33, 587.33, 'sine', 0, 0.11, 0.08);
             tone(783.99, 783.99, 'sine', 0.055, 0.12, 0.08);
             tone(1046.5, 1046.5, 'sine', 0.11, 0.18, 0.07);
             break;
-          case 'success': // Hợp âm ấm khi Lưu / Chốt đơn
+          case 'success':
             tone(523.25, 523.25, 'sine', 0, 0.16, 0.08);
             tone(659.25, 659.25, 'sine', 0.06, 0.2, 0.08);
             tone(783.99, 783.99, 'triangle', 0.12, 0.24, 0.06);
             break;
-          case 'ai': // Tiếng công nghệ khi mở / hỏi AI
+          case 'ai':
             tone(380, 760, 'sine', 0, 0.14, 0.07);
             tone(760, 1140, 'triangle', 0.07, 0.16, 0.05);
             break;
-          case 'vip': // Tiếng lấp lánh khi bấm VIP / Ưu đãi
+          case 'vip':
             tone(659.25, 659.25, 'sine', 0, 0.1, 0.07);
             tone(880, 880, 'sine', 0.05, 0.12, 0.07);
             tone(1318.5, 1318.5, 'sine', 0.1, 0.22, 0.06);
             break;
-          case 'tab': // Tiếng lướt chuyển tab
+          case 'tab':
             tone(340, 520, 'sine', 0, 0.065, 0.06);
             break;
-          case 'toggle': // Tiếng gạt công tắc / checkbox
+          case 'toggle':
             tone(480, 640, 'triangle', 0, 0.045, 0.06);
             break;
-          case 'close': // Tiếng trầm nhẹ khi đóng / xóa
+          case 'close':
             tone(380, 185, 'triangle', 0, 0.075, 0.07);
             break;
-          default: // 'tap': tiếng bấm nút chuẩn
+          default:
             tone(560, 260, 'triangle', 0, 0.04, 0.06);
             break;
         }
@@ -8474,49 +8473,103 @@ async function handleAiChatSubmit(e) {
 
       window.playNttUiSound = playUiSound;
 
-      // Nhạc nền Ambient Chill nhẹ nhàng (Hợp âm Fmaj7 -> Em7 -> Dm7 -> Cmaj7)
-      const BGM_CHORDS = [
-        [174.61, 220.00, 261.63, 329.63], // Fmaj7
-        [164.81, 196.00, 246.94, 293.66], // Em7
-        [146.83, 174.61, 220.00, 261.63], // Dm7
-        [130.81, 196.00, 246.94, 329.63]  // Cmaj7
+      // Nhạc nền Lo-fi Electric Piano + Bass + Giai điệu chính (32 nhịp / vòng lặp)
+      const PROGRESSION = [
+        { bass: 87.31, chord: [174.61, 220.00, 261.63, 329.63, 392.00] },  // Fmaj9
+        { bass: 82.41, chord: [164.81, 196.00, 246.94, 293.66, 392.00] },  // Em7
+        { bass: 73.42, chord: [146.83, 174.61, 220.00, 261.63, 329.63] },  // Dm9
+        { bass: 65.41, chord: [130.81, 196.00, 246.94, 293.66, 329.63] },  // Cmaj9
+        { bass: 110.00, chord: [164.81, 196.00, 220.00, 261.63, 329.63] }, // Am7
+        { bass: 73.42, chord: [146.83, 174.61, 220.00, 261.63, 349.23] },  // Dm7
+        { bass: 98.00, chord: [146.83, 174.61, 220.00, 261.63, 329.63] },  // G13sus4
+        { bass: 65.41, chord: [130.81, 164.81, 196.00, 246.94, 293.66] }   // Cmaj7
       ];
 
-      function playBgmChord() {
+      // Giai điệu piano ngân nga theo từng nhịp (0 = nghỉ ngân)
+      const MELODY_32 = [
+        659.25, 0, 587.33, 523.25,
+        493.88, 0, 392.00, 440.00,
+        523.25, 0, 587.33, 659.25,
+        587.33, 0, 0, 493.88,
+        523.25, 659.25, 783.99, 0,
+        698.46, 659.25, 587.33, 523.25,
+        587.33, 0, 493.88, 440.00,
+        392.00, 0, 493.88, 523.25
+      ];
+
+      function playRhodesNote(ctx, freq, startTime, dur, peakVol, isMelody) {
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(isMelody ? 1350 : 680, startTime);
+        filter.frequency.exponentialRampToValueAtTime(isMelody ? 520 : 280, startTime + dur);
+        filter.connect(ctx.destination);
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, startTime);
+
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2, startTime);
+
+        const subGain = ctx.createGain();
+        subGain.gain.setValueAtTime(isMelody ? 0.16 : 0.12, startTime);
+
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.linearRampToValueAtTime(peakVol, startTime + 0.035);
+        gain.gain.exponentialRampToValueAtTime(peakVol * 0.45, startTime + dur * 0.45);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+
+        osc1.connect(gain);
+        osc2.connect(subGain);
+        subGain.connect(gain);
+        gain.connect(filter);
+
+        osc1.start(startTime);
+        osc2.start(startTime);
+        osc1.stop(startTime + dur + 0.03);
+        osc2.stop(startTime + dur + 0.03);
+      }
+
+      function stepBgmBeat() {
         if (!isBgmEnabled() || document.hidden) return;
         const ctx = getCtx();
         if (!ctx || ctx.state !== 'running') return;
 
         const now = ctx.currentTime;
-        const chord = BGM_CHORDS[bgmStep % BGM_CHORDS.length];
-        bgmStep++;
+        const step = bgmBeat % 32;
+        const barIdx = Math.floor(step / 4);
+        const beatInBar = step % 4;
+        const barData = PROGRESSION[barIdx];
 
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(520, now);
-        filter.connect(ctx.destination);
+        if (beatInBar === 0) {
+          playRhodesNote(ctx, barData.bass, now, 1.85, 0.028, false);
+          barData.chord.forEach(function (noteFreq, i) {
+            playRhodesNote(ctx, noteFreq, now + i * 0.045, 1.85, 0.013, false);
+          });
+        }
 
-        chord.forEach(function (freq, idx) {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = idx === 0 ? 'sine' : 'triangle';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+        if (beatInBar === 2) {
+          barData.chord.slice(1, 4).forEach(function (noteFreq, i) {
+            playRhodesNote(ctx, noteFreq, now + i * 0.03, 0.85, 0.009, false);
+          });
+        }
 
-          gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
-          gain.gain.linearRampToValueAtTime(0.016, now + idx * 0.08 + 0.45);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 2.7);
+        const leadFreq = MELODY_32[step];
+        if (leadFreq > 0) {
+          const noteDur = (MELODY_32[(step + 1) % 32] === 0) ? 1.05 : 0.56;
+          playRhodesNote(ctx, leadFreq, now + 0.01, noteDur, 0.024, true);
+        }
 
-          osc.connect(gain);
-          gain.connect(filter);
-          osc.start(now + idx * 0.08);
-          osc.stop(now + idx * 0.08 + 2.75);
-        });
+        bgmBeat++;
       }
 
       function startBgmLoop() {
         if (bgmTimer || !isBgmEnabled()) return;
-        playBgmChord();
-        bgmTimer = setInterval(playBgmChord, 2800);
+        stepBgmBeat();
+        bgmTimer = setInterval(stepBgmBeat, 480);
       }
 
       function stopBgmLoop() {
@@ -8526,7 +8579,6 @@ async function handleAiChatSubmit(e) {
         }
       }
 
-      // Tự động phân loại thao tác chạm để phát đúng hiệu ứng
       document.addEventListener('pointerdown', function (e) {
         const ctx = getCtx();
         if (ctx && isBgmEnabled() && !bgmTimer) {
@@ -8560,7 +8612,6 @@ async function handleAiChatSubmit(e) {
         }
       }, { passive: true });
 
-      // Tạm dừng nhạc nền khi ẩn app / chuyển tab để tiết kiệm pin
       document.addEventListener('visibilitychange', function () {
         if (document.hidden) {
           stopBgmLoop();
@@ -8569,7 +8620,6 @@ async function handleAiChatSubmit(e) {
         }
       });
 
-      // Cụm 2 nút nổi: 🎵 Nhạc nền & 🔊 Hiệu ứng chạm
       function mountAudioDock() {
         if (document.getElementById('ntt-audio-dock')) return;
         const dock = document.createElement('div');
