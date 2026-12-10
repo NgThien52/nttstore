@@ -8560,10 +8560,12 @@ async function handleAiChatSubmit(e) {
         const id = (el.id || '').toLowerCase();
         const cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
 
-        if (txt.includes('giỏ') || txt.trim() === '+' || id.includes('cart')) {
+      if (txt.includes('giỏ') || txt.trim() === '+' || id.includes('cart')) {
           playNextGenSound('cart');
         } else if (txt.includes('lưu') || txt.includes('đặt hàng') || txt.includes('chốt') || txt.includes('xác nhận') || txt.includes('nạp')) {
           playNextGenSound('success');
+        } else if (cls.includes('tab') || id.startsWith('tab-') || id.includes('nav')) {
+          playNextGenSound('tab');
         } else if (id.includes('ai') || txt.includes('trợ lý') || txt.includes('nhập ai')) {
           playNextGenSound('ai');
         } else if (id.includes('vip') || txt.includes('vip') || txt.includes('ưu đãi')) {
@@ -8572,8 +8574,6 @@ async function handleAiChatSubmit(e) {
           playNextGenSound('close');
         } else if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'LABEL') {
           playNextGenSound('toggle');
-        } else if (cls.includes('tab') || id.includes('tab') || id.includes('nav')) {
-          playNextGenSound('tab');
         } else {
           playNextGenSound('tap');
         }
