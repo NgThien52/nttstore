@@ -8414,7 +8414,7 @@ async function handleAiChatSubmit(e) {
         return audioCtx;
       }
 
-      // 8 hiệu ứng âm thanh chạm UI
+      // 8 hiệu ứng âm thanh chạm UI vui tai
       function playUiSound(type) {
         if (isSfxMuted()) return;
         const ctx = getCtx();
@@ -8475,34 +8475,38 @@ async function handleAiChatSubmit(e) {
 
       window.playNttUiSound = playUiSound;
 
-      // Kho 100 bản nhạc nền Lo-fi Piano / Chill tự động phát ngẫu nhiên
-      const BASE_SCALE_SEMITONES = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21];
-      const KEY_SHIFTS = [-5, -3, -2, 0, 2, 3, 5, 7, -4, 4];
+      // Kho 100 bản nhạc nền VUI TƯƠI - NĂNG ĐỘNG (Tropical Marimba / Happy Pop)
+      // Thang âm Trưởng tươi sáng (Major Scale 2 quãng tám)
+      const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 24];
+      // Các tông Trưởng sáng sủa (C, D, E, F, G, A)
+      const HAPPY_KEYS = [0, 2, 4, 5, 7, 9, 12, 2, 5, 7];
 
-      const CHORD_SETS = [
-        [[3,5,7,9], [2,4,6,8], [1,3,5,7], [0,2,4,6], [5,7,9,11], [1,3,5,7], [4,6,8,10], [0,2,4,6]],
-        [[0,2,4,6], [5,7,9,11], [3,5,7,9], [4,6,8,10], [0,2,4,6], [2,4,6,8], [1,3,5,7], [4,6,8,10]],
-        [[5,7,9,11], [3,5,7,9], [0,2,4,6], [4,6,8,10], [5,7,9,11], [1,3,5,7], [2,4,6,8], [0,2,4,6]],
-        [[1,3,5,7], [4,6,8,10], [0,2,4,6], [5,7,9,11], [1,3,5,7], [3,5,7,9], [4,6,8,10], [0,2,4,6]],
-        [[3,5,7,9], [4,6,8,10], [2,4,6,8], [5,7,9,11], [1,3,5,7], [4,6,8,10], [0,2,4,6], [0,2,4,6]],
-        [[0,2,4,6], [2,4,6,8], [3,5,7,9], [4,6,8,10], [5,7,9,11], [3,5,7,9], [1,3,5,7], [4,6,8,10]],
-        [[3,5,7,9], [0,2,4,6], [1,3,5,7], [4,6,8,10], [2,4,6,8], [5,7,9,11], [1,3,5,7], [0,2,4,6]],
-        [[5,7,9,11], [4,6,8,10], [3,5,7,9], [2,4,6,8], [1,3,5,7], [0,2,4,6], [4,6,8,10], [0,2,4,6]],
-        [[0,2,4,6], [3,5,7,9], [5,7,9,11], [4,6,8,10], [2,4,6,8], [1,3,5,7], [3,5,7,9], [0,2,4,6]],
-        [[1,3,5,7], [2,4,6,8], [3,5,7,9], [4,6,8,10], [5,7,9,11], [4,6,8,10], [1,3,5,7], [0,2,4,6]]
+      // 10 vòng hòa âm Trưởng (Major) rộn ràng, tích cực (I - V - vi - IV, I - IV - V - I...)
+      const HAPPY_CHORD_SETS = [
+        [[0,2,4], [4,6,8], [5,7,9], [3,5,7], [0,2,4], [3,5,7], [4,6,8], [0,2,4]],
+        [[0,2,4], [3,5,7], [4,6,8], [0,2,4], [0,2,4], [3,5,7], [4,6,8], [0,2,4]],
+        [[0,2,4], [4,6,8], [3,5,7], [4,6,8], [0,2,4], [5,7,9], [3,5,7], [4,6,8]],
+        [[3,5,7], [4,6,8], [0,2,4], [0,2,4], [3,5,7], [4,6,8], [5,7,9], [4,6,8]],
+        [[0,2,4], [2,4,6], [3,5,7], [4,6,8], [0,2,4], [3,5,7], [4,6,8], [0,2,4]],
+        [[0,2,4], [4,6,8], [5,7,9], [3,5,7], [3,5,7], [0,2,4], [4,6,8], [0,2,4]],
+        [[0,2,4], [3,5,7], [0,2,4], [4,6,8], [3,5,7], [4,6,8], [3,5,7], [0,2,4]],
+        [[4,6,8], [3,5,7], [0,2,4], [4,6,8], [0,2,4], [3,5,7], [4,6,8], [0,2,4]],
+        [[0,2,4], [5,7,9], [3,5,7], [4,6,8], [0,2,4], [4,6,8], [3,5,7], [0,2,4]],
+        [[0,2,4], [3,5,7], [4,6,8], [5,7,9], [3,5,7], [0,2,4], [4,6,8], [0,2,4]]
       ];
 
-      const MELODY_PATTERNS = [
-        [9,-1,8,7, 6,-1,4,5, 7,-1,8,9, 8,-1,-1,6, 7,9,11,-1, 10,9,8,7, 8,-1,6,5, 4,-1,6,7],
-        [7,9,11,9, 8,-1,7,-1, 5,7,9,8, 7,-1,-1,-1, 9,11,12,11, 9,8,7,5, 6,-1,7,8, 7,-1,-1,-1],
-        [11,-1,9,7, 8,-1,6,-1, 9,-1,7,5, 6,-1,4,-1, 7,8,9,11, 9,-1,7,-1, 8,7,6,5, 4,-1,-1,-1],
-        [4,6,7,9, 8,-1,6,-1, 5,7,8,10, 9,-1,7,-1, 6,8,9,11, 10,9,8,7, 6,-1,5,-1, 4,-1,-1,-1],
-        [9,8,7,6, 7,-1,9,-1, 8,7,6,5, 6,-1,8,-1, 7,9,11,12, 11,9,8,7, 8,-1,9,-1, 7,-1,-1,-1],
-        [12,-1,11,9, 10,-1,8,-1, 9,-1,8,7, 8,-1,6,-1, 7,-1,9,11, 9,-1,7,6, 5,-1,6,8, 7,-1,-1,-1],
-        [7,-1,4,6, 7,-1,8,-1, 9,-1,6,7, 8,-1,-1,-1, 10,-1,8,9, 7,-1,5,6, 7,-1,6,5, 4,-1,-1,-1],
-        [8,9,11,-1, 9,8,7,-1, 6,7,9,-1, 7,6,4,-1, 5,7,8,9, 11,-1,9,-1, 8,-1,6,5, 4,-1,-1,-1],
-        [6,-1,7,8, 9,-1,11,9, 8,-1,7,6, 7,-1,-1,-1, 9,8,7,5, 6,-1,8,-1, 7,6,5,4, 4,-1,-1,-1],
-        [11,9,8,7, 9,-1,7,-1, 10,8,7,6, 8,-1,6,-1, 9,11,12,11, 9,7,8,9, 7,-1,6,5, 4,-1,-1,-1]
+      // 10 giai điệu Marimba/Kalimba nhảy nhót, vui tươi (32 nhịp móc đơn)
+      const HAPPY_MELODIES = [
+        [7,9,11,9, 7,9,11,-1, 12,11,9,7, 9,-1,7,-1, 7,9,11,12, 11,9,7,9, 11,9,7,5, 7,-1,-1,-1],
+        [4,7,9,7, 11,9,7,-1, 5,9,11,9, 7,-1,4,-1, 7,11,12,11, 9,7,5,7, 9,7,5,4, 7,-1,-1,-1],
+        [11,11,9,7, 9,9,7,5, 7,9,11,12, 11,-1,9,-1, 12,11,9,7, 9,11,12,-1, 11,9,7,9, 7,-1,-1,-1],
+        [7,-1,9,11, 12,-1,11,9, 7,9,11,9, 7,-1,4,-1, 5,7,9,11, 12,11,9,7, 9,11,9,7, 7,-1,-1,-1],
+        [9,7,9,11, 12,11,9,-1, 11,9,11,12, 11,-1,7,-1, 9,7,9,11, 12,13,12,11, 9,11,9,7, 7,-1,-1,-1],
+        [4,5,7,9, 11,-1,9,7, 9,11,12,11, 9,-1,7,-1, 11,12,13,12, 11,9,7,5, 7,9,11,9, 7,-1,-1,-1],
+        [12,9,7,9, 11,7,4,7, 9,5,4,5, 7,-1,9,-1, 12,9,7,9, 11,12,11,9, 7,9,11,9, 7,-1,-1,-1],
+        [7,7,11,11, 12,12,11,-1, 9,9,7,7, 5,5,4,-1, 7,9,11,12, 11,9,7,9, 11,9,7,5, 7,-1,-1,-1],
+        [11,9,7,9, 11,12,11,-1, 9,7,5,7, 9,11,9,-1, 7,9,11,12, 13,12,11,9, 7,9,11,9, 7,-1,-1,-1],
+        [7,9,7,11, 9,11,9,12, 11,9,7,9, 7,-1,4,-1, 5,7,9,11, 12,11,9,7, 9,7,9,11, 12,-1,-1,-1]
       ];
 
       function midiToFreq(midi) {
@@ -8513,23 +8517,29 @@ async function handleAiChatSubmit(e) {
         const idx = ((trackNum - 1) % 100 + 100) % 100;
         const chordIdx = idx % 10;
         const melodyIdx = Math.floor(idx / 10);
-        const keyShift = KEY_SHIFTS[(chordIdx + melodyIdx * 3) % KEY_SHIFTS.length];
+        const keyShift = HAPPY_KEYS[(chordIdx + melodyIdx * 3) % HAPPY_KEYS.length];
         const rootMidi = 60 + keyShift;
-        const tempoMs = 440 + (idx % 5) * 22;
+        // Nhịp độ nhanh, nảy vui tươi (245ms - 285ms mỗi nhịp)
+        const tempoMs = 245 + (idx % 5) * 10;
 
-        const bars = CHORD_SETS[chordIdx].map(function (degList) {
-          const bassMidi = rootMidi - 12 + BASE_SCALE_SEMITONES[degList[0]];
+        const bars = HAPPY_CHORD_SETS[chordIdx].map(function (degList) {
+          const bassMidi = rootMidi - 12 + MAJOR_SCALE[degList[0]];
+          const fifthMidi = rootMidi - 12 + MAJOR_SCALE[degList[2]];
           const chordFreqs = degList.map(function (d) {
-            return midiToFreq(rootMidi + BASE_SCALE_SEMITONES[d]);
+            return midiToFreq(rootMidi + MAJOR_SCALE[d]);
           });
-          return { bass: midiToFreq(bassMidi), chord: chordFreqs };
+          return {
+            bass: midiToFreq(bassMidi),
+            bassFifth: midiToFreq(fifthMidi),
+            chord: chordFreqs
+          };
         });
 
-        const melody = MELODY_PATTERNS[melodyIdx].map(function (deg, step) {
+        const melody = HAPPY_MELODIES[melodyIdx].map(function (deg, step) {
           if (deg < 0) return 0;
           const tweak = (step % 4 === 3 && idx % 3 === 1) ? 1 : 0;
-          const finalDeg = Math.min(BASE_SCALE_SEMITONES.length - 1, deg + tweak);
-          return midiToFreq(rootMidi + 12 + BASE_SCALE_SEMITONES[finalDeg]);
+          const finalDeg = Math.min(MAJOR_SCALE.length - 1, deg + tweak);
+          return midiToFreq(rootMidi + 12 + MAJOR_SCALE[finalDeg]);
         });
 
         return {
@@ -8555,40 +8565,42 @@ async function handleAiChatSubmit(e) {
 
       currentTrackData = buildTrackByNumber(currentTrackId);
 
-      function playRhodesNote(ctx, freq, startTime, dur, peakVol, isMelody) {
+      // Tiếng đàn Marimba / Kalimba sáng trong, nảy nhịp vui tươi
+      function playHappyPluck(ctx, freq, startTime, dur, peakVol, isLead) {
         const filter = ctx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(isMelody ? 1320 : 660, startTime);
-        filter.frequency.exponentialRampToValueAtTime(isMelody ? 500 : 260, startTime + dur);
+        filter.frequency.setValueAtTime(isLead ? 3200 : 1800, startTime);
+        filter.frequency.exponentialRampToValueAtTime(isLead ? 1200 : 750, startTime + dur);
         filter.connect(ctx.destination);
 
         const osc1 = ctx.createOscillator();
         const osc2 = ctx.createOscillator();
         const gain = ctx.createGain();
 
-        osc1.type = 'sine';
+        osc1.type = isLead ? 'triangle' : 'sine';
         osc1.frequency.setValueAtTime(freq, startTime);
 
-        osc2.type = 'triangle';
+        // Họa âm quãng 8 giúp tiếng đàn giòn và vui như đàn phiến gỗ Marimba
+        osc2.type = 'sine';
         osc2.frequency.setValueAtTime(freq * 2, startTime);
 
-        const subGain = ctx.createGain();
-        subGain.gain.setValueAtTime(isMelody ? 0.15 : 0.11, startTime);
+        const overtoneGain = ctx.createGain();
+        overtoneGain.gain.setValueAtTime(isLead ? 0.25 : 0.14, startTime);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.01, startTime + dur * 0.4);
 
         gain.gain.setValueAtTime(0.0001, startTime);
-        gain.gain.linearRampToValueAtTime(peakVol, startTime + 0.035);
-        gain.gain.exponentialRampToValueAtTime(peakVol * 0.45, startTime + dur * 0.45);
+        gain.gain.linearRampToValueAtTime(peakVol, startTime + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
 
         osc1.connect(gain);
-        osc2.connect(subGain);
-        subGain.connect(gain);
+        osc2.connect(overtoneGain);
+        overtoneGain.connect(gain);
         gain.connect(filter);
 
         osc1.start(startTime);
         osc2.start(startTime);
-        osc1.stop(startTime + dur + 0.03);
-        osc2.stop(startTime + dur + 0.03);
+        osc1.stop(startTime + dur + 0.02);
+        osc2.stop(startTime + dur + 0.02);
       }
 
       function stepBgmBeat() {
@@ -8596,8 +8608,8 @@ async function handleAiChatSubmit(e) {
         const ctx = getCtx();
         if (!ctx || ctx.state !== 'running') return;
 
-        // Hết 64 nhịp tự động chuyển ngẫu nhiên sang bản nhạc khác trong kho 100 bài
-        if (bgmBeat >= 64) {
+        // Hết 96 nhịp (~25 giây) tự động đổi ngẫu nhiên sang bài vui khác trong 100 bài
+        if (bgmBeat >= 96) {
           switchToRandomTrack();
         }
 
@@ -8608,23 +8620,25 @@ async function handleAiChatSubmit(e) {
         const beatInBar = step % 4;
         const barData = track.bars[barIdx];
 
+        // Bass nảy nhịp 1 và 3 (bậc 1 -> bậc 5 vui nhộn)
         if (beatInBar === 0) {
-          playRhodesNote(ctx, barData.bass, now, 1.8, 0.026, false);
+          playHappyPluck(ctx, barData.bass, now, 0.36, 0.028, false);
+        } else if (beatInBar === 2) {
+          playHappyPluck(ctx, barData.bassFifth, now, 0.32, 0.022, false);
+        }
+
+        // Hợp âm guitar/ukulele gảy nảy ở nhịp phách 1 và 3 (off-beat Tropical)
+        if (beatInBar === 1 || beatInBar === 3) {
           barData.chord.forEach(function (noteFreq, i) {
-            playRhodesNote(ctx, noteFreq, now + i * 0.045, 1.8, 0.012, false);
+            playHappyPluck(ctx, noteFreq, now + i * 0.018, 0.26, 0.012, false);
           });
         }
 
-        if (beatInBar === 2) {
-          barData.chord.slice(1, 4).forEach(function (noteFreq, i) {
-            playRhodesNote(ctx, noteFreq, now + i * 0.03, 0.85, 0.0085, false);
-          });
-        }
-
+        // Giai điệu Marimba chính
         const leadFreq = track.melody[step];
         if (leadFreq > 0) {
-          const noteDur = (track.melody[(step + 1) % 32] === 0) ? 1.02 : 0.54;
-          playRhodesNote(ctx, leadFreq, now + 0.01, noteDur, 0.022, true);
+          const noteDur = (track.melody[(step + 1) % 32] === 0) ? 0.52 : 0.28;
+          playHappyPluck(ctx, leadFreq, now + 0.005, noteDur, 0.024, true);
         }
 
         bgmBeat++;
