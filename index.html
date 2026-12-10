@@ -8387,20 +8387,11 @@ async function handleAiChatSubmit(e) {
     (function () {
       'use strict';
 
-      const SFX_MUTE_KEY = 'ntt_ui_sfx_muted_v2';
-      const BGM_ON_KEY = 'ntt_ui_bgm_on_v2';
+      const SFX_MUTE_KEY = 'ntt_ui_sfx_muted_v3';
       let audioCtx = null;
-      let bgmTimer = null;
-      let bgmBeat = 0;
-      let currentTrackId = Math.floor(Math.random() * 100) + 1;
-      let currentTrackData = null;
 
       function isSfxMuted() {
         return localStorage.getItem(SFX_MUTE_KEY) === '1';
-      }
-
-      function isBgmEnabled() {
-        return localStorage.getItem(BGM_ON_KEY) !== '0';
       }
 
       function getCtx() {
@@ -8414,256 +8405,86 @@ async function handleAiChatSubmit(e) {
         return audioCtx;
       }
 
-      // 8 hiệu ứng âm thanh chạm UI vui tai
-      function playUiSound(type) {
+      // Bộ 8 hiệu ứng âm thanh UI phong cách Công nghệ / Cyber-Glass hiện đại
+      function playTechSound(type) {
         if (isSfxMuted()) return;
         const ctx = getCtx();
         if (!ctx) return;
         const now = ctx.currentTime;
 
-        function tone(freq, endFreq, wave, startOffset, dur, vol) {
+        function synth(opts) {
           const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
           const gain = ctx.createGain();
-          osc.type = wave || 'sine';
-          osc.frequency.setValueAtTime(freq, now + startOffset);
-          if (endFreq && endFreq !== freq) {
-            osc.frequency.exponentialRampToValueAtTime(endFreq, now + startOffset + dur);
+
+          const start = now + (opts.delay || 0);
+          const dur = opts.dur || 0.06;
+
+          osc.type = opts.wave || 'sine';
+          osc.frequency.setValueAtTime(opts.f1, start);
+          if (opts.f2 && opts.f2 !== opts.f1) {
+            osc.frequency.exponentialRampToValueAtTime(opts.f2, start + dur);
           }
-          gain.gain.setValueAtTime(0.001, now + startOffset);
-          gain.gain.exponentialRampToValueAtTime(vol || 0.07, now + startOffset + Math.min(0.015, dur * 0.3));
-          gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + dur);
-          osc.connect(gain);
+
+          filter.type = opts.filterType || 'bandpass';
+          filter.frequency.setValueAtTime(opts.cutoff || 2200, start);
+          filter.Q.setValueAtTime(opts.q || 1.4, start);
+
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.linearRampToValueAtTime(opts.vol || 0.07, start + Math.min(0.008, dur * 0.25));
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+          osc.connect(filter);
+          filter.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now + startOffset);
-          osc.stop(now + startOffset + dur + 0.01);
+
+          osc.start(start);
+          osc.stop(start + dur + 0.01);
         }
 
         switch (type) {
-          case 'cart':
-            tone(587.33, 587.33, 'sine', 0, 0.11, 0.08);
-            tone(783.99, 783.99, 'sine', 0.055, 0.12, 0.08);
-            tone(1046.5, 1046.5, 'sine', 0.11, 0.18, 0.07);
+          case 'cart': // Tiếng thêm giỏ hàng: 2 xung tinh thể tăng bậc
+            synth({ f1: 980, f2: 1480, wave: 'sine', dur: 0.07, cutoff: 2800, vol: 0.075 });
+            synth({ f1: 1480, f2: 2220, wave: 'triangle', delay: 0.05, dur: 0.11, cutoff: 3400, vol: 0.065 });
             break;
-          case 'success':
-            tone(523.25, 523.25, 'sine', 0, 0.16, 0.08);
-            tone(659.25, 659.25, 'sine', 0.06, 0.2, 0.08);
-            tone(783.99, 783.99, 'triangle', 0.12, 0.24, 0.06);
+
+          case 'success': // Tiếng Lưu / Chốt đơn / Xác nhận: hợp âm công nghệ 3 tầng
+            synth({ f1: 740, f2: 1110, wave: 'sine', dur: 0.09, cutoff: 2400, vol: 0.07 });
+            synth({ f1: 1110, f2: 1480, wave: 'sine', delay: 0.055, dur: 0.11, cutoff: 3000, vol: 0.07 });
+            synth({ f1: 1480, f2: 1975, wave: 'triangle', delay: 0.11, dur: 0.16, cutoff: 3800, vol: 0.055 });
             break;
-          case 'ai':
-            tone(380, 760, 'sine', 0, 0.14, 0.07);
-            tone(760, 1140, 'triangle', 0.07, 0.16, 0.05);
+
+          case 'ai': // Tiếng Trợ lý AI: quét tần số cyber mượt
+            synth({ f1: 420, f2: 1260, wave: 'sine', dur: 0.12, cutoff: 2600, q: 2.2, vol: 0.075 });
+            synth({ f1: 840, f2: 2100, wave: 'triangle', delay: 0.045, dur: 0.14, cutoff: 3600, q: 1.8, vol: 0.05 });
             break;
-          case 'vip':
-            tone(659.25, 659.25, 'sine', 0, 0.1, 0.07);
-            tone(880, 880, 'sine', 0.05, 0.12, 0.07);
-            tone(1318.5, 1318.5, 'sine', 0.1, 0.22, 0.06);
+
+          case 'vip': // Tiếng VIP / Ưu đãi: lấp lánh tần số cao
+            synth({ f1: 1320, f2: 1760, wave: 'sine', dur: 0.08, cutoff: 3200, vol: 0.065 });
+            synth({ f1: 1760, f2: 2640, wave: 'sine', delay: 0.05, dur: 0.14, cutoff: 4200, vol: 0.06 });
             break;
-          case 'tab':
-            tone(340, 520, 'sine', 0, 0.065, 0.06);
+
+          case 'tab': // Tiếng chuyển tab: lướt không khí ngắn
+            synth({ f1: 520, f2: 1040, wave: 'sine', dur: 0.055, cutoff: 2000, q: 1.6, vol: 0.06 });
             break;
-          case 'toggle':
-            tone(480, 640, 'triangle', 0, 0.045, 0.06);
+
+          case 'toggle': // Tiếng gạt công tắc / ô chọn: tách điện tử sắc gọn
+            synth({ f1: 1600, f2: 820, wave: 'triangle', dur: 0.032, cutoff: 3000, q: 2.0, vol: 0.065 });
             break;
-          case 'close':
-            tone(380, 185, 'triangle', 0, 0.075, 0.07);
+
+          case 'close': // Tiếng đóng / hủy / xóa: hạ xung trầm mượt
+            synth({ f1: 680, f2: 240, wave: 'sine', dur: 0.075, cutoff: 1400, q: 1.5, vol: 0.075 });
             break;
-          default:
-            tone(560, 260, 'triangle', 0, 0.04, 0.06);
+
+          default: // 'tap': tiếng chạm kính cảm ứng siêu gọn
+            synth({ f1: 1180, f2: 590, wave: 'sine', dur: 0.036, cutoff: 2600, q: 1.8, vol: 0.065 });
             break;
         }
       }
 
-      window.playNttUiSound = playUiSound;
-
-      // Kho 100 bản nhạc nền VUI TƯƠI - NĂNG ĐỘNG (Tropical Marimba / Happy Pop)
-      // Thang âm Trưởng tươi sáng (Major Scale 2 quãng tám)
-      const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 24];
-      // Các tông Trưởng sáng sủa (C, D, E, F, G, A)
-      const HAPPY_KEYS = [0, 2, 4, 5, 7, 9, 12, 2, 5, 7];
-
-      // 10 vòng hòa âm Trưởng (Major) rộn ràng, tích cực (I - V - vi - IV, I - IV - V - I...)
-      const HAPPY_CHORD_SETS = [
-        [[0,2,4], [4,6,8], [5,7,9], [3,5,7], [0,2,4], [3,5,7], [4,6,8], [0,2,4]],
-        [[0,2,4], [3,5,7], [4,6,8], [0,2,4], [0,2,4], [3,5,7], [4,6,8], [0,2,4]],
-        [[0,2,4], [4,6,8], [3,5,7], [4,6,8], [0,2,4], [5,7,9], [3,5,7], [4,6,8]],
-        [[3,5,7], [4,6,8], [0,2,4], [0,2,4], [3,5,7], [4,6,8], [5,7,9], [4,6,8]],
-        [[0,2,4], [2,4,6], [3,5,7], [4,6,8], [0,2,4], [3,5,7], [4,6,8], [0,2,4]],
-        [[0,2,4], [4,6,8], [5,7,9], [3,5,7], [3,5,7], [0,2,4], [4,6,8], [0,2,4]],
-        [[0,2,4], [3,5,7], [0,2,4], [4,6,8], [3,5,7], [4,6,8], [3,5,7], [0,2,4]],
-        [[4,6,8], [3,5,7], [0,2,4], [4,6,8], [0,2,4], [3,5,7], [4,6,8], [0,2,4]],
-        [[0,2,4], [5,7,9], [3,5,7], [4,6,8], [0,2,4], [4,6,8], [3,5,7], [0,2,4]],
-        [[0,2,4], [3,5,7], [4,6,8], [5,7,9], [3,5,7], [0,2,4], [4,6,8], [0,2,4]]
-      ];
-
-      // 10 giai điệu Marimba/Kalimba nhảy nhót, vui tươi (32 nhịp móc đơn)
-      const HAPPY_MELODIES = [
-        [7,9,11,9, 7,9,11,-1, 12,11,9,7, 9,-1,7,-1, 7,9,11,12, 11,9,7,9, 11,9,7,5, 7,-1,-1,-1],
-        [4,7,9,7, 11,9,7,-1, 5,9,11,9, 7,-1,4,-1, 7,11,12,11, 9,7,5,7, 9,7,5,4, 7,-1,-1,-1],
-        [11,11,9,7, 9,9,7,5, 7,9,11,12, 11,-1,9,-1, 12,11,9,7, 9,11,12,-1, 11,9,7,9, 7,-1,-1,-1],
-        [7,-1,9,11, 12,-1,11,9, 7,9,11,9, 7,-1,4,-1, 5,7,9,11, 12,11,9,7, 9,11,9,7, 7,-1,-1,-1],
-        [9,7,9,11, 12,11,9,-1, 11,9,11,12, 11,-1,7,-1, 9,7,9,11, 12,13,12,11, 9,11,9,7, 7,-1,-1,-1],
-        [4,5,7,9, 11,-1,9,7, 9,11,12,11, 9,-1,7,-1, 11,12,13,12, 11,9,7,5, 7,9,11,9, 7,-1,-1,-1],
-        [12,9,7,9, 11,7,4,7, 9,5,4,5, 7,-1,9,-1, 12,9,7,9, 11,12,11,9, 7,9,11,9, 7,-1,-1,-1],
-        [7,7,11,11, 12,12,11,-1, 9,9,7,7, 5,5,4,-1, 7,9,11,12, 11,9,7,9, 11,9,7,5, 7,-1,-1,-1],
-        [11,9,7,9, 11,12,11,-1, 9,7,5,7, 9,11,9,-1, 7,9,11,12, 13,12,11,9, 7,9,11,9, 7,-1,-1,-1],
-        [7,9,7,11, 9,11,9,12, 11,9,7,9, 7,-1,4,-1, 5,7,9,11, 12,11,9,7, 9,7,9,11, 12,-1,-1,-1]
-      ];
-
-      function midiToFreq(midi) {
-        return 440 * Math.pow(2, (midi - 69) / 12);
-      }
-
-      function buildTrackByNumber(trackNum) {
-        const idx = ((trackNum - 1) % 100 + 100) % 100;
-        const chordIdx = idx % 10;
-        const melodyIdx = Math.floor(idx / 10);
-        const keyShift = HAPPY_KEYS[(chordIdx + melodyIdx * 3) % HAPPY_KEYS.length];
-        const rootMidi = 60 + keyShift;
-        // Nhịp độ nhanh, nảy vui tươi (245ms - 285ms mỗi nhịp)
-        const tempoMs = 245 + (idx % 5) * 10;
-
-        const bars = HAPPY_CHORD_SETS[chordIdx].map(function (degList) {
-          const bassMidi = rootMidi - 12 + MAJOR_SCALE[degList[0]];
-          const fifthMidi = rootMidi - 12 + MAJOR_SCALE[degList[2]];
-          const chordFreqs = degList.map(function (d) {
-            return midiToFreq(rootMidi + MAJOR_SCALE[d]);
-          });
-          return {
-            bass: midiToFreq(bassMidi),
-            bassFifth: midiToFreq(fifthMidi),
-            chord: chordFreqs
-          };
-        });
-
-        const melody = HAPPY_MELODIES[melodyIdx].map(function (deg, step) {
-          if (deg < 0) return 0;
-          const tweak = (step % 4 === 3 && idx % 3 === 1) ? 1 : 0;
-          const finalDeg = Math.min(MAJOR_SCALE.length - 1, deg + tweak);
-          return midiToFreq(rootMidi + 12 + MAJOR_SCALE[finalDeg]);
-        });
-
-        return {
-          id: idx + 1,
-          bars: bars,
-          melody: melody,
-          tempoMs: tempoMs
-        };
-      }
-
-      function switchToRandomTrack() {
-        let nextId = Math.floor(Math.random() * 100) + 1;
-        if (nextId === currentTrackId) nextId = (nextId % 100) + 1;
-        currentTrackId = nextId;
-        currentTrackData = buildTrackByNumber(currentTrackId);
-        bgmBeat = 0;
-
-        if (bgmTimer) {
-          clearInterval(bgmTimer);
-          bgmTimer = setInterval(stepBgmBeat, currentTrackData.tempoMs);
-        }
-      }
-
-      currentTrackData = buildTrackByNumber(currentTrackId);
-
-      // Tiếng đàn Marimba / Kalimba sáng trong, nảy nhịp vui tươi
-      function playHappyPluck(ctx, freq, startTime, dur, peakVol, isLead) {
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(isLead ? 3200 : 1800, startTime);
-        filter.frequency.exponentialRampToValueAtTime(isLead ? 1200 : 750, startTime + dur);
-        filter.connect(ctx.destination);
-
-        const osc1 = ctx.createOscillator();
-        const osc2 = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc1.type = isLead ? 'triangle' : 'sine';
-        osc1.frequency.setValueAtTime(freq, startTime);
-
-        // Họa âm quãng 8 giúp tiếng đàn giòn và vui như đàn phiến gỗ Marimba
-        osc2.type = 'sine';
-        osc2.frequency.setValueAtTime(freq * 2, startTime);
-
-        const overtoneGain = ctx.createGain();
-        overtoneGain.gain.setValueAtTime(isLead ? 0.25 : 0.14, startTime);
-        overtoneGain.gain.exponentialRampToValueAtTime(0.01, startTime + dur * 0.4);
-
-        gain.gain.setValueAtTime(0.0001, startTime);
-        gain.gain.linearRampToValueAtTime(peakVol, startTime + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
-
-        osc1.connect(gain);
-        osc2.connect(overtoneGain);
-        overtoneGain.connect(gain);
-        gain.connect(filter);
-
-        osc1.start(startTime);
-        osc2.start(startTime);
-        osc1.stop(startTime + dur + 0.02);
-        osc2.stop(startTime + dur + 0.02);
-      }
-
-      function stepBgmBeat() {
-        if (!isBgmEnabled() || document.hidden) return;
-        const ctx = getCtx();
-        if (!ctx || ctx.state !== 'running') return;
-
-        // Hết 96 nhịp (~25 giây) tự động đổi ngẫu nhiên sang bài vui khác trong 100 bài
-        if (bgmBeat >= 96) {
-          switchToRandomTrack();
-        }
-
-        const track = currentTrackData || buildTrackByNumber(1);
-        const now = ctx.currentTime;
-        const step = bgmBeat % 32;
-        const barIdx = Math.floor(step / 4);
-        const beatInBar = step % 4;
-        const barData = track.bars[barIdx];
-
-        // Bass nảy nhịp 1 và 3 (bậc 1 -> bậc 5 vui nhộn)
-        if (beatInBar === 0) {
-          playHappyPluck(ctx, barData.bass, now, 0.36, 0.028, false);
-        } else if (beatInBar === 2) {
-          playHappyPluck(ctx, barData.bassFifth, now, 0.32, 0.022, false);
-        }
-
-        // Hợp âm guitar/ukulele gảy nảy ở nhịp phách 1 và 3 (off-beat Tropical)
-        if (beatInBar === 1 || beatInBar === 3) {
-          barData.chord.forEach(function (noteFreq, i) {
-            playHappyPluck(ctx, noteFreq, now + i * 0.018, 0.26, 0.012, false);
-          });
-        }
-
-        // Giai điệu Marimba chính
-        const leadFreq = track.melody[step];
-        if (leadFreq > 0) {
-          const noteDur = (track.melody[(step + 1) % 32] === 0) ? 0.52 : 0.28;
-          playHappyPluck(ctx, leadFreq, now + 0.005, noteDur, 0.024, true);
-        }
-
-        bgmBeat++;
-      }
-
-      function startBgmLoop() {
-        if (bgmTimer || !isBgmEnabled()) return;
-        if (!currentTrackData) currentTrackData = buildTrackByNumber(currentTrackId);
-        stepBgmBeat();
-        bgmTimer = setInterval(stepBgmBeat, currentTrackData.tempoMs);
-      }
-
-      function stopBgmLoop() {
-        if (bgmTimer) {
-          clearInterval(bgmTimer);
-          bgmTimer = null;
-        }
-      }
+      window.playNttUiSound = playTechSound;
 
       document.addEventListener('pointerdown', function (e) {
-        const ctx = getCtx();
-        if (ctx && isBgmEnabled() && !bgmTimer) {
-          setTimeout(startBgmLoop, 120);
-        }
-
         const el = e.target && e.target.closest('button, a, [role="button"], label, input[type="checkbox"], select');
         if (!el || el.disabled) return;
         if (el.closest('#ntt-audio-dock')) return;
@@ -8673,83 +8494,51 @@ async function handleAiChatSubmit(e) {
         const cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
 
         if (txt.includes('giỏ') || txt.trim() === '+' || id.includes('cart')) {
-          playUiSound('cart');
+          playTechSound('cart');
         } else if (txt.includes('lưu') || txt.includes('đặt hàng') || txt.includes('chốt') || txt.includes('xác nhận') || txt.includes('nạp')) {
-          playUiSound('success');
+          playTechSound('success');
         } else if (id.includes('ai') || txt.includes('trợ lý') || txt.includes('nhập ai')) {
-          playUiSound('ai');
+          playTechSound('ai');
         } else if (id.includes('vip') || txt.includes('vip') || txt.includes('ưu đãi')) {
-          playUiSound('vip');
+          playTechSound('vip');
         } else if (txt.includes('đóng') || txt.includes('hủy') || txt.includes('xóa') || txt.trim() === '×' || txt.trim() === '✕') {
-          playUiSound('close');
+          playTechSound('close');
         } else if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'LABEL') {
-          playUiSound('toggle');
+          playTechSound('toggle');
         } else if (cls.includes('tab') || id.includes('tab') || id.includes('nav')) {
-          playUiSound('tab');
+          playTechSound('tab');
         } else {
-          playUiSound('tap');
+          playTechSound('tap');
         }
       }, { passive: true });
 
-      document.addEventListener('visibilitychange', function () {
-        if (document.hidden) {
-          stopBgmLoop();
-        } else if (isBgmEnabled()) {
-          startBgmLoop();
-        }
-      });
-
+      // Nút loa đơn gọn gàng ngay phía trên nút AI
       function mountAudioDock() {
         if (document.getElementById('ntt-audio-dock')) return;
         const dock = document.createElement('div');
         dock.id = 'ntt-audio-dock';
-        dock.style.cssText = 'position:fixed;right:14px;bottom:134px;z-index:9990;display:flex;align-items:center;gap:4px;padding:3px;border-radius:9999px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.85);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,0.28);';
-
-        const btnStyle = 'width:32px;height:32px;border-radius:9999px;border:none;background:transparent;color:#f8fafc;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity 0.2s;';
-
-        const bgmBtn = document.createElement('button');
-        bgmBtn.type = 'button';
-        bgmBtn.title = 'Bật / Tắt nhạc nền';
-        bgmBtn.style.cssText = btnStyle;
+        dock.style.cssText = 'position:fixed;right:14px;bottom:134px;z-index:9990;display:flex;align-items:center;justify-content:center;padding:2px;border-radius:9999px;border:1px solid rgba(56,189,248,0.35);background:rgba(15,23,42,0.88);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,0.3);';
 
         const sfxBtn = document.createElement('button');
         sfxBtn.type = 'button';
-        sfxBtn.title = 'Bật / Tắt âm thanh bấm nút';
-        sfxBtn.style.cssText = btnStyle;
+        sfxBtn.title = 'Bật / Tắt âm thanh chạm';
+        sfxBtn.style.cssText = 'width:34px;height:34px;border-radius:9999px;border:none;background:transparent;color:#f8fafc;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity 0.2s;';
 
-        function syncIcons() {
-          const bgmOn = isBgmEnabled();
-          bgmBtn.textContent = bgmOn ? '🎵' : '🎶';
-          bgmBtn.style.opacity = bgmOn ? '1' : '0.42';
-
+        function syncIcon() {
           const sfxOff = isSfxMuted();
           sfxBtn.textContent = sfxOff ? '🔇' : '🔊';
           sfxBtn.style.opacity = sfxOff ? '0.45' : '1';
         }
 
-        bgmBtn.addEventListener('click', function (ev) {
-          ev.stopPropagation();
-          const nextBgm = !isBgmEnabled();
-          localStorage.setItem(BGM_ON_KEY, nextBgm ? '1' : '0');
-          syncIcons();
-          if (nextBgm) {
-            getCtx();
-            startBgmLoop();
-          } else {
-            stopBgmLoop();
-          }
-        });
-
         sfxBtn.addEventListener('click', function (ev) {
           ev.stopPropagation();
           const nextMuted = !isSfxMuted();
           localStorage.setItem(SFX_MUTE_KEY, nextMuted ? '1' : '0');
-          syncIcons();
-          if (!nextMuted) playUiSound('success');
+          syncIcon();
+          if (!nextMuted) playTechSound('ai');
         });
 
-        syncIcons();
-        dock.appendChild(bgmBtn);
+        syncIcon();
         dock.appendChild(sfxBtn);
         document.body.appendChild(dock);
       }
