@@ -8380,15 +8380,23 @@ async function handleAiChatSubmit(e) {
       }
     })();
   </script>
-  <script>
+ <script>
     (function () {
       'use strict';
 
-      const MUTE_KEY = 'ntt_ui_sound_muted_v1';
+      const SFX_MUTE_KEY = 'ntt_ui_sfx_muted_v2';
+      const BGM_ON_KEY = 'ntt_ui_bgm_on_v2';
       let audioCtx = null;
+      let bgmTimer = null;
+      let bgmStep = 0;
 
-      function isMuted() {
-        return localStorage.getItem(MUTE_KEY) === '1';
+      function isSfxMuted() {
+        return localStorage.getItem(SFX_MUTE_KEY) === '1';
+      }
+
+      function isBgmEnabled() {
+        // Mặc định bật nhạc nền nhẹ; bấm nút 🎵 để tắt/mở bất cứ lúc nào
+        return localStorage.getItem(BGM_ON_KEY) !== '0';
       }
 
       function getCtx() {
@@ -8402,118 +8410,222 @@ async function handleAiChatSubmit(e) {
         return audioCtx;
       }
 
+      // 8 loại hiệu ứng âm thanh UI khác nhau
       function playUiSound(type) {
-        if (isMuted()) return;
+        if (isSfxMuted()) return;
         const ctx = getCtx();
         if (!ctx) return;
-
         const now = ctx.currentTime;
 
-        if (type === 'success') {
-          [523.25, 659.25].forEach(function (freq, idx) {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.065);
-            gain.gain.setValueAtTime(0.001, now + idx * 0.065);
-            gain.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.065 + 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.16);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + idx * 0.065);
-            osc.stop(now + idx * 0.065 + 0.17);
-          });
-          return;
-        }
-
-        if (type === 'close') {
+        function tone(freq, endFreq, wave, startOffset, dur, vol) {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(360, now);
-          osc.frequency.exponentialRampToValueAtTime(190, now + 0.065);
-          gain.gain.setValueAtTime(0.07, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.type = wave || 'sine';
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          if (endFreq && endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(endFreq, now + startOffset + dur);
+          }
+          gain.gain.setValueAtTime(0.001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(vol || 0.07, now + startOffset + Math.min(0.015, dur * 0.3));
+          gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + dur);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.075);
-          return;
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + dur + 0.01);
         }
 
-        if (type === 'pop') {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(420, now);
-          osc.frequency.exponentialRampToValueAtTime(680, now + 0.055);
-          gain.gain.setValueAtTime(0.07, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.07);
-          return;
+        switch (type) {
+          case 'cart': // 3 nốt vui tai khi thêm giỏ hàng
+            tone(587.33, 587.33, 'sine', 0, 0.11, 0.08);
+            tone(783.99, 783.99, 'sine', 0.055, 0.12, 0.08);
+            tone(1046.5, 1046.5, 'sine', 0.11, 0.18, 0.07);
+            break;
+          case 'success': // Hợp âm ấm khi Lưu / Chốt đơn
+            tone(523.25, 523.25, 'sine', 0, 0.16, 0.08);
+            tone(659.25, 659.25, 'sine', 0.06, 0.2, 0.08);
+            tone(783.99, 783.99, 'triangle', 0.12, 0.24, 0.06);
+            break;
+          case 'ai': // Tiếng công nghệ khi mở / hỏi AI
+            tone(380, 760, 'sine', 0, 0.14, 0.07);
+            tone(760, 1140, 'triangle', 0.07, 0.16, 0.05);
+            break;
+          case 'vip': // Tiếng lấp lánh khi bấm VIP / Ưu đãi
+            tone(659.25, 659.25, 'sine', 0, 0.1, 0.07);
+            tone(880, 880, 'sine', 0.05, 0.12, 0.07);
+            tone(1318.5, 1318.5, 'sine', 0.1, 0.22, 0.06);
+            break;
+          case 'tab': // Tiếng lướt chuyển tab
+            tone(340, 520, 'sine', 0, 0.065, 0.06);
+            break;
+          case 'toggle': // Tiếng gạt công tắc / checkbox
+            tone(480, 640, 'triangle', 0, 0.045, 0.06);
+            break;
+          case 'close': // Tiếng trầm nhẹ khi đóng / xóa
+            tone(380, 185, 'triangle', 0, 0.075, 0.07);
+            break;
+          default: // 'tap': tiếng bấm nút chuẩn
+            tone(560, 260, 'triangle', 0, 0.04, 0.06);
+            break;
         }
-
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(580, now);
-        osc.frequency.exponentialRampToValueAtTime(260, now + 0.038);
-        gain.gain.setValueAtTime(0.065, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.045);
       }
 
       window.playNttUiSound = playUiSound;
 
+      // Nhạc nền Ambient Chill nhẹ nhàng (Hợp âm Fmaj7 -> Em7 -> Dm7 -> Cmaj7)
+      const BGM_CHORDS = [
+        [174.61, 220.00, 261.63, 329.63], // Fmaj7
+        [164.81, 196.00, 246.94, 293.66], // Em7
+        [146.83, 174.61, 220.00, 261.63], // Dm7
+        [130.81, 196.00, 246.94, 329.63]  // Cmaj7
+      ];
+
+      function playBgmChord() {
+        if (!isBgmEnabled() || document.hidden) return;
+        const ctx = getCtx();
+        if (!ctx || ctx.state !== 'running') return;
+
+        const now = ctx.currentTime;
+        const chord = BGM_CHORDS[bgmStep % BGM_CHORDS.length];
+        bgmStep++;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(520, now);
+        filter.connect(ctx.destination);
+
+        chord.forEach(function (freq, idx) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = idx === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
+          gain.gain.linearRampToValueAtTime(0.016, now + idx * 0.08 + 0.45);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 2.7);
+
+          osc.connect(gain);
+          gain.connect(filter);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 2.75);
+        });
+      }
+
+      function startBgmLoop() {
+        if (bgmTimer || !isBgmEnabled()) return;
+        playBgmChord();
+        bgmTimer = setInterval(playBgmChord, 2800);
+      }
+
+      function stopBgmLoop() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      // Tự động phân loại thao tác chạm để phát đúng hiệu ứng
       document.addEventListener('pointerdown', function (e) {
-        const el = e.target && e.target.closest('button, a, [role="button"], label');
+        const ctx = getCtx();
+        if (ctx && isBgmEnabled() && !bgmTimer) {
+          setTimeout(startBgmLoop, 120);
+        }
+
+        const el = e.target && e.target.closest('button, a, [role="button"], label, input[type="checkbox"], select');
         if (!el || el.disabled) return;
+        if (el.closest('#ntt-audio-dock')) return;
+
         const txt = (el.textContent || '').toLowerCase();
         const id = (el.id || '').toLowerCase();
+        const cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
 
-        if (txt.includes('giỏ') || txt.includes('lưu') || txt.includes('đặt hàng') || txt.includes('chốt') || txt.includes('xác nhận')) {
+        if (txt.includes('giỏ') || txt.trim() === '+' || id.includes('cart')) {
+          playUiSound('cart');
+        } else if (txt.includes('lưu') || txt.includes('đặt hàng') || txt.includes('chốt') || txt.includes('xác nhận') || txt.includes('nạp')) {
           playUiSound('success');
+        } else if (id.includes('ai') || txt.includes('trợ lý') || txt.includes('nhập ai')) {
+          playUiSound('ai');
+        } else if (id.includes('vip') || txt.includes('vip') || txt.includes('ưu đãi')) {
+          playUiSound('vip');
         } else if (txt.includes('đóng') || txt.includes('hủy') || txt.includes('xóa') || txt.trim() === '×' || txt.trim() === '✕') {
           playUiSound('close');
-        } else if (id.includes('ai') || id.includes('vip') || id.includes('cart') || txt.includes('trợ lý') || txt.includes('vip')) {
-          playUiSound('pop');
+        } else if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'LABEL') {
+          playUiSound('toggle');
+        } else if (cls.includes('tab') || id.includes('tab') || id.includes('nav')) {
+          playUiSound('tab');
         } else {
           playUiSound('tap');
         }
       }, { passive: true });
 
-      function mountSoundToggleBtn() {
-        if (document.getElementById('ntt-sound-toggle-btn')) return;
-        const btn = document.createElement('button');
-        btn.id = 'ntt-sound-toggle-btn';
-        btn.type = 'button';
-        btn.title = 'Bật / Tắt âm thanh chạm';
-        btn.style.cssText = 'position:fixed;right:12px;bottom:84px;z-index:9990;width:36px;height:36px;border-radius:9999px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.82);color:#f8fafc;font-size:15px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,0.25);cursor:pointer;';
-        function syncIcon() {
-          btn.textContent = isMuted() ? '🔇' : '🔊';
-          btn.style.opacity = isMuted() ? '0.65' : '1';
+      // Tạm dừng nhạc nền khi ẩn app / chuyển tab để tiết kiệm pin
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          stopBgmLoop();
+        } else if (isBgmEnabled()) {
+          startBgmLoop();
         }
-        btn.addEventListener('click', function (ev) {
+      });
+
+      // Cụm 2 nút nổi: 🎵 Nhạc nền & 🔊 Hiệu ứng chạm
+      function mountAudioDock() {
+        if (document.getElementById('ntt-audio-dock')) return;
+        const dock = document.createElement('div');
+        dock.id = 'ntt-audio-dock';
+        dock.style.cssText = 'position:fixed;right:12px;bottom:84px;z-index:9990;display:flex;align-items:center;gap:4px;padding:3px;border-radius:9999px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.85);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,0.28);';
+
+        const btnStyle = 'width:32px;height:32px;border-radius:9999px;border:none;background:transparent;color:#f8fafc;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity 0.2s;';
+
+        const bgmBtn = document.createElement('button');
+        bgmBtn.type = 'button';
+        bgmBtn.title = 'Bật / Tắt nhạc nền';
+        bgmBtn.style.cssText = btnStyle;
+
+        const sfxBtn = document.createElement('button');
+        sfxBtn.type = 'button';
+        sfxBtn.title = 'Bật / Tắt âm thanh bấm nút';
+        sfxBtn.style.cssText = btnStyle;
+
+        function syncIcons() {
+          const bgmOn = isBgmEnabled();
+          bgmBtn.textContent = bgmOn ? '🎵' : '🎶';
+          bgmBtn.style.opacity = bgmOn ? '1' : '0.42';
+
+          const sfxOff = isSfxMuted();
+          sfxBtn.textContent = sfxOff ? '🔇' : '🔊';
+          sfxBtn.style.opacity = sfxOff ? '0.45' : '1';
+        }
+
+        bgmBtn.addEventListener('click', function (ev) {
           ev.stopPropagation();
-          const nextMuted = !isMuted();
-          localStorage.setItem(MUTE_KEY, nextMuted ? '1' : '0');
-          syncIcon();
+          const nextBgm = !isBgmEnabled();
+          localStorage.setItem(BGM_ON_KEY, nextBgm ? '1' : '0');
+          syncIcons();
+          if (nextBgm) {
+            getCtx();
+            startBgmLoop();
+          } else {
+            stopBgmLoop();
+          }
+        });
+
+        sfxBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const nextMuted = !isSfxMuted();
+          localStorage.setItem(SFX_MUTE_KEY, nextMuted ? '1' : '0');
+          syncIcons();
           if (!nextMuted) playUiSound('success');
         });
-        syncIcon();
-        document.body.appendChild(btn);
+
+        syncIcons();
+        dock.appendChild(bgmBtn);
+        dock.appendChild(sfxBtn);
+        document.body.appendChild(dock);
       }
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', mountSoundToggleBtn);
+        document.addEventListener('DOMContentLoaded', mountAudioDock);
       } else {
-        mountSoundToggleBtn();
+        mountAudioDock();
       }
     })();
   </script>
