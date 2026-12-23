@@ -10,18 +10,23 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    private void lockWebViewTextZoom() {
+        if (this.bridge != null && this.bridge.getWebView() != null) {
+            this.bridge.getWebView().getSettings().setTextZoom(100);
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (this.bridge != null && this.bridge.getWebView() != null) {
-            this.bridge.getWebView().getSettings().setTextZoom(100);
-        }
+        lockWebViewTextZoom();
 
         Window window = getWindow();
         if (window != null) {
-            window.setStatusBarColor(Color.parseColor("#0F172A"));
-            window.setNavigationBarColor(Color.parseColor("#0F172A"));
+            WindowCompat.setDecorFitsSystemWindows(window, true);
+            window.setStatusBarColor(Color.parseColor("#0f172a"));
+            window.setNavigationBarColor(Color.parseColor("#0f172a"));
             WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
             if (controller != null) {
                 controller.setAppearanceLightStatusBars(false);
@@ -51,5 +56,11 @@ public class MainActivity extends BridgeActivity {
                 );
             }
         });
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        lockWebViewTextZoom();
     }
 }
