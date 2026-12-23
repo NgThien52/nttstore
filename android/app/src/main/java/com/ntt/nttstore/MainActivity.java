@@ -10,7 +10,18 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
-    private void lockWebViewTextZoom() {
+    private void applySystemBarsAndZoom() {
+        Window window = getWindow();
+        if (window != null) {
+            WindowCompat.setDecorFitsSystemWindows(window, true);
+            window.setStatusBarColor(Color.parseColor("#f8fafc"));
+            window.setNavigationBarColor(Color.parseColor("#ffffff"));
+            WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
+            if (controller != null) {
+                controller.setAppearanceLightStatusBars(true);
+                controller.setAppearanceLightNavigationBars(true);
+            }
+        }
         if (this.bridge != null && this.bridge.getWebView() != null) {
             this.bridge.getWebView().getSettings().setTextZoom(100);
         }
@@ -20,18 +31,10 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        lockWebViewTextZoom();
-
+        applySystemBarsAndZoom();
         Window window = getWindow();
         if (window != null) {
-            WindowCompat.setDecorFitsSystemWindows(window, true);
-            window.setStatusBarColor(Color.parseColor("#0f172a"));
-            window.setNavigationBarColor(Color.parseColor("#0f172a"));
-            WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
-            if (controller != null) {
-                controller.setAppearanceLightStatusBars(false);
-                controller.setAppearanceLightNavigationBars(false);
-            }
+            window.getDecorView().post(this::applySystemBarsAndZoom);
         }
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -61,6 +64,6 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onStart() {
         super.onStart();
-        lockWebViewTextZoom();
+        applySystemBarsAndZoom();
     }
 }
