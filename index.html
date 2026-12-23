@@ -2,14 +2,13 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta id="ntt-color-scheme" name="color-scheme" content="light" />
   <meta id="ntt-theme-color" name="theme-color" content="#ffffff" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NTT Store" />
-  <link rel="manifest" href="./manifest.json?v=7" />
   <link id="ntt-favicon-link" rel="icon" type="image/png" href="./logo.png" />
   <link id="ntt-apple-touch-icon" rel="apple-touch-icon" href="./logo.png" />
   <title>NTT Store - Chuyên Đóng Pin & Thiết Bị Công Cụ</title>
@@ -5251,22 +5250,15 @@
           if (appleEl) appleEl.href = customLogo;
         }
 
-        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-          let isReloadingForUpdate = false;
-          navigator.serviceWorker.addEventListener('controllerchange', function () {
-            if (isReloadingForUpdate) return;
-            isReloadingForUpdate = true;
-            window.location.reload();
-          });
-
-          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-            reg.update();
-            document.addEventListener('visibilitychange', function () {
-              if (document.visibilityState === 'visible') {
-                reg.update();
-              }
-            });
-          }).catch(function() {});
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            regs.forEach(function (r) { r.unregister(); });
+          }).catch(function () {});
+        }
+        if ('caches' in window) {
+          caches.keys().then(function (names) {
+            names.forEach(function (name) { caches.delete(name); });
+          }).catch(function () {});
         }
       } catch (e) {}
     }
@@ -8615,6 +8607,25 @@ async function handleAiChatSubmit(e) {
       }
       setTimeout(mountAudioDock, 300);
     })();
+
+    window.__nttHandleBack = function () {
+      try {
+        var openModals = Array.prototype.slice.call(document.querySelectorAll('[id^="modal-"]')).filter(function (el) {
+          return !el.classList.contains('hidden');
+        });
+        if (openModals.length > 0) {
+          var topModal = openModals[openModals.length - 1];
+          topModal.classList.add('hidden');
+          topModal.classList.remove('flex');
+          return true;
+        }
+        if (typeof currentInputMode !== 'undefined' && currentInputMode !== 'home' && typeof switchInputMode === 'function') {
+          switchInputMode('home');
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    };
   </script>
 </body>
 </html>
