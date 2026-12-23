@@ -37,7 +37,7 @@
       background-color: #f1f5f9;
       background-image:
         radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.16) 0px, transparent 50%),
-        radial-gradient(at 100% 5%, rgba(168, 85, 247, 0.14) 0px, transparent 48%),
+        radial-gradient(at 100% 5%, rgba(2, 132, 199, 0.10) 0px, transparent 48%),
         radial-gradient(at 85% 65%, rgba(249, 115, 22, 0.12) 0px, transparent 50%),
         radial-gradient(at 15% 95%, rgba(16, 185, 129, 0.12) 0px, transparent 52%);
       background-attachment: fixed;
@@ -542,13 +542,622 @@
     body.dark-workshop .text-sky-950 {
       color: #7dd3fc !important;
     }
+
+    /* === INDUSTRIAL TECH DESIGN SYSTEM (CSS VARIABLES: GUNMETAL DARK & STEEL LIGHT, HIGH CONTRAST, ZERO BROWN) === */
+    :root {
+      --bg-page: #e4e9f0;
+      --bg-card: #ffffff;
+      --bg-surface: #e2e8f0;
+      --bg-surface-hover: #cbd5e1;
+      --bg-bar: #f1f5f9;
+      --bg-dark-card: #1e293b;
+      --border-main: #cbd5e1;
+      --border-dark-card: #334155;
+      --border-btn: #94a3b8;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-label: #64748b;
+      --text-on-dark: #f8fafc;
+      --text-on-dark-muted: #cbd5e1;
+      --btn-primary-bg: #1d4ed8;
+      --btn-primary-hover: #1e40af;
+      --btn-primary-text: #ffffff;
+      --btn-sec-bg: #e2e8f0;
+      --btn-sec-hover: #cbd5e1;
+      --btn-sec-border: #94a3b8;
+      --btn-sec-text: #0f172a;
+      --btn-success-bg: #0f766e;
+      --btn-success-hover: #115e59;
+      --btn-success-text: #ffffff;
+      --btn-accent-bg: #0e7490;
+      --btn-accent-hover: #155e75;
+      --btn-accent-text: #ffffff;
+      --info-box-bg: #eff6ff;
+      --info-box-border: #3b82f6;
+      --info-box-text: #1e3a8a;
+      --ok-box-bg: #f0fdfa;
+      --ok-box-border: #0f766e;
+      --ok-box-text: #115e59;
+      --btn-danger-bg: #b91c1c;
+      --btn-danger-hover: #991b1b;
+      --btn-danger-text: #ffffff;
+      --fab-bg: #0f172a;
+      --fab-hover: #1e293b;
+      --fab-border: #334155;
+      --fab-text: #f8fafc;
+      --accent-blue: #1d4ed8;
+      --accent-cyan: #0284c7;
+      --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --grid-line: rgba(15, 23, 42, 0.04);
+    }
+
+    html.dark-workshop-html,
+    body.dark-workshop {
+      --bg-page: #181c23;
+      --bg-card: #222832;
+      --bg-surface: #2b3340;
+      --bg-surface-hover: #343e4e;
+      --bg-bar: #1e242d;
+      --bg-dark-card: #1a202c;
+      --border-main: #384354;
+      --border-dark-card: #384354;
+      --border-btn: #475569;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-label: #94a3b8;
+      --text-on-dark: #f1f5f9;
+      --text-on-dark-muted: #94a3b8;
+      --btn-primary-bg: #2563eb;
+      --btn-primary-hover: #1d4ed8;
+      --btn-primary-text: #ffffff;
+      --btn-sec-bg: #2b3340;
+      --btn-sec-hover: #343e4e;
+      --btn-sec-border: #475569;
+      --btn-sec-text: #e2e8f0;
+      --btn-success-bg: #0f766e;
+      --btn-success-hover: #115e59;
+      --btn-success-text: #ffffff;
+      --btn-accent-bg: #0e7490;
+      --btn-accent-hover: #155e75;
+      --btn-accent-text: #ffffff;
+      --info-box-bg: rgba(37, 99, 235, 0.14);
+      --info-box-border: #3b82f6;
+      --info-box-text: #bfdbfe;
+      --ok-box-bg: rgba(15, 118, 110, 0.18);
+      --ok-box-border: #0f766e;
+      --ok-box-text: #5eead4;
+      --btn-danger-bg: #b91c1c;
+      --btn-danger-hover: #991b1b;
+      --btn-danger-text: #ffffff;
+      --fab-bg: #2b3340;
+      --fab-hover: #343e4e;
+      --fab-border: #475569;
+      --fab-text: #f1f5f9;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #38bdf8;
+      --card-shadow: none;
+      --grid-line: rgba(255, 255, 255, 0.035);
+    }
+
+    .ntt-ico {
+      display: inline-block;
+      width: 1.05em;
+      height: 1.05em;
+      vertical-align: -0.16em;
+      flex-shrink: 0;
+    }
+
+    /* Engineering Geometry */
+    .rounded-3xl,
+    .rounded-2xl {
+      border-radius: 8px !important;
+    }
+    .rounded-t-3xl {
+      border-top-left-radius: 8px !important;
+      border-top-right-radius: 8px !important;
+    }
+    .rounded-xl {
+      border-radius: 6px !important;
+    }
+    .rounded-lg {
+      border-radius: 5px !important;
+    }
+    .rounded-md {
+      border-radius: 4px !important;
+    }
+    button.rounded-full:not([class*="w-8 h-8"]),
+    div.rounded-full:not([class*="w-1.5"]):not([class*="w-2"]) {
+      border-radius: 5px !important;
+    }
+
+    .modern-card-shadow,
+    .shadow-2xl,
+    .shadow-xl,
+    .shadow-lg,
+    .shadow-md,
+    .shadow-sm,
+    .shadow-2xs {
+      box-shadow: var(--card-shadow) !important;
+    }
+
+    /* Page & Bars */
+    html,
+    body,
+    html.dark-workshop-html,
+    body.dark-workshop {
+      background-color: var(--bg-page) !important;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px) !important;
+      background-size: 24px 24px !important;
+      color: var(--text-main) !important;
+    }
+
+    header,
+    body.dark-workshop header {
+      background: var(--bg-bar) !important;
+      border-bottom: 1px solid var(--border-main) !important;
+      box-shadow: none !important;
+    }
+    #header-store-title,
+    body.dark-workshop #header-store-title {
+      background: none !important;
+      -webkit-text-fill-color: var(--text-main) !important;
+      color: var(--text-main) !important;
+    }
+
+    /* === EXPLICIT SOLID BACKGROUNDS FOR ALL GRADIENT CARDS & BUTTONS (ZERO TRANSPARENT CONTRAST BUGS) === */
+    /* Dark result/summary cards, modal dark headers, floating dark bars, toast */
+    [class*="from-slate-900"],
+    body.dark-workshop [class*="from-slate-900"],
+    #home-hero-card,
+    body.dark-workshop #home-hero-card {
+      background-color: var(--bg-dark-card) !important;
+      background-image: none !important;
+      border-color: var(--border-dark-card) !important;
+      color: var(--text-on-dark) !important;
+    }
+
+    /* Light tinted gradient cards -> solid card surface */
+    [class*="from-sky-50"],
+    [class*="from-indigo-50"],
+    [class*="from-amber-50"],
+    [class*="from-emerald-50"],
+    body.dark-workshop [class*="from-sky-50"],
+    body.dark-workshop [class*="from-indigo-50"],
+    body.dark-workshop [class*="from-amber-50"],
+    body.dark-workshop [class*="from-emerald-50"] {
+      background-color: var(--bg-card) !important;
+      background-image: none !important;
+      border-color: var(--border-main) !important;
+    }
+
+    /* Progress bars in Power tab */
+    #power-bar-amp-fill {
+      background-image: none !important;
+      background-color: #0284c7 !important;
+    }
+    #power-bar-wh-fill {
+      background-image: none !important;
+      background-color: #0d9488 !important;
+    }
+
+    /* Emerald/Teal action buttons (Save/Export) */
+    [class*="from-emerald-500"],
+    body.dark-workshop [class*="from-emerald-500"] {
+      background-image: none !important;
+      background-color: var(--btn-success-bg) !important;
+      color: var(--btn-success-text) !important;
+    }
+
+    /* Indigo/Blue submit buttons */
+    [class*="from-indigo-600"],
+    body.dark-workshop [class*="from-indigo-600"] {
+      background-image: none !important;
+      background-color: var(--btn-primary-bg) !important;
+      color: var(--btn-primary-text) !important;
+    }
+
+    /* Zalo chat button */
+    #btn-customer-chat-zalo {
+      background-image: none !important;
+      background-color: #0284c7 !important;
+      color: #ffffff !important;
+    }
+
+    /* Regular Cards & Surfaces */
+    .bg-white,
+    .bg-white\/95,
+    .bg-white\/90,
+    .bg-white\/85,
+    .bg-white\/80,
+    body.dark-workshop .bg-white,
+    body.dark-workshop .bg-white\/95,
+    body.dark-workshop .bg-white\/90,
+    body.dark-workshop .bg-white\/85,
+    body.dark-workshop .bg-white\/80,
+    #home-customer-app-card,
+    #home-customer-machine-helper,
+    #home-utility-card,
+    body.dark-workshop #home-customer-app-card,
+    body.dark-workshop #home-customer-machine-helper,
+    body.dark-workshop #home-utility-card {
+      background-color: var(--bg-card) !important;
+      border-color: var(--border-main) !important;
+    }
+
+    .bg-slate-50,
+    .bg-slate-50\/80,
+    .bg-slate-50\/90,
+    .bg-slate-100,
+    body.dark-workshop .bg-slate-50,
+    body.dark-workshop .bg-slate-50\/80,
+    body.dark-workshop .bg-slate-50\/90,
+    body.dark-workshop .bg-slate-100,
+    body.dark-workshop details[class*="from-slate-50"] {
+      background-color: var(--bg-surface) !important;
+      border-color: var(--border-main) !important;
+    }
+
+    input,
+    select,
+    textarea,
+    body.dark-workshop input,
+    body.dark-workshop select,
+    body.dark-workshop textarea {
+      background-color: var(--bg-surface) !important;
+      border-color: var(--border-main) !important;
+      color: var(--text-main) !important;
+    }
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent-blue) !important;
+    }
+
+    /* Typography Hierarchy */
+    body.dark-workshop .text-slate-900,
+    body.dark-workshop .text-slate-800,
+    body.dark-workshop .text-slate-700 {
+      color: var(--text-main) !important;
+    }
+    body.dark-workshop .text-slate-600,
+    body.dark-workshop .text-slate-500,
+    body.dark-workshop .text-slate-400 {
+      color: var(--text-muted) !important;
+    }
+
+    /* Preserve high contrast inside all Dark Cards (Hero, Pricing Result, Power Result) */
+    #home-hero-card #home-store-name {
+      color: var(--text-on-dark) !important;
+    }
+    #home-hero-card #home-store-tagline {
+      color: var(--text-on-dark-muted) !important;
+    }
+    #home-hero-card .ntt-spec-row {
+      border-color: rgba(148, 163, 184, 0.22) !important;
+    }
+    #home-hero-card .ntt-spec-label {
+      color: #94a3b8 !important;
+    }
+    #home-hero-card .ntt-spec-val {
+      color: var(--text-on-dark) !important;
+    }
+    #home-hero-card #home-store-phone {
+      color: #38bdf8 !important;
+    }
+    #home-hero-card .ntt-tech-btn,
+    #home-hero-card #btn-edit-store-info {
+      background: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(148, 163, 184, 0.35) !important;
+      color: #f1f5f9 !important;
+    }
+    #home-hero-card .ntt-tech-btn:hover,
+    #home-hero-card #btn-edit-store-info:hover {
+      background: rgba(255, 255, 255, 0.14) !important;
+    }
+    #home-hero-card #btn-edit-store-info svg {
+      color: #cbd5e1 !important;
+    }
+
+    /* High contrast for white buttons inside dark cards (e.g. Copy giá) */
+    [class*="from-slate-900"] button.bg-white {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+    body.dark-workshop [class*="from-slate-900"] button.bg-white {
+      background-color: #2b3340 !important;
+      color: #f1f5f9 !important;
+      border: 1px solid #475569 !important;
+    }
+
+    /* === FUNCTIONAL COLOR SYSTEM (ZERO BROWN) === */
+
+    /* 1. Primary / Technical Actions (Deep Steel Blue #1D4ED8 Light / #2563EB Dark) */
+    .btn-primary-gradient,
+    body.dark-workshop .btn-primary-gradient,
+    #btn-open-ai-config,
+    body.dark-workshop #btn-open-ai-config,
+    button[onclick="copyCustomerAppLink()"],
+    body.dark-workshop button[onclick="copyCustomerAppLink()"],
+    #btn-submit-shop-cloud-auth,
+    body.dark-workshop #btn-submit-shop-cloud-auth {
+      background: var(--btn-primary-bg) !important;
+      background-image: none !important;
+      color: var(--btn-primary-text) !important;
+      border: 1px solid var(--btn-primary-bg) !important;
+    }
+    .btn-primary-gradient:hover,
+    #btn-open-ai-config:hover,
+    button[onclick="copyCustomerAppLink()"]:hover,
+    #btn-submit-shop-cloud-auth:hover {
+      background: var(--btn-primary-hover) !important;
+    }
+
+    /* 2. Secondary / Neutral Technical Buttons */
+    .ntt-tech-btn,
+    body.dark-workshop .ntt-tech-btn,
+    #btn-open-history,
+    body.dark-workshop #btn-open-history,
+    #btn-open-presets,
+    body.dark-workshop #btn-open-presets,
+    #btn-toggle-edit-lock,
+    body.dark-workshop #btn-toggle-edit-lock,
+    #btn-edit-qr-info,
+    body.dark-workshop #btn-edit-qr-info,
+    #btn-customer-auth-header,
+    body.dark-workshop #btn-customer-auth-header,
+    .ntt-header-sfx-btn,
+    body.dark-workshop .ntt-header-sfx-btn,
+    header button[onclick="toggleDarkWorkshopMode()"],
+    body.dark-workshop header button[onclick="toggleDarkWorkshopMode()"],
+    button[onclick="openSetPasswordModal()"],
+    body.dark-workshop button[onclick="openSetPasswordModal()"],
+    #btn-cloud-fetch-all,
+    body.dark-workshop #btn-cloud-fetch-all {
+      background: var(--btn-sec-bg) !important;
+      background-image: none !important;
+      color: var(--btn-sec-text) !important;
+      border: 1px solid var(--btn-sec-border) !important;
+    }
+    .ntt-tech-btn:hover,
+    #btn-open-history:hover,
+    #btn-open-presets:hover,
+    #btn-toggle-edit-lock:hover,
+    #btn-edit-qr-info:hover,
+    button[onclick="openSetPasswordModal()"]:hover,
+    #btn-cloud-fetch-all:hover {
+      background: var(--btn-sec-hover) !important;
+    }
+    #btn-open-history svg,
+    #btn-open-presets svg {
+      color: var(--text-muted) !important;
+    }
+
+    /* 3. Success / Cloud Push (Muted Teal #0F766E) */
+    #btn-cloud-push-all,
+    body.dark-workshop #btn-cloud-push-all {
+      background: var(--btn-success-bg) !important;
+      color: var(--btn-success-text) !important;
+      border: 1px solid var(--btn-success-bg) !important;
+    }
+    #btn-cloud-push-all:hover {
+      background: var(--btn-success-hover) !important;
+    }
+    #shop-cloud-auth-logged-in,
+    body.dark-workshop #shop-cloud-auth-logged-in,
+    #cloud-sync-status-badge,
+    body.dark-workshop #cloud-sync-status-badge {
+      background: var(--ok-box-bg) !important;
+      border: 1px solid var(--ok-box-border) !important;
+      color: var(--ok-box-text) !important;
+    }
+    #shop-cloud-auth-logged-in span {
+      color: var(--ok-box-text) !important;
+    }
+
+    /* 4. Secondary Accent / VIP / Phiếu BH / Shop Login (Deep Cyan-Steel #0E7490 — ZERO BROWN) */
+    #btn-manage-vip-customers,
+    body.dark-workshop #btn-manage-vip-customers,
+    #btn-open-shop-cloud-login,
+    body.dark-workshop #btn-open-shop-cloud-login,
+    .btn-amber-gradient,
+    body.dark-workshop .btn-amber-gradient {
+      background: var(--btn-accent-bg) !important;
+      background-image: none !important;
+      color: var(--btn-accent-text) !important;
+      border: 1px solid var(--btn-accent-bg) !important;
+    }
+    #btn-manage-vip-customers:hover,
+    #btn-open-shop-cloud-login:hover,
+    .btn-amber-gradient:hover {
+      background: var(--btn-accent-hover) !important;
+    }
+    #shop-cloud-auth-logged-out,
+    body.dark-workshop #shop-cloud-auth-logged-out {
+      background: var(--info-box-bg) !important;
+      border: 1px solid var(--info-box-border) !important;
+    }
+    #shop-cloud-auth-logged-out p,
+    body.dark-workshop #shop-cloud-auth-logged-out p {
+      color: var(--info-box-text) !important;
+    }
+
+    /* 5. Danger / Reset / Delete (Muted Crimson #B91C1C) */
+    #btn-header-ac,
+    body.dark-workshop #btn-header-ac,
+    .bg-rose-500,
+    .bg-rose-600,
+    .bg-red-600 {
+      background: var(--btn-danger-bg) !important;
+      background-image: none !important;
+      color: var(--btn-danger-text) !important;
+      border: 1px solid var(--btn-danger-bg) !important;
+    }
+    #btn-shop-cloud-logout,
+    body.dark-workshop #btn-shop-cloud-logout {
+      background: transparent !important;
+      color: #ef4444 !important;
+      border: 1px solid rgba(185, 28, 28, 0.55) !important;
+    }
+
+    /* Utility & Icon Badges */
+    #shop-cloud-sync-panel {
+      border-color: var(--border-main) !important;
+    }
+    .ntt-icon-box,
+    body.dark-workshop .ntt-icon-box {
+      background: var(--bg-surface) !important;
+      border: 1px solid var(--border-main) !important;
+      color: var(--text-muted) !important;
+    }
+    #home-faq-section-badge,
+    body.dark-workshop #home-faq-section-badge,
+    #home-lock-status-text,
+    body.dark-workshop #home-lock-status-text {
+      background: var(--bg-surface) !important;
+      color: var(--text-muted) !important;
+      border: 1px solid var(--border-main) !important;
+    }
+    #history-badge,
+    body.dark-workshop #history-badge {
+      background: var(--btn-primary-bg) !important;
+      background-image: none !important;
+      color: #ffffff !important;
+    }
+    #vip-customers-count-badge,
+    #storage-usage-text {
+      color: var(--accent-cyan) !important;
+    }
+
+    /* Bottom Navigation */
+    nav#floating-bottom-nav,
+    body.dark-workshop nav#floating-bottom-nav {
+      background: var(--bg-bar) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border-top: 1px solid var(--border-main) !important;
+      box-shadow: none !important;
+      padding: 0 0.25rem env(safe-area-inset-bottom, 0px) 0.25rem !important;
+    }
+    #bottom-nav-grid,
+    body.dark-workshop #bottom-nav-grid {
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+    }
+    .nav-tab-btn,
+    body.dark-workshop .nav-tab-btn {
+      position: relative;
+      border-radius: 0 !important;
+      padding-top: 0.45rem !important;
+      padding-bottom: 0.4rem !important;
+      color: var(--text-muted) !important;
+      background: transparent !important;
+    }
+    .nav-tab-active,
+    body.dark-workshop .nav-tab-active {
+      background: transparent !important;
+      color: var(--accent-blue) !important;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+    .nav-tab-active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16%;
+      right: 16%;
+      height: 2px;
+      background: var(--accent-blue);
+    }
+
+    /* Floating AI FAB */
+    #ntt-shop-ai-fab,
+    body.dark-workshop #ntt-shop-ai-fab,
+    #btn-ai-chat-fab,
+    body.dark-workshop #btn-ai-chat-fab {
+      background: var(--fab-bg) !important;
+      color: var(--fab-text) !important;
+      border: 1px solid var(--fab-border) !important;
+      border-radius: 6px !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22) !important;
+    }
+    #ntt-shop-ai-fab:hover,
+    #btn-ai-chat-fab:hover {
+      background: var(--fab-hover) !important;
+    }
+
+    /* Soften bright pastel chips in Dark Mode */
+    body.dark-workshop .bg-sky-50,
+    body.dark-workshop .bg-indigo-50,
+    body.dark-workshop .bg-emerald-50,
+    body.dark-workshop .bg-amber-50,
+    body.dark-workshop .bg-rose-50 {
+      background-color: var(--bg-surface) !important;
+      border-color: var(--border-main) !important;
+    }
+    body.dark-workshop .text-sky-700,
+    body.dark-workshop .text-sky-800,
+    body.dark-workshop .text-sky-900,
+    body.dark-workshop .text-indigo-700,
+    body.dark-workshop .text-indigo-800 {
+      color: #93c5fd !important;
+    }
+    body.dark-workshop .text-amber-700,
+    body.dark-workshop .text-amber-800,
+    body.dark-workshop .text-amber-900 {
+      color: #7dd3fc !important;
+    }
+
+    /* Monospace + tabular-nums for all technical numbers & metrics */
+    input[type="number"],
+    input[type="tel"],
+    #home-store-phone,
+    #home-store-hours,
+    #vip-customers-count-badge,
+    #history-count-badge,
+    #customer-cart-count,
+    #logged-in-countdown-display,
+    #storage-usage-text,
+    [id*="price"],
+    [id*="total"],
+    [id*="profit"],
+    [id*="cost"],
+    [id*="watt"],
+    [id*="amp"],
+    [id*="volt"],
+    [id*="mah"],
+    [id*="ah"],
+    [id*="wh"],
+    [id*="time"],
+    [id*="charge"],
+    [id*="count"],
+    [id*="pct"],
+    [id*="percent"],
+    .ntt-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+      font-variant-numeric: tabular-nums !important;
+    }
+    section[id],
+    div[id^="modal-"],
+    div[id^="section-"],
+    div[id$="-list"],
+    div[id$="-container"],
+    div[id$="-grid"],
+    div[id$="-bar"] {
+      font-family: 'Inter', sans-serif !important;
+    }
   </style>
 </head>
 <body class="min-h-screen text-slate-900 pb-28">
   <div id="customer-preview-banner" class="hidden sticky top-0 z-40 bg-gradient-to-r from-amber-400 via-orange-400 to-amber-300 text-slate-950 px-3 py-2 shadow-sm">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="text-xs font-extrabold flex items-center gap-1.5">
-        <span>👁️ Đang xem thử giao diện App Khách hàng</span>
+        <span><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg> Đang xem thử giao diện App Khách hàng</span>
       </div>
       <button
         type="button"
@@ -579,7 +1188,7 @@
           class="h-8 px-2.5 rounded-xl bg-white/90 hover:bg-white active:scale-95 border border-sky-200 text-sky-900 font-extrabold text-xs flex items-center gap-1 shadow-2xs transition"
           title="Đăng nhập VIP khách mua hàng"
         >
-          <span id="customer-auth-header-icon">🔑</span>
+          <span id="customer-auth-header-icon"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></span>
           <span id="customer-auth-header-label">Đăng nhập VIP</span>
         </button>
         <button
@@ -588,14 +1197,14 @@
           class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white active:scale-95 border border-sky-200/80 text-slate-700 font-bold text-xs flex items-center justify-center shadow-2xs transition"
           title="Chuyển giao diện Sáng / Tối xưởng"
         >
-          <span class="theme-mode-icon">🌙</span>
+          <span class="theme-mode-icon"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
         </button>
         <button
           type="button"
           onclick="openCustomerCartModal()"
           class="relative h-8 px-2.5 rounded-xl btn-amber-gradient active:scale-95 font-extrabold text-xs flex items-center gap-1 transition"
         >
-          <span>🛒 Giỏ hàng</span>
+          <span><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> Giỏ hàng</span>
           <span id="customer-header-cart-badge" class="min-w-[18px] h-[18px] px-1 rounded-full bg-slate-950 text-white text-[10px] font-black flex items-center justify-center">0</span>
         </button>
       </div>
@@ -607,7 +1216,7 @@
           class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white active:scale-95 border border-sky-200/80 text-slate-700 font-bold text-xs flex items-center justify-center shadow-2xs transition"
           title="Chuyển giao diện Sáng / Tối xưởng"
         >
-          <span class="theme-mode-icon">🌙</span>
+          <span class="theme-mode-icon"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
         </button>
 
         <button
@@ -617,7 +1226,7 @@
           class="h-8 px-2 rounded-xl bg-white/80 hover:bg-white active:scale-95 border border-slate-200/80 text-slate-700 font-bold text-xs flex items-center gap-1 shadow-2xs transition"
           title="Khóa hoặc mở khóa toàn bộ chỉnh sửa bằng mật khẩu"
         >
-          <span id="edit-lock-icon">🔓</span>
+          <span id="edit-lock-icon"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></span>
           <span id="edit-lock-label" class="hidden sm:inline">Mở</span>
         </button>
 
@@ -653,7 +1262,7 @@
           type="button"
           id="btn-header-ac"
           onclick="resetAllInputs()"
-          class="hidden h-8 px-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 active:scale-95 text-white font-black text-xs shadow-2xs transition"
+          class="hidden h-8 px-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-sky-600 hover:from-rose-600 hover:to-blue-700 active:scale-95 text-white font-black text-xs shadow-2xs transition"
           title="Đưa tất cả số liệu về 0"
         >
           AC
@@ -664,12 +1273,10 @@
 
   <main class="max-w-lg mx-auto px-3.5 pt-3.5 space-y-3.5">
     <div id="section-home" class="space-y-3.5">
-      <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white p-4 shadow-xl shadow-blue-950/20 border border-sky-400/30">
-        <div class="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-sky-500/20 blur-2xl"></div>
-        <div class="pointer-events-none absolute -bottom-12 -left-12 w-36 h-36 rounded-full bg-amber-400/15 blur-2xl"></div>
+      <section id="home-hero-card" class="relative overflow-hidden rounded-2xl bg-white p-4 border border-zinc-200">
         <div class="relative flex items-start justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <div id="home-store-logo-box" class="w-14 h-14 rounded-2xl bg-white text-slate-950 flex items-center justify-center shadow-md ring-2 ring-amber-400/90 overflow-hidden shrink-0">
+            <div id="home-store-logo-box" class="w-14 h-14 rounded-xl bg-white text-slate-950 flex items-center justify-center border border-zinc-200 overflow-hidden shrink-0">
               <img id="home-store-logo-img" src="./logo.png" alt="NTT Store" class="w-full h-full object-cover" onerror="if (!this.src.endsWith('logo.png')) this.src='./logo.png';" />
             </div>
             <div class="min-w-0">
@@ -691,25 +1298,25 @@
           </button>
         </div>
 
-        <div class="relative mt-3.5 pt-3 border-t border-white/10 space-y-2 text-xs">
-          <div class="flex items-center justify-between gap-2 px-1">
-            <span class="text-slate-300 shrink-0">Hotline / Zalo:</span>
+        <div class="relative mt-3.5 border-t border-zinc-200 ntt-spec-row divide-y divide-zinc-200 text-xs">
+          <div class="ntt-spec-row flex items-center justify-between gap-2 py-2">
+            <span class="ntt-spec-label text-[11px] font-semibold uppercase tracking-wide shrink-0">Hotline / Zalo</span>
             <button
               type="button"
               onclick="copyStorePhone()"
-              class="font-extrabold text-amber-300 hover:text-amber-200 flex items-center gap-1.5 text-right"
+              class="font-bold flex items-center gap-2 text-right"
             >
-              <span id="home-store-phone">0900.000.000</span>
-              <span class="px-1.5 py-0.5 rounded bg-white/15 text-[10px] text-white">Copy</span>
+              <span id="home-store-phone" class="ntt-mono text-xs font-extrabold">0900.000.000</span>
+              <span class="ntt-tech-btn px-1.5 py-0.5 rounded text-[10px] font-bold">Copy</span>
             </button>
           </div>
-          <div class="flex items-center justify-between gap-2 px-1">
-            <span class="text-slate-300 shrink-0">Địa chỉ:</span>
-            <span id="home-store-address" class="font-bold text-slate-100 text-right truncate">TP. Hồ Chí Minh • Ship toàn quốc</span>
+          <div class="ntt-spec-row flex items-center justify-between gap-2 py-2">
+            <span class="ntt-spec-label text-[11px] font-semibold uppercase tracking-wide shrink-0">Địa chỉ</span>
+            <span id="home-store-address" class="ntt-spec-val font-semibold text-right truncate">TP. Hồ Chí Minh • Ship toàn quốc</span>
           </div>
-          <div class="flex items-center justify-between gap-2 px-1">
-            <span class="text-slate-300 shrink-0">Giờ làm việc:</span>
-            <span id="home-store-hours" class="font-bold text-slate-100 text-right truncate">08:00 – 21:00 (T2 – CN)</span>
+          <div class="ntt-spec-row flex items-center justify-between gap-2 py-2">
+            <span class="ntt-spec-label text-[11px] font-semibold uppercase tracking-wide shrink-0">Giờ làm việc</span>
+            <span id="home-store-hours" class="ntt-spec-val ntt-mono font-semibold text-right truncate">08:00 – 21:00 (T2 – CN)</span>
           </div>
 
           <button
@@ -752,7 +1359,7 @@
 
           <div id="customer-auth-status-card" class="hidden mt-2.5 p-2.5 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div id="customer-auth-status-title" class="text-[11px] font-extrabold text-amber-300 truncate">🔒 Chế độ xem cơ bản (Chưa đăng nhập VIP)</div>
+              <div id="customer-auth-status-title" class="text-[11px] font-extrabold text-amber-300 truncate"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Chế độ xem cơ bản (Chưa đăng nhập VIP)</div>
               <div id="customer-auth-status-sub" class="text-[10px] font-medium text-slate-200 truncate">Đăng nhập VIP bằng SĐT mua hàng để mở khóa Công suất, Kiến thức & Trợ lý AI</div>
               <div id="customer-auth-countdown-badge" class="hidden mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-400/40 text-[10px] font-extrabold text-emerald-200"></div>
             </div>
@@ -771,7 +1378,7 @@
       <section id="home-customer-machine-helper" class="hidden bg-gradient-to-br from-sky-50 via-white to-indigo-50/70 rounded-2xl p-3.5 border border-sky-200/80 modern-card-shadow space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h3 class="text-xs sm:text-sm font-black text-slate-900">🛠️ Chọn nhanh Pin theo loại máy</h3>
+            <h3 class="text-xs sm:text-sm font-black text-slate-900"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Chọn nhanh Pin theo loại máy</h3>
             <p class="text-[11px] font-medium text-slate-500">Chạm vào máy bạn đang dùng để lọc đúng cấu hình</p>
           </div>
           <button
@@ -784,19 +1391,19 @@
         </div>
         <div class="grid grid-cols-2 gap-2 text-xs">
           <button type="button" onclick="jumpToMachinePreset('light')" class="p-2.5 rounded-xl bg-white hover:bg-sky-50 border border-slate-200 text-left space-y-0.5 transition">
-            <div class="font-extrabold text-slate-900">🔩 Khoan bắt vít nhẹ</div>
+            <div class="font-extrabold text-slate-900"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Khoan bắt vít nhẹ</div>
             <div class="text-[10px] text-slate-500 font-semibold">Khối 3–5 Cell gọn nhẹ</div>
           </button>
           <button type="button" onclick="jumpToMachinePreset('medium')" class="p-2.5 rounded-xl bg-white hover:bg-sky-50 border border-slate-200 text-left space-y-0.5 transition">
-            <div class="font-extrabold text-slate-900">🧱 Khoan tường / Bulong</div>
+            <div class="font-extrabold text-slate-900"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/></svg> Khoan tường / Bulong</div>
             <div class="text-[10px] text-slate-500 font-semibold">Xả 30A–60A khỏe bền</div>
           </button>
           <button type="button" onclick="jumpToMachinePreset('heavy')" class="p-2.5 rounded-xl bg-white hover:bg-sky-50 border border-slate-200 text-left space-y-0.5 transition">
-            <div class="font-extrabold text-slate-900">⚙️ Máy mài góc / Cắt sắt</div>
+            <div class="font-extrabold text-slate-900"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Máy mài góc / Cắt sắt</div>
             <div class="text-[10px] text-slate-500 font-semibold">10–15 Cell xả cao 40A+</div>
           </button>
           <button type="button" onclick="jumpToMachinePreset('ultra')" class="p-2.5 rounded-xl bg-white hover:bg-sky-50 border border-slate-200 text-left space-y-0.5 transition">
-            <div class="font-extrabold text-slate-900">🪚 Cưa xích / Tải nặng</div>
+            <div class="font-extrabold text-slate-900"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg> Cưa xích / Tải nặng</div>
             <div class="text-[10px] text-slate-500 font-semibold">21V 10–15 Cell siêu trâu</div>
           </button>
         </div>
@@ -805,8 +1412,8 @@
       <section id="home-customer-app-card" class="bg-gradient-to-br from-sky-50 via-white to-indigo-50/80 rounded-2xl p-3.5 border border-sky-200/80 modern-card-shadow space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-xl btn-primary-gradient flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <div class="ntt-icon-box w-9 h-9 rounded-lg bg-zinc-100 border border-zinc-200 text-zinc-700 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
               </svg>
             </div>
@@ -821,30 +1428,30 @@
             onclick="openVipCustomersModal()"
             class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-extrabold text-[11px] flex items-center gap-1 shadow-2xs shrink-0 transition"
           >
-            <span>👥 Khách VIP</span>
+            <span><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Khách VIP</span>
           </button>
         </div>
         <div class="grid grid-cols-3 gap-2">
           <button
             type="button"
             onclick="copyCustomerAppLink()"
-            class="h-9 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-extrabold text-xs flex items-center justify-center gap-1 transition"
+            class="ntt-tech-btn h-9 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition"
           >
-            <span>🔗 Link</span>
+            <span><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Link</span>
           </button>
           <button
             type="button"
             onclick="openQrZoomModal({ title: 'QR App Khách hàng', desc: 'Quét mã để mở App Khách hàng NTT Store', qrValue: getCustomerAppShareUrl() })"
-            class="h-9 px-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:brightness-105 active:scale-95 text-white font-extrabold text-xs flex items-center justify-center gap-1 transition"
+            class="ntt-tech-btn h-9 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition"
           >
-            <span>📱 QR</span>
+            <span><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm4 4h3v3h-3zm0-4h3m-7 7h3"/></svg> QR</span>
           </button>
           <button
             type="button"
             onclick="toggleCustomerPreview(true)"
-            class="h-9 px-2 rounded-xl btn-primary-gradient active:scale-95 font-extrabold text-xs flex items-center justify-center gap-1 transition"
+            class="ntt-tech-btn h-9 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition"
           >
-            <span>👁️ Xem thử</span>
+            <span><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg> Xem thử</span>
           </button>
         </div>
       </section>
@@ -896,7 +1503,7 @@
               Bộ nhớ đang dùng: <span id="storage-usage-text" class="font-extrabold text-sky-700">1 KB</span> • <span id="pass-status-label">Chưa đặt mật khẩu</span>
             </p>
           </div>
-          <span id="home-lock-status-text" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-[11px] shrink-0">🔓 Đang mở sửa</span>
+          <span id="home-lock-status-text" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-[11px] shrink-0"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg> Đang mở sửa</span>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
@@ -906,15 +1513,15 @@
             onclick="openSetPasswordModal()"
             class="h-10 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition"
           >
-            <span>🔐 Mật khẩu khóa</span>
+            <span><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Mật khẩu khóa</span>
           </button>
           <button
             type="button"
             id="btn-open-ai-config"
             onclick="openAiConfigModal()"
-            class="h-10 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:brightness-105 active:scale-95 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition"
+            class="h-10 px-3 rounded-xl bg-sky-700 hover:bg-sky-600 border border-sky-500/40 hover:brightness-105 active:scale-95 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition"
           >
-            <span>🤖 Cài đặt AI</span>
+            <span><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 5h3M1 9h3m-3 5h3"/></svg> Cài đặt AI</span>
           </button>
         </div>
         <div class="text-[10px] font-semibold text-slate-500 truncate px-0.5">
@@ -923,8 +1530,8 @@
       </section>
 
       <div class="rounded-2xl bg-gradient-to-r from-sky-50 via-amber-50/80 to-indigo-50 border border-sky-200/80 p-3 text-center space-y-1">
-        <div class="text-xs font-extrabold text-slate-800">🟡 Cảm ơn quý khách & anh em thợ đã tin tưởng đồng hành cùng shop! 🔵</div>
-        <div class="text-[11px] font-black tracking-widest text-indigo-700">—— ⚡ NTT STORE ⚡ ——</div>
+        <div class="text-xs font-extrabold text-slate-800"> Cảm ơn quý khách & anh em thợ đã tin tưởng đồng hành cùng shop! </div>
+        <div class="text-[11px] font-black tracking-widest text-indigo-700">—— <svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> NTT STORE <svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> ——</div>
       </div>
     </div>
 
@@ -941,7 +1548,7 @@
               class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-extrabold text-[11px] flex items-center gap-1 transition"
               title="Cài đặt quy luật tính % lợi nhuận theo giá cell & số hàng song song (P)"
             >
-              <span>📐 Quy luật lãi</span>
+              <span><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg> Quy luật lãi</span>
             </button>
           </div>
         </div>
@@ -1168,7 +1775,7 @@
         </div>
 
         <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-2">
-          <span class="text-[11px] font-extrabold text-sky-950">⚡ Công thức năng lượng:</span>
+          <span class="text-[11px] font-extrabold text-sky-950"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Công thức năng lượng:</span>
           <span id="power-wh-formula-note" class="text-[11px] font-bold text-slate-700">Wh = Điện áp (V) × Dung lượng (Ah)</span>
         </div>
       </section>
@@ -1234,7 +1841,7 @@
       <section class="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 modern-card-shadow space-y-2.5 text-xs">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-black text-slate-900">🔌 Tính thời gian sạc đầy ước tính</h3>
+            <h3 class="text-sm font-black text-slate-900"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg> Tính thời gian sạc đầy ước tính</h3>
             <p class="text-[11px] font-medium text-slate-500">Tự lấy dung lượng khối pin ở trên hoặc nhập thủ công</p>
           </div>
           <span id="charge-safety-badge" class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-extrabold text-[10px] shrink-0">Chờ nhập</span>
@@ -1289,7 +1896,7 @@
     <div id="section-pricelist" class="hidden space-y-3">
       <section id="customer-machine-assistant-card" class="hidden rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white p-3.5 shadow-lg space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <div class="text-xs font-black">🛠️ Chọn pin theo loại máy của bạn:</div>
+          <div class="text-xs font-black"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Chọn pin theo loại máy của bạn:</div>
           <button
             type="button"
             id="btn-reset-machine-preset"
@@ -1300,10 +1907,10 @@
           </button>
         </div>
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-          <button type="button" data-mpreset="light" onclick="setMachinePresetFilter('light')" class="mpreset-btn px-3 py-1.5 rounded-full bg-white/15 text-white font-extrabold text-[11px] whitespace-nowrap transition">🔩 Bắt vít nhẹ</button>
-          <button type="button" data-mpreset="medium" onclick="setMachinePresetFilter('medium')" class="mpreset-btn px-3 py-1.5 rounded-full bg-white/15 text-white font-extrabold text-[11px] whitespace-nowrap transition">🧱 Khoan / Bulong</button>
-          <button type="button" data-mpreset="heavy" onclick="setMachinePresetFilter('heavy')" class="mpreset-btn px-3 py-1.5 rounded-full bg-white/15 text-white font-extrabold text-[11px] whitespace-nowrap transition">⚙️ Máy mài / Cắt</button>
-          <button type="button" data-mpreset="ultra" onclick="setMachinePresetFilter('ultra')" class="mpreset-btn px-3 py-1.5 rounded-full bg-white/15 text-white font-extrabold text-[11px] whitespace-nowrap transition">🪚 Cưa xích / Tải nặng</button>
+          <button type="button" data-mpreset="light" onclick="setMachinePresetFilter('light')" class="mpreset-btn px-3 py-1.5 rounded-full bg-white/15 text-white font-extrabold text-[11px] whitespace-nowrap transition"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Bắt vít nhẹ</button>
+          <button type="button" data-mpreset="medium" onclick="setMachinePresetFilter('medium')" class="mpreset-btn px-3 py-1.5 rounded-full bg-white/15 text-white font-extrabold text-[11px] whitespace-nowrap transition"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/></svg> Khoan / Bulong</button>
+          <button type="button" data-mpreset="heavy" onclick="setMachinePresetFilter('heavy')" class="mpreset-btn px-3 py-1.5 rounded-full bg-white/15 text-white font-extrabold text-[11px] whitespace-nowrap transition"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Máy mài / Cắt</button>
+          <button type="button" data-mpreset="ultra" onclick="setMachinePresetFilter('ultra')" class="mpreset-btn px-3 py-1.5 rounded-full bg-white/15 text-white font-extrabold text-[11px] whitespace-nowrap transition"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg> Cưa xích / Tải nặng</button>
         </div>
         <div id="machine-assistant-hint" class="hidden p-2 rounded-xl bg-white/10 text-[11px] font-semibold text-sky-200 leading-relaxed"></div>
       </section>
@@ -1351,7 +1958,7 @@
               onclick="toggleAdvancedPinFilters()"
               class="px-2 py-0.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-extrabold text-[10px] flex items-center gap-1 transition"
             >
-              <span>🎛️ Lọc chi tiết</span>
+              <span><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg> Lọc chi tiết</span>
               <span id="advanced-pin-filters-badge" class="hidden px-1 rounded bg-sky-600 text-white text-[9px]">•</span>
             </button>
           </div>
@@ -1422,7 +2029,7 @@
       <section class="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 modern-card-shadow space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm sm:text-base font-black text-slate-900">📘 Kiến thức & Kinh nghiệm dùng Pin</h2>
+            <h2 class="text-sm sm:text-base font-black text-slate-900"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Kiến thức & Kinh nghiệm dùng Pin</h2>
             <p class="text-[11px] font-medium text-slate-500">Hiểu đúng về Cell pin, dòng xả, cách sạc & bảo quản bền gấp đôi</p>
           </div>
           <button
@@ -1455,10 +2062,10 @@
 
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-1 px-0.5">
           <button type="button" data-kcat="ALL" onclick="setKnowledgeCategoryFilter('ALL')" class="kcat-btn px-3 py-1.5 rounded-full btn-primary-gradient font-extrabold text-[11px] whitespace-nowrap transition">Tất cả</button>
-          <button type="button" data-kcat="Cơ bản" onclick="setKnowledgeCategoryFilter('Cơ bản')" class="kcat-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-[11px] whitespace-nowrap transition">🔋 Hiểu về Pin</button>
-          <button type="button" data-kcat="Chọn pin" onclick="setKnowledgeCategoryFilter('Chọn pin')" class="kcat-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-[11px] whitespace-nowrap transition">🛠️ Chọn pin theo máy</button>
-          <button type="button" data-kcat="Sạc & Bảo quản" onclick="setKnowledgeCategoryFilter('Sạc & Bảo quản')" class="kcat-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-[11px] whitespace-nowrap transition">🔌 Sạc & Bảo quản</button>
-          <button type="button" data-kcat="An toàn" onclick="setKnowledgeCategoryFilter('An toàn')" class="kcat-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-[11px] whitespace-nowrap transition">🛡️ An toàn & BMS</button>
+          <button type="button" data-kcat="Cơ bản" onclick="setKnowledgeCategoryFilter('Cơ bản')" class="kcat-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-[11px] whitespace-nowrap transition"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="11" x2="6" y2="13"/><line x1="10" y1="11" x2="10" y2="13"/></svg> Hiểu về Pin</button>
+          <button type="button" data-kcat="Chọn pin" onclick="setKnowledgeCategoryFilter('Chọn pin')" class="kcat-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-[11px] whitespace-nowrap transition"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Chọn pin theo máy</button>
+          <button type="button" data-kcat="Sạc & Bảo quản" onclick="setKnowledgeCategoryFilter('Sạc & Bảo quản')" class="kcat-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-[11px] whitespace-nowrap transition"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg> Sạc & Bảo quản</button>
+          <button type="button" data-kcat="An toàn" onclick="setKnowledgeCategoryFilter('An toàn')" class="kcat-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-[11px] whitespace-nowrap transition"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> An toàn & BMS</button>
         </div>
       </section>
 
@@ -1469,7 +2076,7 @@
       <section class="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 modern-card-shadow space-y-2.5 text-xs">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-sm sm:text-base font-black text-slate-900">🔋 Thư viện Thông tin Cell Pin</h2>
+            <h2 class="text-sm sm:text-base font-black text-slate-900"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="11" x2="6" y2="13"/><line x1="10" y1="11" x2="10" y2="13"/></svg> Thư viện Thông tin Cell Pin</h2>
           </div>
           <div class="flex items-center gap-1.5">
             <button
@@ -1505,19 +2112,19 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div>
-            <label class="block text-[10px] font-extrabold text-slate-500 mb-1">🏭 Hãng SX</label>
+            <label class="block text-[10px] font-extrabold text-slate-500 mb-1"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg> Hãng SX</label>
             <select id="sel-cell-brand" onchange="onCellFilterChange('brand', this.value)" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900 text-[11px]"></select>
           </div>
           <div>
-            <label class="block text-[10px] font-extrabold text-slate-500 mb-1">⚡ Dòng xả</label>
+            <label class="block text-[10px] font-extrabold text-slate-500 mb-1"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Dòng xả</label>
             <select id="sel-cell-discharge" onchange="onCellFilterChange('discharge', this.value)" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900 text-[11px]"></select>
           </div>
           <div>
-            <label class="block text-[10px] font-extrabold text-slate-500 mb-1">🔋 Dung lượng</label>
+            <label class="block text-[10px] font-extrabold text-slate-500 mb-1"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="11" x2="6" y2="13"/><line x1="10" y1="11" x2="10" y2="13"/></svg> Dung lượng</label>
             <select id="sel-cell-capacity" onchange="onCellFilterChange('capacity', this.value)" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900 text-[11px]"></select>
           </div>
           <div>
-            <label class="block text-[10px] font-extrabold text-slate-500 mb-1">↕️ Sắp xếp</label>
+            <label class="block text-[10px] font-extrabold text-slate-500 mb-1"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/></svg> Sắp xếp</label>
             <select id="sel-cell-sort" onchange="onCellFilterChange('sort', this.value)" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900 text-[11px]"></select>
           </div>
         </div>
@@ -1555,7 +2162,7 @@
     <div class="max-w-lg mx-auto rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white p-2.5 shadow-xl flex items-center justify-between gap-2 border border-amber-400/50">
       <button type="button" onclick="openCustomerCartModal()" class="text-left pl-1.5 min-w-0 flex-1">
         <div class="text-[11px] font-bold text-slate-300">
-          🛒 Giỏ hàng (<span id="customer-cart-count" class="text-amber-300 font-black">0</span> món)
+          <svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> Giỏ hàng (<span id="customer-cart-count" class="text-amber-300 font-black">0</span> món)
         </div>
         <div id="customer-cart-total" class="text-sm font-black text-amber-300 truncate">0 đ</div>
       </button>
@@ -2003,7 +2610,7 @@
               onclick="const inp = document.getElementById('upload-product-img'); if (inp) { inp.value=''; inp.click(); }"
               class="w-full h-9 px-3 rounded-xl btn-primary-gradient active:scale-95 font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
             >
-              <span>📷 Chọn ảnh từ máy</span>
+              <span><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Chọn ảnh từ máy</span>
             </button>
             <input type="file" id="upload-product-img" accept="image/*" onchange="handleProductImageUpload(this)" class="sr-only" />
             <input
@@ -2120,7 +2727,7 @@
 
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button type="button" onclick="closeSecurityPassModal()" class="h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs">Hủy</button>
-        <button type="button" id="security-pass-submit-btn" onclick="submitSecurityPassModal()" class="h-10 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-extrabold text-xs">Xác nhận</button>
+        <button type="button" id="security-pass-submit-btn" onclick="submitSecurityPassModal()" class="h-10 rounded-xl bg-sky-700 hover:bg-sky-600 border border-sky-500/40 text-white font-extrabold text-xs">Xác nhận</button>
       </div>
     </div>
   </div>
@@ -2129,7 +2736,7 @@
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] flex flex-col space-y-3 text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">
         <div>
-          <h3 class="text-base font-black text-slate-900">🛒 Giỏ hàng & Chốt đơn</h3>
+          <h3 class="text-base font-black text-slate-900"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> Giỏ hàng & Chốt đơn</h3>
           <p class="text-[11px] text-slate-500 font-medium">Gộp chung Pin & Phụ kiện, tự tính tổng tiền gửi Zalo</p>
         </div>
         <button type="button" onclick="closeCustomerCartModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-base flex items-center justify-center">×</button>
@@ -2139,7 +2746,7 @@
         <div id="customer-cart-items-list" class="space-y-2"></div>
 
         <div id="customer-cart-upsell-box" class="hidden p-2.5 rounded-2xl bg-sky-50/90 border border-sky-200 space-y-1.5">
-          <div class="text-[11px] font-extrabold text-sky-900">💡 Gợi ý phụ kiện & sạc mua kèm:</div>
+          <div class="text-[11px] font-extrabold text-sky-900"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg> Gợi ý phụ kiện & sạc mua kèm:</div>
           <div id="customer-cart-upsell-list" class="space-y-1.5"></div>
         </div>
 
@@ -2299,10 +2906,10 @@
     type="button"
     id="btn-ai-chat-fab"
     onclick="toggleAiChatModal(true)"
-    class="hidden fixed bottom-20 right-3.5 z-30 h-11 px-3.5 rounded-full bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:brightness-105 active:scale-95 text-white font-extrabold text-xs shadow-xl shadow-indigo-900/30 border border-white/25 flex items-center gap-1.5 transition"
+    class="hidden fixed bottom-20 right-3.5 z-30 h-10 px-3.5 rounded-lg bg-sky-700 hover:bg-sky-600 active:scale-95 text-white font-extrabold text-xs shadow-md border border-sky-400/50 flex items-center gap-2 transition"
     title="Trợ lý AI tư vấn chọn pin"
   >
-    <span class="text-base leading-none">🤖</span>
+    <span class="text-base leading-none"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 5h3M1 9h3m-3 5h3"/></svg></span>
     <span>Hỏi AI tư vấn</span>
   </button>
 
@@ -2310,7 +2917,7 @@
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl h-[82vh] sm:h-[78vh] flex flex-col overflow-hidden text-xs">
       <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-2xl bg-sky-500/25 border border-sky-400/40 flex items-center justify-center text-lg shrink-0">🤖</div>
+          <div class="w-9 h-9 rounded-2xl bg-sky-500/25 border border-sky-400/40 flex items-center justify-center text-lg shrink-0"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 5h3M1 9h3m-3 5h3"/></svg></div>
           <div class="min-w-0">
             <div class="text-sm font-black tracking-tight truncate">Trợ lý AI • <span id="ai-chat-store-name">NTT Store</span></div>
             <div class="text-[10px] font-semibold text-emerald-300 flex items-center gap-1">
@@ -2341,11 +2948,11 @@
       <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50"></div>
 
       <div class="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-        <button type="button" onclick="sendQuickAiQuestion('Pin cho máy khoan bulong / khoan tường')" class="px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-extrabold text-[11px] whitespace-nowrap">🧱 Pin khoan / bulong</button>
-        <button type="button" onclick="sendQuickAiQuestion('Pin cho máy mài góc / cắt sắt')" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-[11px] whitespace-nowrap">⚙️ Pin máy mài / cắt</button>
-        <button type="button" onclick="sendQuickAiQuestion('Bảng giá pin 21V hiện có')" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-[11px] whitespace-nowrap">⚡ Giá pin 21V</button>
-        <button type="button" onclick="sendQuickAiQuestion('Chế độ bảo hành & thời gian giao hàng')" class="px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold text-[11px] whitespace-nowrap">🛡️ Bảo hành & Giao hàng</button>
-        <button type="button" onclick="sendQuickAiQuestion('Có bán sạc hay vỏ mạch không?')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-[11px] whitespace-nowrap">🔌 Sạc & Phụ kiện</button>
+        <button type="button" onclick="sendQuickAiQuestion('Pin cho máy khoan bulong / khoan tường')" class="px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-extrabold text-[11px] whitespace-nowrap"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/></svg> Pin khoan / bulong</button>
+        <button type="button" onclick="sendQuickAiQuestion('Pin cho máy mài góc / cắt sắt')" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-[11px] whitespace-nowrap"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Pin máy mài / cắt</button>
+        <button type="button" onclick="sendQuickAiQuestion('Bảng giá pin 21V hiện có')" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-[11px] whitespace-nowrap"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Giá pin 21V</button>
+        <button type="button" onclick="sendQuickAiQuestion('Chế độ bảo hành & thời gian giao hàng')" class="px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold text-[11px] whitespace-nowrap"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Bảo hành & Giao hàng</button>
+        <button type="button" onclick="sendQuickAiQuestion('Có bán sạc hay vỏ mạch không?')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-[11px] whitespace-nowrap"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg> Sạc & Phụ kiện</button>
       </div>
 
       <form onsubmit="handleAiChatSubmit(event)" class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0 pb-safe">
@@ -2371,7 +2978,7 @@
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] overflow-y-auto space-y-3 text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">
         <div>
-          <h3 class="text-base font-black text-slate-900">🤖 Cấu hình Gemini AI</h3>
+          <h3 class="text-base font-black text-slate-900"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 5h3M1 9h3m-3 5h3"/></svg> Cấu hình Gemini AI</h3>
           <p class="text-[11px] text-slate-500 font-medium">Trả lời câu hỏi khó như nhân viên tư vấn thật (có tự dự phòng)</p>
         </div>
         <button type="button" onclick="closeAiConfigModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-base flex items-center justify-center">×</button>
@@ -2427,7 +3034,7 @@
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] overflow-y-auto space-y-3 text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">
         <div>
-          <h3 class="text-base font-black text-slate-900">⚖️ So sánh 2 gói Pin</h3>
+          <h3 class="text-base font-black text-slate-900"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg> So sánh 2 gói Pin</h3>
           <p class="text-[11px] text-slate-500 font-medium">Đối chiếu trực quan dung lượng, dòng xả & hiệu suất</p>
         </div>
         <button type="button" onclick="closeComparePinsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-base flex items-center justify-center">×</button>
@@ -2457,7 +3064,7 @@
       <div class="grid grid-cols-3 gap-2">
         <div>
           <label class="block text-[11px] font-bold text-slate-500 mb-1">Biểu tượng</label>
-          <input type="text" id="edit-knowledge-icon" placeholder="VD: 🔋" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-center text-base text-slate-900" />
+          <input type="text" id="edit-knowledge-icon" placeholder="VD: PIN, BMS, SẠC" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-center text-base text-slate-900" />
         </div>
         <div class="col-span-2">
           <label class="block text-[11px] font-bold text-slate-500 mb-1">Chủ đề / Danh mục</label>
@@ -2514,7 +3121,7 @@
         <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5">
           <div class="text-xs font-black text-emerald-900">✓ Đã xác thực thành công</div>
           <div class="text-[11px] font-bold text-emerald-800">Số điện thoại: <span id="logged-in-phone-display" class="font-black"></span></div>
-          <div id="logged-in-countdown-display" class="inline-block px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-[11px] font-black text-emerald-900">⏳ Thời hạn VIP: --</div>
+          <div id="logged-in-countdown-display" class="inline-block px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-[11px] font-black text-emerald-900"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Thời hạn VIP: --</div>
           <div class="text-[10px] font-medium text-emerald-700">Bạn đã mở khóa toàn bộ tính năng & Trợ lý AI.</div>
         </div>
 
@@ -2601,7 +3208,7 @@
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] flex flex-col space-y-3 text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">
         <div>
-          <h3 class="text-base font-black text-slate-900">👥 Quản lý Khách hàng VIP</h3>
+          <h3 class="text-base font-black text-slate-900"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Quản lý Khách hàng VIP</h3>
           <p class="text-[11px] text-slate-500 font-medium">Chỉ SĐT trong danh sách & còn hạn VIP mới đăng nhập được</p>
         </div>
         <button type="button" onclick="closeVipCustomersModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-base flex items-center justify-center">×</button>
@@ -2632,7 +3239,7 @@
           </div>
         </div>
         <div>
-          <label for="vip-input-duration" class="block text-[10px] font-bold text-slate-600 mb-1">⏳ Thời hạn sử dụng VIP</label>
+          <label for="vip-input-duration" class="block text-[10px] font-bold text-slate-600 mb-1"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Thời hạn sử dụng VIP</label>
           <select
             id="vip-input-duration"
             class="w-full h-9 px-2.5 rounded-xl bg-white border border-slate-200 font-extrabold text-slate-900 text-xs focus:outline-none focus:border-sky-500"
@@ -2676,7 +3283,7 @@
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl max-h-[90vh] flex flex-col space-y-3 text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">
         <div>
-          <h3 class="text-base font-black text-slate-900">📐 Quy luật tính % lợi nhuận</h3>
+          <h3 class="text-base font-black text-slate-900"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg> Quy luật tính % lợi nhuận</h3>
           <p class="text-[11px] text-slate-500 font-medium">Áp dụng chuẩn theo Giá 1 Cell & số hàng song song (P) của mọi hệ áp</p>
         </div>
         <button type="button" onclick="closeProfitRulesModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-base flex items-center justify-center">×</button>
@@ -2907,7 +3514,7 @@
     const DEFAULT_KNOWLEDGE_LIST = [
       {
         id: 'k_1',
-        icon: '🔋',
+        icon: 'PIN',
         category: 'Cơ bản',
         title: 'Dung lượng (Ah) và Dòng xả (A) khác nhau thế nào?',
         summary: 'Hiểu đúng 2 thông số quan trọng nhất khi chọn mua pin máy công cụ',
@@ -3210,7 +3817,7 @@
       document.body.classList.toggle('dark-workshop', isDark);
       updateSystemBarThemeColor(isDark);
       document.querySelectorAll('.theme-mode-icon').forEach((el) => {
-        el.textContent = isDark ? '☀️' : '🌙';
+        el.innerHTML = isDark ? '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' : '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
       });
     }
 
@@ -3222,9 +3829,9 @@
         localStorage.setItem(STORAGE_KEYS.DARK_MODE, nextDark ? '1' : '0');
       } catch (e) {}
       document.querySelectorAll('.theme-mode-icon').forEach((el) => {
-        el.textContent = nextDark ? '☀️' : '🌙';
+        el.innerHTML = nextDark ? '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' : '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
       });
-      showToast(nextDark ? '🌙 Đã bật giao diện Tối xưởng' : '☀️ Đã bật giao diện Sáng');
+      showToast(nextDark ? 'Đã bật giao diện Tối xưởng': 'Đã bật giao diện Sáng');
     }
 
     function savePresetsToStorage() {
@@ -3360,14 +3967,14 @@
 
  async function compressImageFileToDataUrl(file, maxSide, quality, callback) {
       if (!file) return;
-      showToast('⏳ Đang xử lý ảnh...');
+      showToast('Đang xử lý ảnh...');
       let workingFile = file;
       const isHeic = /\.heic$|\.heif$/i.test(file.name || '') || /heic|heif/i.test(file.type || '');
 
       if (isHeic) {
         if (typeof window.heic2any === 'function') {
           try {
-            showToast('🔄 Đang chuyển ảnh HEIC sang JPG...');
+            showToast('Đang chuyển ảnh HEIC sang JPG...');
             const converted = await window.heic2any({
               blob: file,
               toType: 'image/jpeg',
@@ -3375,11 +3982,11 @@
             });
             workingFile = Array.isArray(converted) ? converted[0] : converted;
           } catch (heicErr) {
-            showToast('⚠️ Không chuyển được ảnh HEIC này, hãy chụp màn hình ảnh đó rồi tải lên nhé!');
+            showToast('Không chuyển được ảnh HEIC này, hãy chụp màn hình ảnh đó rồi tải lên nhé!');
             return;
           }
         } else {
-          showToast('⚠️ Trình duyệt chưa tải xong bộ chuyển HEIC, thử lại sau 2 giây nhé!');
+          showToast('Trình duyệt chưa tải xong bộ chuyển HEIC, thử lại sau 2 giây nhé!');
           return;
         }
       }
@@ -3407,15 +4014,15 @@
           const dataUrl = cvs.toDataURL('image/jpeg', quality);
           URL.revokeObjectURL(objectUrl);
           callback(dataUrl);
-          showToast('✓ Đã chọn ảnh xong!');
+          showToast('Đã chọn ảnh xong!');
         } catch (err) {
           URL.revokeObjectURL(objectUrl);
-          showToast('⚠️ Không nén được ảnh này, hãy thử ảnh khác!');
+          showToast('Không nén được ảnh này, hãy thử ảnh khác!');
         }
       };
       img.onerror = function () {
         URL.revokeObjectURL(objectUrl);
-        showToast('⚠️ Điện thoại không đọc được định dạng ảnh này!');
+        showToast('Điện thoại không đọc được định dạng ảnh này!');
       };
       img.src = objectUrl;
     }
@@ -3698,7 +4305,7 @@
       }
       saveCustomerCartToStorage();
       updateCustomerCartUI();
-      if (!silent) showToast(`Đã thêm "${item.name}" vào giỏ!`);
+      if (!silent) showToast(`Đã thêm "${item.name}"vào giỏ!`);
     }
 
     function updateCustomerCartUI() {
@@ -3897,10 +4504,10 @@
       const link = getCustomerAppShareUrl();
       const storeName = storeInfo.name || 'NTT Store';
       const msg = [
-        `🔗 Link App Khách hàng ${storeName}:`,
+        `Link App Khách hàng ${storeName}:`,
         link,
         ``,
-        `📲 Hướng dẫn cài App về màn hình chính:`,
+        `Hướng dẫn cài App về màn hình chính:`,
         `• Android (Chrome): Mở link bằng Chrome → bấm dấu 3 chấm (⋮) góc trên → chọn "Thêm vào Màn hình chính" (hoặc "Cài đặt ứng dụng").`,
         `• iPhone (Safari): Mở link bằng Safari → bấm nút Chia sẻ (ô vuông có mũi tên lên) → chọn "Thêm vào MH chính".`
       ].join('\n');
@@ -3911,7 +4518,7 @@
     function shareCustomerAppToFriends() {
       const link = getCustomerAppShareUrl();
       const storeName = storeInfo.name || 'NTT Store';
-      const shareText = `⚡ Xem bảng giá đóng pin máy công cụ & phụ kiện tại ${storeName} (Cell mới chính hãng • Bảo hành 6 tháng):\n${link}`;
+      const shareText = `Xem bảng giá đóng pin máy công cụ & phụ kiện tại ${storeName} (Cell mới chính hãng • Bảo hành 6 tháng):\n${link}`;
 
       if (navigator.share) {
         navigator
@@ -4112,7 +4719,7 @@
           isQuickEditLocked = false;
           saveLockStateToStorage(false);
           applyCustomerViewMode();
-          showToast('🔓 Đã mở khóa chỉnh sửa');
+          showToast('Đã mở khóa chỉnh sửa');
           return;
         }
         openSecurityPassModal('unlock');
@@ -4123,7 +4730,7 @@
           isQuickEditLocked = true;
           saveLockStateToStorage(true);
           applyCustomerViewMode();
-          showToast('🔒 Đã khóa chỉnh sửa!');
+          showToast('Đã khóa chỉnh sửa!');
         }
       }
     }
@@ -4156,7 +4763,7 @@
         saveLockStateToStorage(false);
         closeSecurityPassModal();
         applyCustomerViewMode();
-        showToast('🔓 Đã mở khóa chỉnh sửa!');
+        showToast('Đã mở khóa chỉnh sửa!');
         return;
       }
 
@@ -4181,7 +4788,7 @@
       saveLockStateToStorage(true);
       closeSecurityPassModal();
       applyCustomerViewMode();
-      showToast('🔐 Đã lưu mật khẩu & khóa chỉnh sửa!');
+      showToast('Đã lưu mật khẩu & khóa chỉnh sửa!');
     }
 
     function updateAiConfigStatusText() {
@@ -4409,7 +5016,7 @@
           expiresAt,
           createdAt: nowStr
         });
-        showToast(`✓ Đã cấp VIP (${formatDurationDaysLabel(durationDays)}) cho ${fullName}!`);
+        showToast(`Đã cấp VIP (${formatDurationDaysLabel(durationDays)}) cho ${fullName}!`);
       }
 
       saveApprovedVipCustomers(list);
@@ -4435,7 +5042,7 @@
 
       saveApprovedVipCustomers(list);
       renderVipCustomersList();
-      showToast(`✓ Đã cấp lại VIP 6 tháng (${resetDays} ngày) tính từ hôm nay!`);
+      showToast(`Đã cấp lại VIP 6 tháng (${resetDays} ngày) tính từ hôm nay!`);
     }
 
     function regenerateVipCustomerOtp(id) {
@@ -4484,9 +5091,9 @@
           try { localStorage.removeItem(STORAGE_KEYS.CUSTOMER_AUTH_SESSION); } catch (e) {}
           updateCustomerAuthUI();
         }
-        showToast(`🔒 Đã tạm khóa quyền VIP của ${list[idx].name || list[idx].phone}`);
+        showToast(`Đã tạm khóa quyền VIP của ${list[idx].name || list[idx].phone}`);
       } else {
-        showToast(`🔓 Đã mở khóa quyền VIP cho ${list[idx].name || list[idx].phone}`);
+        showToast(`Đã mở khóa quyền VIP cho ${list[idx].name || list[idx].phone}`);
       }
 
       renderVipCustomersList();
@@ -4497,27 +5104,26 @@
       if (!item) return;
       const countdown = getVipCountdownStatus(item);
       if (item.locked) {
-        showToast('Tài khoản VIP này đang bị khóa! Hãy bấm "Mở khóa" trước khi gửi nhé.');
+        showToast('Tài khoản VIP này đang bị khóa! Hãy bấm "Mở khóa"trước khi gửi nhé.');
         return;
       }
       if (countdown.isExpired) {
-        showToast('Tài khoản VIP này đã hết hạn! Hãy bấm "+6 tháng" để gia hạn trước nhé.');
+        showToast('Tài khoản VIP này đã hết hạn! Hãy bấm "+6 tháng"để gia hạn trước nhé.');
         return;
       }
       if (item.otpUsed || !item.otp) {
-        showToast('Mã này đã dùng rồi! Hãy bấm "Cấp mã mới" trước khi gửi Zalo nhé.');
+        showToast('Mã này đã dùng rồi! Hãy bấm "Cấp mã mới"trước khi gửi Zalo nhé.');
         return;
       }
       const link = getCustomerAppShareUrl();
       const msg = [
-        `⚡ CHÀO MỪNG QUÝ KHÁCH ĐẾN VỚI ${storeInfo.name || 'NTT STORE'}`,
-        `👤 Khách hàng VIP: ${item.name}`,
-        `⏳ Thời hạn VIP: ${countdown.fullLabel}`,
-        `📱 Link mở App Khách hàng: ${link}`,
-        `📞 Số điện thoại đăng nhập: ${item.phone}`,
-        `🔑 Mã xác minh (dùng 1 lần): ${item.otp}`,
-        `👉 Nhập SĐT và mã 6 số trên để mở khóa đầy đủ tính năng kỹ thuật & Trợ lý AI ạ!`
-      ].join('\n');
+        `CHÀO MỪNG QUÝ KHÁCH ĐẾN VỚI ${storeInfo.name || 'NTT STORE'}`,
+        `Khách hàng VIP: ${item.name}`,
+        `Thời hạn VIP: ${countdown.fullLabel}`,
+        `Link mở App Khách hàng: ${link}`,
+        `Số điện thoại đăng nhập: ${item.phone}`,
+        `Mã xác minh (dùng 1 lần): ${item.otp}`,
+        `Nhập SĐT và mã 6 số trên để mở khóa đầy đủ tính năng kỹ thuật & Trợ lý AI ạ!`      ].join('\n');
       copyTextToClipboard(msg, 'Đã copy thông tin đăng nhập VIP!');
       openManualCopyModal(msg, `Gửi quyền VIP cho ${item.name}`);
     }
@@ -4548,25 +5154,25 @@
           const isUsed = Boolean(c.otpUsed || !c.otp);
 
           const countdownBadgeHtml = isExpired
-            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-100 border border-rose-300 text-rose-700 font-extrabold text-[10px]">⏰ ${escapeHtmlSafe(countdown.fullLabel)}</span>`
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-100 border border-rose-300 text-rose-700 font-extrabold text-[10px]"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> ${escapeHtmlSafe(countdown.fullLabel)}</span>`
             : countdown.isLifetime
-              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-100 border border-indigo-300 text-indigo-800 font-extrabold text-[10px]">♾️ Vĩnh viễn</span>`
-              : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md ${countdown.daysLeft <= 7 ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-emerald-100 border-emerald-300 text-emerald-800'} font-extrabold text-[10px]">⏳ ${escapeHtmlSafe(countdown.fullLabel)}</span>`;
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-100 border border-indigo-300 text-indigo-800 font-extrabold text-[10px]"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg> Vĩnh viễn</span>`
+              : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md ${countdown.daysLeft <= 7 ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-emerald-100 border-emerald-300 text-emerald-800'} font-extrabold text-[10px]"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> ${escapeHtmlSafe(countdown.fullLabel)}</span>`;
 
           const otpBadgeHtml = isLocked
-            ? `<div class="px-2 py-0.5 rounded-lg bg-rose-100 border border-rose-300 text-rose-700 font-extrabold text-[10px]">⛔ Đang khóa VIP</div>`
+            ? `<div class="px-2 py-0.5 rounded-lg bg-rose-100 border border-rose-300 text-rose-700 font-extrabold text-[10px]"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> Đang khóa VIP</div>`
             : isExpired
-              ? `<div class="px-2 py-0.5 rounded-lg bg-rose-100 border border-rose-300 text-rose-700 font-extrabold text-[10px]">⏰ Hết hạn VIP</div>`
+              ? `<div class="px-2 py-0.5 rounded-lg bg-rose-100 border border-rose-300 text-rose-700 font-extrabold text-[10px]"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Hết hạn VIP</div>`
               : isUsed
-                ? `<div class="px-2 py-0.5 rounded-lg bg-slate-200 border border-slate-300 text-slate-600 font-extrabold text-[10px]">🔒 Đã dùng (Hết hạn)</div>`
+                ? `<div class="px-2 py-0.5 rounded-lg bg-slate-200 border border-slate-300 text-slate-600 font-extrabold text-[10px]"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Đã dùng (Hết hạn)</div>`
                 : `<div class="px-2 py-0.5 rounded-lg bg-amber-100 border border-amber-300 text-amber-950 font-black tracking-widest text-xs">${escapeHtmlSafe(c.otp)}</div>`;
 
           return `
           <div class="p-3 rounded-2xl ${isLocked || isExpired ? 'bg-rose-50/60 border-rose-200' : 'bg-slate-50 border-slate-200/90'} border space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0 space-y-1">
-                <div class="font-black text-slate-900 text-xs truncate">👤 ${escapeHtmlSafe(c.name || 'Khách hàng')}</div>
-                <div class="text-[11px] font-extrabold ${isLocked || isExpired ? 'text-rose-600' : 'text-sky-700'}">📞 ${escapeHtmlSafe(c.phone)}</div>
+                <div class="font-black text-slate-900 text-xs truncate"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> ${escapeHtmlSafe(c.name || 'Khách hàng')}</div>
+                <div class="text-[11px] font-extrabold ${isLocked || isExpired ? 'text-rose-600' : 'text-sky-700'}"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> ${escapeHtmlSafe(c.phone)}</div>
                 <div>${countdownBadgeHtml}</div>
               </div>
               <div class="text-right shrink-0">
@@ -4591,7 +5197,7 @@
                   class="px-2 py-1 rounded-lg ${isLocked ? 'bg-emerald-500 text-white font-extrabold' : 'bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold'} text-[10px]"
                   title="${isLocked ? 'Mở lại quyền truy cập VIP' : 'Tạm khóa quyền VIP của khách này'}"
                 >
-                  ${isLocked ? '🔓 Mở khóa' : '🔒 Khóa VIP'}
+                  ${isLocked ? '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg> Mở khóa' : '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Khóa VIP'}
                 </button>
                 <button
                   type="button"
@@ -4659,7 +5265,7 @@
 
       if (!found) {
         if (helperEl) {
-          helperEl.innerHTML = `⚠️ Số điện thoại <strong>${digits}</strong> chưa có trong danh sách khách mua hàng của shop. Vui lòng bấm <strong>Nhắn Zalo nhận mã</strong> để shop kích hoạt quyền VIP nhé!`;
+          helperEl.innerHTML = `<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Số điện thoại <strong>${digits}</strong> chưa có trong danh sách khách mua hàng của shop. Vui lòng bấm <strong>Nhắn Zalo nhận mã</strong> để shop kích hoạt quyền VIP nhé!`;
           helperEl.classList.remove('hidden');
         }
         showToast('SĐT này chưa được đăng ký trên hệ thống shop!');
@@ -4668,7 +5274,7 @@
 
       if (found.locked) {
         if (helperEl) {
-          helperEl.innerHTML = `⛔ Tài khoản VIP của SĐT <strong>${digits}</strong> hiện đang tạm khóa. Vui lòng bấm <strong>Nhắn Zalo nhận mã</strong> để liên hệ shop hỗ trợ mở lại nhé!`;
+          helperEl.innerHTML = `<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> Tài khoản VIP của SĐT <strong>${digits}</strong> hiện đang tạm khóa. Vui lòng bấm <strong>Nhắn Zalo nhận mã</strong> để liên hệ shop hỗ trợ mở lại nhé!`;
           helperEl.classList.remove('hidden');
         }
         showToast('Tài khoản VIP này hiện đang bị khóa!');
@@ -4678,7 +5284,7 @@
       const countdown = getVipCountdownStatus(found);
       if (countdown.isExpired) {
         if (helperEl) {
-          helperEl.innerHTML = `⏰ Tài khoản VIP của SĐT <strong>${digits}</strong> đã hết hạn sử dụng. Vui lòng bấm <strong>Nhắn Zalo nhận mã</strong> để shop gia hạn VIP nhé!`;
+          helperEl.innerHTML = `<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Tài khoản VIP của SĐT <strong>${digits}</strong> đã hết hạn sử dụng. Vui lòng bấm <strong>Nhắn Zalo nhận mã</strong> để shop gia hạn VIP nhé!`;
           helperEl.classList.remove('hidden');
         }
         showToast('Tài khoản VIP của SĐT này đã hết hạn!');
@@ -4687,7 +5293,7 @@
 
       if (found.otpUsed || !found.otp) {
         if (helperEl) {
-          helperEl.innerHTML = `🔒 Mã xác minh của SĐT <strong>${digits}</strong> đã được sử dụng rồi (mỗi mã chỉ dùng 1 lần). Vui lòng bấm <strong>Nhắn Zalo nhận mã</strong> để shop cấp mã mới nhé!`;
+          helperEl.innerHTML = `<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Mã xác minh của SĐT <strong>${digits}</strong> đã được sử dụng rồi (mỗi mã chỉ dùng 1 lần). Vui lòng bấm <strong>Nhắn Zalo nhận mã</strong> để shop cấp mã mới nhé!`;
           helperEl.classList.remove('hidden');
         }
         showToast('Mã của SĐT này đã hết hiệu lực!');
@@ -4780,7 +5386,7 @@
 
       updateCustomerAuthUI();
       closeCustomerLoginModal();
-      showToast(`🎉 Chào mừng ${sessionObj.name} đã mở khóa tài khoản VIP!`);
+      showToast(`Chào mừng ${sessionObj.name} đã mở khóa tài khoản VIP!`);
     }
 
     function logoutCustomerSession() {
@@ -4818,7 +5424,7 @@
         if (formPanel) formPanel.classList.add('hidden');
         if (phoneDisp) phoneDisp.textContent = `${session.phone} (${session.name || 'VIP'})`;
         if (countdownDisp && session.countdown) {
-          countdownDisp.textContent = `⏳ Thời hạn VIP: ${session.countdown.fullLabel}`;
+          countdownDisp.innerHTML = `<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Thời hạn VIP: ${escapeHtmlSafe(session.countdown.fullLabel)}`;
         }
       } else {
         if (loggedPanel) loggedPanel.classList.add('hidden');
@@ -4866,15 +5472,15 @@
     const headerBtn = document.getElementById('btn-customer-auth-header');
       if (isAuthed) {
         const cd = session.countdown || { shortLabel: 'VIP', fullLabel: 'Đang hoạt động' };
-        if (headerIcon) headerIcon.textContent = '👑';
+        if (headerIcon) headerIcon.innerHTML = '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>';
         if (headerLabel) headerLabel.textContent = 'VIP';
         if (headerBtn) {
           headerBtn.className = 'h-8 px-3 rounded-xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:brightness-105 active:scale-95 border border-amber-200 text-slate-950 font-black tracking-wider text-xs flex items-center gap-1 shadow-md shadow-amber-500/30 transition';
         }
-        if (cardTitle) cardTitle.textContent = `👑 Khách VIP: ${session.name || session.phone}`;
+        if (cardTitle) cardTitle.innerHTML = `<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg> Khách VIP: ${escapeHtmlSafe(session.name || session.phone)}`;
         if (cardSub) cardSub.textContent = `SĐT ${session.phone}`;
         if (countdownBadge) {
-          countdownBadge.textContent = `⏳ ${cd.fullLabel}`;
+          countdownBadge.innerHTML = `<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> ${escapeHtmlSafe(cd.fullLabel)}`;
           countdownBadge.classList.remove('hidden');
         }
         if (cardBtn) cardBtn.textContent = 'Tài khoản';
@@ -4882,18 +5488,18 @@
         if (knowLbl) knowLbl.textContent = 'Kiến thức';
         if (celllibLbl) celllibLbl.textContent = 'Thư viện pin';
       } else {
-        if (headerIcon) headerIcon.textContent = '🔑';
+        if (headerIcon) headerIcon.innerHTML = '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>';
         if (headerLabel) headerLabel.textContent = 'Đăng nhập VIP';
         if (headerBtn) {
           headerBtn.className = 'h-8 px-2.5 rounded-xl bg-white/90 hover:bg-white active:scale-95 border border-sky-200 text-sky-900 font-extrabold text-xs flex items-center gap-1 shadow-2xs transition';
         }
-        if (cardTitle) cardTitle.textContent = '🔒 Chế độ xem cơ bản (Chưa đăng nhập VIP)';
+        if (cardTitle) cardTitle.innerHTML = '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Chế độ xem cơ bản (Chưa đăng nhập VIP)';
         if (cardSub) cardSub.textContent = 'Đăng nhập VIP bằng SĐT mua hàng để mở khóa Công suất, Kiến thức & Trợ lý AI';
         if (countdownBadge) countdownBadge.classList.add('hidden');
         if (cardBtn) cardBtn.textContent = 'Đăng nhập VIP';
-        if (powerLbl) powerLbl.textContent = isCustomerPreviewActive ? 'Công suất 🔒' : 'Công suất';
-        if (knowLbl) knowLbl.textContent = isCustomerPreviewActive ? 'Kiến thức 🔒' : 'Kiến thức';
-        if (celllibLbl) celllibLbl.textContent = isCustomerPreviewActive ? 'Thư viện pin 🔒' : 'Thư viện pin';
+        if (powerLbl) powerLbl.innerHTML = isCustomerPreviewActive ? 'Công suất <svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' : 'Công suất';
+        if (knowLbl) knowLbl.innerHTML = isCustomerPreviewActive ? 'Kiến thức <svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' : 'Kiến thức';
+        if (celllibLbl) celllibLbl.innerHTML = isCustomerPreviewActive ? 'Thư viện pin <svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' : 'Thư viện pin';
       }
     }
 
@@ -4919,7 +5525,7 @@
       } else {
         switchInputMode(currentInputMode);
       }
-      showToast(isCustomerPreviewActive ? '👁️ Đang xem giao diện App Khách hàng' : 'Đã quay lại giao diện Shop');
+      showToast(isCustomerPreviewActive ? 'Đang xem giao diện App Khách hàng': 'Đã quay lại giao diện Shop');
     }
 
     function applyCustomerViewMode() {
@@ -4948,9 +5554,9 @@
       const homeLockStatus = document.getElementById('home-lock-status-text');
       const passStatusLbl = document.getElementById('pass-status-label');
 
-      if (lockIcon) lockIcon.textContent = isQuickEditLocked ? '🔒' : '🔓';
+      if (lockIcon) lockIcon.innerHTML = isQuickEditLocked ? '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' : '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
       if (lockLabel) lockLabel.textContent = isQuickEditLocked ? 'Khóa' : 'Mở';
-      if (homeLockStatus) homeLockStatus.textContent = isQuickEditLocked ? '🔒 Đang khóa sửa' : '🔓 Đang mở sửa';
+      if (homeLockStatus) homeLockStatus.innerHTML = isQuickEditLocked ? '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Đang khóa sửa' : '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg> Đang mở sửa';
       if (passStatusLbl) passStatusLbl.textContent = getSavedEditPassword() ? 'Đã đặt mật khẩu' : 'Chưa đặt mật khẩu';
 
       if (isCustomerPreviewActive) {
@@ -5142,7 +5748,7 @@
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
       if (isStandalone) {
-        showToast('✓ App NTT Store đã mở ở chế độ ứng dụng rồi!');
+        showToast('App NTT Store đã mở ở chế độ ứng dụng rồi!');
         return;
       }
 
@@ -5151,7 +5757,7 @@
         deferredInstallPrompt.userChoice
           .then((choiceResult) => {
             if (choiceResult && choiceResult.outcome === 'accepted') {
-              showToast('🎉 Đang cài đặt App NTT Store lên màn hình chính...');
+              showToast('Đang cài đặt App NTT Store lên màn hình chính...');
             } else {
               openInstallGuideModalWithNote('Bạn vừa hủy lời nhắc cài đặt nhanh. Có thể làm theo hướng dẫn dưới đây bất cứ lúc nào:');
             }
@@ -5166,16 +5772,16 @@
       }
 
       if (isInAppWebview) {
-        openInstallGuideModalWithNote('⚠️ Bạn đang mở link bên trong ứng dụng chat (Zalo/FB...). Hãy mở bằng Chrome hoặc Safari để cài đặt App!');
+        openInstallGuideModalWithNote('Bạn đang mở link bên trong ứng dụng chat (Zalo/FB...). Hãy mở bằng Chrome hoặc Safari để cài đặt App!');
         return;
       }
 
       if (isIos) {
-        openInstallGuideModalWithNote('📱 Trên iPhone/iPad (Safari), hãy bấm nút Chia sẻ rồi chọn "Thêm vào MH chính".');
+        openInstallGuideModalWithNote('Trên iPhone/iPad (Safari), hãy bấm nút Chia sẻ rồi chọn "Thêm vào MH chính".');
         return;
       }
 
-      openInstallGuideModalWithNote('ℹ️ Trình duyệt chưa hiện nút cài tự động cho link này. Làm theo bước dưới đây để thêm nhanh ra màn hình chính:');
+      openInstallGuideModalWithNote('Trình duyệt chưa hiện nút cài tự động cho link này. Làm theo bước dưới đây để thêm nhanh ra màn hình chính:');
     }
 
     function openInstallGuideModalWithNote(noteText) {
@@ -5258,7 +5864,7 @@
         (it, idx) =>
           `${idx + 1}. Pin ${it.group} ${normalizeCellLabel(it.cells)} [${it.tier}] (${it.capacity} - Xả ${it.discharge}): ${formatVND(it.price)}`
       );
-      const msg = `⚡ BÁO GIÁ PIN ${storeInfo.name || 'NTT STORE'}\n${lines.join('\n')}\n• Bảo hành 06 tháng • Cell mới chính hãng`;
+      const msg = `BÁO GIÁ PIN ${storeInfo.name || 'NTT STORE'}\n${lines.join('\n')}\n• Bảo hành 06 tháng • Cell mới chính hãng`;
       copyTextToClipboard(msg, 'Đã copy danh sách giá đã chọn!');
       openManualCopyModal(msg, 'Báo giá gộp nhiều cấu hình');
     }
@@ -5639,7 +6245,7 @@
       saveProfitRulesToStorage();
       recalculateAll();
       closeProfitRulesModal();
-      showToast('✓ Đã lưu quy luật tính lãi!');
+      showToast('Đã lưu quy luật tính lãi!');
     }
 
     function clearSingleField(id) {
@@ -5726,7 +6332,7 @@
 
     function copyQuoteMessage() {
       const r = lastCalculatedResult;
-      const msg = `⚡ BÁO GIÁ ĐÓNG PIN ${storeInfo.name || 'NTT STORE'}\n• Cấu hình: Hệ ${r.seriesS || 5}S (${r.parallelP || 1}P • ${r.cellCount} Cell mới chính hãng)\n• Giá hoàn thiện: ${formatVND(r.sellingPrice)}\n• Bảo hành 06 tháng • Cân áp chuẩn trước khi giao`;
+      const msg = `BÁO GIÁ ĐÓNG PIN ${storeInfo.name || 'NTT STORE'}\n• Cấu hình: Hệ ${r.seriesS || 5}S (${r.parallelP || 1}P • ${r.cellCount} Cell mới chính hãng)\n• Giá hoàn thiện: ${formatVND(r.sellingPrice)}\n• Bảo hành 06 tháng • Cân áp chuẩn trước khi giao`;
       copyTextToClipboard(msg, 'Đã copy tin nhắn báo giá!');
     }
 
@@ -5747,7 +6353,7 @@
       if (quoteHistory.length > 30) quoteHistory.length = 30;
       saveHistoryToStorage();
       updateHistoryBadge();
-      showToast('✓ Đã lưu đơn vào Lịch sử!');
+      showToast('Đã lưu đơn vào Lịch sử!');
     }
 
     function updateHistoryBadge() {
@@ -5776,7 +6382,7 @@
                 <div class="font-black text-slate-900">Khối ${h.cellCount} Cell • ${formatVND(h.sellingPrice)}</div>
                 <div class="text-[10px] text-slate-500 font-semibold mt-0.5">Vốn: ${formatVND(h.totalCost)} • Lãi: ${formatVND(h.netProfit)} • ${escapeHtmlSafe(h.time)}</div>
               </div>
-              <button type="button" onclick="copyTextToClipboard('Báo giá pin khối ${h.cellCount} Cell: ${formatVND(h.sellingPrice)}', 'Đã copy đơn!')" class="px-2.5 py-1.5 rounded-xl bg-sky-600 text-white font-extrabold text-[11px] shrink-0">Copy</button>
+              <button type="button"onclick="copyTextToClipboard('Báo giá pin khối ${h.cellCount} Cell: ${formatVND(h.sellingPrice)}', 'Đã copy đơn!')"class="px-2.5 py-1.5 rounded-xl bg-sky-600 text-white font-extrabold text-[11px] shrink-0">Copy</button>
             </div>
           `
           )
@@ -6116,8 +6722,8 @@
       if (whDetailEl) whDetailEl.textContent = `Năng lượng: ${totalWh} Wh (${maxVolt}V × ${totalAh}Ah)`;
 
       if (stEl) {
-        if (maxWatt >= 1000) stEl.textContent = '🔥 Siêu khỏe (Tải nặng)';
-        else if (maxWatt >= 500) stEl.textContent = '⚡ Khỏe (Khoan/Cắt)';
+        if (maxWatt >= 1000) stEl.innerHTML = '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> Siêu khỏe (Tải nặng)';
+        else if (maxWatt >= 500) stEl.innerHTML = '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Khỏe (Khoan/Cắt)';
         else if (maxWatt > 0) stEl.textContent = '✓ Phù hợp bắt vít';
         else stEl.textContent = 'Chờ nhập số liệu';
       }
@@ -6171,7 +6777,7 @@
 
       const cRate = amp / ah;
       if (cRate > 1) {
-        if (badgeEl) badgeEl.textContent = '⚠️ Sạc hơi nhanh';
+        if (badgeEl) badgeEl.innerHTML = '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Sạc hơi nhanh';
         if (noteEl) noteEl.textContent = 'Dòng sạc lớn hơn 1C, nên theo dõi nhiệt độ pin khi sạc';
       } else {
         if (badgeEl) badgeEl.textContent = '✓ Dòng sạc chuẩn';
@@ -6184,7 +6790,7 @@
       const maxW = document.getElementById('power-max-watt')?.textContent || '';
       const maxA = document.getElementById('power-max-amp')?.textContent || '';
       const cap = document.getElementById('power-capacity-val')?.textContent || '';
-      copyTextToClipboard(`⚡ Thông số khối pin ${sum}\n• Công suất tối đa: ${maxW} (${maxA})\n• Dung lượng: ${cap}`, 'Đã copy thông số kỹ thuật!');
+      copyTextToClipboard(`Thông số khối pin ${sum}\n• Công suất tối đa: ${maxW} (${maxA})\n• Dung lượng: ${cap}`, 'Đã copy thông số kỹ thuật!');
     }
 
     function toggleAdvancedPinFilters() {
@@ -6374,7 +6980,7 @@
           <section class="bg-white/95 rounded-2xl p-3 border border-slate-200/90 modern-card-shadow space-y-2.5">
             <div class="flex items-center justify-between gap-2 px-1">
               <div class="flex items-center gap-2">
-                <span class="text-sm font-black text-slate-900">⚡ ${escapeHtmlSafe(groupTitle)}</span>
+                <span class="text-sm font-black text-slate-900"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> ${escapeHtmlSafe(groupTitle)}</span>
               </div>
               <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-extrabold text-[10px]">${items.length} gói</span>
             </div>
@@ -6409,7 +7015,7 @@
                             ? `<button type="button" onclick="togglePriceItemInCustomerCart('${it.id}')" class="px-2.5 py-1.5 rounded-xl ${isInCart ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white'} font-extrabold text-[11px] transition">${isInCart ? '✓ Đã chọn' : '+ Chọn mua'}</button>`
                             : `<button type="button" onclick="toggleSelectPriceItem('${it.id}')" class="px-2.5 py-1.5 rounded-xl ${isSelected ? 'bg-indigo-600 text-white' : 'bg-white/90 text-slate-800'} font-extrabold text-[11px] transition">${isSelected ? '✓ Đã gộp' : '+ Chọn gộp'}</button>`
                         }
-                        <button type="button" onclick="toggleComparePinId('${it.id}')" class="px-2.5 py-1.5 rounded-xl ${isComparing ? 'bg-amber-400 text-slate-950' : 'bg-white/90 text-slate-800'} font-extrabold text-[11px] transition">⚖️ So sánh</button>
+                        <button type="button" onclick="toggleComparePinId('${it.id}')" class="px-2.5 py-1.5 rounded-xl ${isComparing ? 'bg-amber-400 text-slate-950' : 'bg-white/90 text-slate-800'} font-extrabold text-[11px] transition"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg> So sánh</button>
                       </div>
 
                       <div class="flex items-center gap-1">
@@ -6419,7 +7025,7 @@
                                <button type="button" onclick="deletePriceItem('${it.id}')" class="px-2 py-1.5 rounded-xl bg-rose-50 text-rose-600 font-bold text-[11px]">Xóa</button>`
                             : ''
                         }
-                        <button type="button" onclick="copyTextToClipboard('Pin ${escapeHtmlSafe(it.group)} ${escapeHtmlSafe(normalizeCellLabel(it.cells))} [${escapeHtmlSafe(it.tier)}] (${escapeHtmlSafe(it.capacity)} - Xả ${escapeHtmlSafe(it.discharge)}): ${formatVND(it.price)}', 'Đã copy giá gói pin!')" class="px-2.5 py-1.5 rounded-xl btn-primary-gradient font-extrabold text-[11px]">Copy giá</button>
+                        <button type="button"onclick="copyTextToClipboard('Pin ${escapeHtmlSafe(it.group)} ${escapeHtmlSafe(normalizeCellLabel(it.cells))} [${escapeHtmlSafe(it.tier)}] (${escapeHtmlSafe(it.capacity)} - Xả ${escapeHtmlSafe(it.discharge)}): ${formatVND(it.price)}', 'Đã copy giá gói pin!')"class="px-2.5 py-1.5 rounded-xl btn-primary-gradient font-extrabold text-[11px]">Copy giá</button>
                       </div>
                     </div>
                   </div>
@@ -6566,7 +7172,7 @@
           <div class="bg-white/95 rounded-2xl p-2.5 border border-slate-200/90 modern-card-shadow flex flex-col justify-between gap-2">
             <div>
               <div onclick="openProductZoomModal('${p.id}')" class="relative w-full aspect-square rounded-xl bg-slate-100 overflow-hidden border border-slate-200 flex items-center justify-center cursor-pointer">
-                ${p.img ? `<img src="${escapeHtmlSafe(p.img)}" alt="" class="w-full h-full object-cover" />` : '<span class="text-2xl">🔌</span>'}
+                ${p.img ? `<img src="${escapeHtmlSafe(p.img)}" alt="" class="w-full h-full object-cover" />` : '<span class="text-2xl"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></span>'}
                 ${p.status ? `<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[9px] font-extrabold">${escapeHtmlSafe(p.status)}</span>` : ''}
               </div>
               <div class="mt-2 font-black text-xs text-slate-900 line-clamp-2">${escapeHtmlSafe(p.name)}</div>
@@ -6577,8 +7183,7 @@
               ${
                 isCustomerPreviewActive
                   ? `<button type="button" onclick="addProductToCustomerCart('${p.id}')" class="w-full h-8 rounded-xl btn-primary-gradient font-extrabold text-[11px]">+ Thêm vào giỏ</button>`
-                  : `<button type="button" onclick="copyTextToClipboard('${escapeHtmlSafe(p.name)}: ${formatVND(p.price)}', 'Đã copy giá sản phẩm!')" class="w-full h-8 rounded-xl btn-primary-gradient font-extrabold text-[11px]">Copy giá</button>`
-              }
+                  : `<button type="button"onclick="copyTextToClipboard('${escapeHtmlSafe(p.name)}: ${formatVND(p.price)}', 'Đã copy giá sản phẩm!')"class="w-full h-8 rounded-xl btn-primary-gradient font-extrabold text-[11px]">Copy giá</button>`              }
               ${
                 !hideEdits
                   ? `<div class="grid grid-cols-2 gap-1">
@@ -6764,7 +7369,7 @@
           <article class="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 modern-card-shadow space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-lg shrink-0">${escapeHtmlSafe(k.icon || '🔋')}</div>
+                <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-lg shrink-0"><span class="text-sky-600 flex items-center justify-center"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="11" x2="6" y2="13"/><line x1="10" y1="11" x2="10" y2="13"/></svg></span></div>
                 <div class="min-w-0">
                   <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-extrabold text-[10px]">${escapeHtmlSafe(k.category || 'Cơ bản')}</span>
                   <h3 class="text-xs sm:text-sm font-black text-slate-900 mt-1 leading-snug">${escapeHtmlSafe(k.title)}</h3>
@@ -6782,7 +7387,7 @@
             ${k.summary ? `<p class="text-[11px] font-bold text-sky-800">${escapeHtmlSafe(k.summary)}</p>` : ''}
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 font-medium leading-relaxed whitespace-pre-line">${escapeHtmlSafe(k.content)}</div>
             <div class="flex justify-end">
-              <button type="button" onclick="copyTextToClipboard('${escapeHtmlSafe(k.title)}\\n${escapeHtmlSafe(k.content).replace(/\n/g, '\\n')}', 'Đã copy bài kiến thức!')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 font-extrabold text-[11px]">Copy chia sẻ</button>
+              <button type="button"onclick="copyTextToClipboard('${escapeHtmlSafe(k.title)}\\n${escapeHtmlSafe(k.content).replace(/\n/g, '\\n')}', 'Đã copy bài kiến thức!')"class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 font-extrabold text-[11px]">Copy chia sẻ</button>
             </div>
           </article>
         `
@@ -6800,7 +7405,7 @@
       if (!modal) return;
       const item = id ? storeKnowledgeList.find((k) => k.id === id) : null;
       document.getElementById('edit-knowledge-id').value = item ? item.id : '';
-      document.getElementById('edit-knowledge-icon').value = item ? item.icon || '🔋' : '🔋';
+      document.getElementById('edit-knowledge-icon').value = item ? item.icon || 'PIN' : 'PIN';
       document.getElementById('edit-knowledge-category').value = item ? item.category || 'Cơ bản' : 'Cơ bản';
       document.getElementById('edit-knowledge-title').value = item ? item.title : '';
       document.getElementById('edit-knowledge-summary').value = item ? item.summary || '' : '';
@@ -6820,7 +7425,7 @@
 
     function saveKnowledgeItem() {
       const id = document.getElementById('edit-knowledge-id')?.value || '';
-      const icon = (document.getElementById('edit-knowledge-icon')?.value || '').trim() || '🔋';
+      const icon = (document.getElementById('edit-knowledge-icon')?.value || '').trim() || 'PIN';
       const category = document.getElementById('edit-knowledge-category')?.value || 'Cơ bản';
       const title = (document.getElementById('edit-knowledge-title')?.value || '').trim();
       const summary = (document.getElementById('edit-knowledge-summary')?.value || '').trim();
@@ -7040,7 +7645,7 @@
 
             <div class="space-y-1 pt-0.5">
               <button type="button" onclick="toggleCellCompareId('${c.id}')" class="w-full h-7 rounded-xl ${isCmp ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 hover:bg-sky-50 text-slate-800'} font-extrabold text-[10px] transition">
-                ${isCmp ? '✓ Đang so sánh' : '⚖️ So sánh'}
+                ${isCmp ? '✓ Đang so sánh' : '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg> So sánh'}
               </button>
               ${
                 !hideEdits
@@ -7135,7 +7740,7 @@
           <div class="grid grid-cols-3 px-2.5 py-2 font-extrabold"><span class="text-slate-500">Nội trở</span><span>${escapeHtmlSafe(c1.irText || '--')}</span><span>${escapeHtmlSafe(c2.irText || '--')}</span></div>
         </div>
       `;
-      openCellModal('⚖️ So sánh 2 Cell Pin', html);
+      openCellModal('So sánh 2 Cell Pin', html);
     }
 
     function openCellFormModal(id = '') {
@@ -7194,7 +7799,7 @@
           </div>
         </div>
       `;
-      openCellModal(editingCellId ? '✏️ Sửa Cell Pin' : '➕ Thêm Cell Pin', html);
+      openCellModal(editingCellId ? 'Sửa Cell Pin' : 'Thêm Cell Pin', html);
     }
 
     function handleCellFormImage(inputEl) {
@@ -7354,14 +7959,13 @@
 
       const lines = customerCart.map((c, i) => `${i + 1}. ${c.name} x${c.qty} = ${formatVND(c.price * c.qty)}`);
       const orderText = [
-        `🛒 ĐƠN ĐẶT HÀNG ${storeInfo.name || 'NTT STORE'}`,
+        `ĐƠN ĐẶT HÀNG ${storeInfo.name || 'NTT STORE'}`,
         ...lines,
-        `💰 Tổng tạm tính: ${formatVND(total)}`,
-        name ? `👤 Khách hàng: ${name}` : '',
-        phone ? `📞 SĐT: ${phone}` : '',
-        addr ? `📍 Địa chỉ: ${addr}` : '',
-        note ? `📝 Ghi chú: ${note}` : ''
-      ]
+        `Tổng tạm tính: ${formatVND(total)}`,
+        name ? `Khách hàng: ${name}`: '',
+        phone ? `SĐT: ${phone}`: '',
+        addr ? `Địa chỉ: ${addr}`: '',
+        note ? `Ghi chú: ${note}`: ''      ]
         .filter(Boolean)
         .join('\n');
 
@@ -7415,7 +8019,7 @@
       if (!msgBox) return;
       msgBox.innerHTML = `
         <div class="p-3 rounded-2xl bg-white border border-slate-200 text-slate-800 leading-relaxed shadow-2xs">
-          Xin chào! Em là trợ lý kỹ thuật của <strong>${escapeHtmlSafe(storeInfo.name || 'NTT Store')}</strong> ⚡<br/>
+          Xin chào! Em là trợ lý kỹ thuật của <strong>${escapeHtmlSafe(storeInfo.name || 'NTT Store')}</strong> <svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><br/>
           Anh/chị đang dùng máy gì (khoan vít, bulong, máy mài, cưa xích...) hoặc cần tư vấn gói pin nào ạ?
         </div>
       `;
@@ -7443,13 +8047,13 @@ async function handleAiChatSubmit(e) {
       const proxyUrl = String(storeInfo.geminiProxyUrl || '').trim();
 
       if (!apiKey && !proxyUrl) {
-        msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-amber-200 text-amber-700 font-bold leading-relaxed shadow-2xs">⚠️ Chưa nhập Gemini API Key! Vui lòng vào mục <strong>Cài đặt AI</strong> ở Trang chủ Shop để dán khóa API trước nhé.</div>`;
+        msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-amber-200 text-amber-700 font-bold leading-relaxed shadow-2xs"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Chưa nhập Gemini API Key! Vui lòng vào mục <strong>Cài đặt AI</strong> ở Trang chủ Shop để dán khóa API trước nhé.</div>`;
         msgBox.scrollTop = msgBox.scrollHeight;
         return;
       }
 
       const loadingId = 'ntt-gem-load-' + Date.now();
-      msgBox.innerHTML += `<div id="${loadingId}" class="mr-6 p-3 rounded-2xl bg-white border border-slate-200 text-slate-500 font-bold italic">⏳ Trợ lý AI đang suy nghĩ ...</div>`;
+      msgBox.innerHTML += `<div id="${loadingId}" class="mr-6 p-3 rounded-2xl bg-white border border-slate-200 text-slate-500 font-bold italic"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Trợ lý AI đang suy nghĩ ...</div>`;
       msgBox.scrollTop = msgBox.scrollHeight;
       if (submitBtn) submitBtn.disabled = true;
 
@@ -7529,12 +8133,12 @@ async function handleAiChatSubmit(e) {
 
         const loadEl = document.getElementById(loadingId);
         if (loadEl) loadEl.remove();
-        msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-rose-200 text-rose-600 font-bold leading-relaxed shadow-2xs">⚠️ Trợ lý AI chưa trả lời được: ${escapeHtmlSafe(lastErrorMsg || 'Không nhận được phản hồi từ Gemini AI')}</div>`;
+        msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-rose-200 text-rose-600 font-bold leading-relaxed shadow-2xs"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Trợ lý AI chưa trả lời được: ${escapeHtmlSafe(lastErrorMsg || 'Không nhận được phản hồi từ Gemini AI')}</div>`;
         msgBox.scrollTop = msgBox.scrollHeight;
       } catch (err) {
         const loadEl = document.getElementById(loadingId);
         if (loadEl) loadEl.remove();
-        msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-rose-200 text-rose-600 font-bold leading-relaxed shadow-2xs">⚠️ Lỗi kết nối tới Gemini AI: ${escapeHtmlSafe(err?.message || 'Vui lòng kiểm tra mạng')}</div>`;
+        msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-rose-200 text-rose-600 font-bold leading-relaxed shadow-2xs"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Lỗi kết nối tới Gemini AI: ${escapeHtmlSafe(err?.message || 'Vui lòng kiểm tra mạng')}</div>`;
         msgBox.scrollTop = msgBox.scrollHeight;
       } finally {
         if (submitBtn) submitBtn.disabled = false;
@@ -7637,8 +8241,8 @@ async function handleAiChatSubmit(e) {
         const zaloHref = /^https?:\/\//i.test(rawZalo) ? rawZalo : ('https://zalo.me/' + digits);
         return (
           '<div class="mr-6 p-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 font-semibold leading-relaxed shadow-2xs space-y-2">' +
-            '<div>💬 Anh/chị đã dùng hết <strong>10/10 lượt hỏi AI tự động</strong> hôm nay. Để được tư vấn tiếp hoặc chốt đơn nhanh, anh/chị nhắn trực tiếp qua <strong>Zalo ' + esc(shopName) + ' (' + esc(phone) + ')</strong> nhé!</div>' +
-            '<a href="' + esc(zaloHref) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-[11px] no-underline">💬 Mở Zalo Shop ngay</a>' +
+            '<div><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Anh/chị đã dùng hết <strong>10/10 lượt hỏi AI tự động</strong> hôm nay. Để được tư vấn tiếp hoặc chốt đơn nhanh, anh/chị nhắn trực tiếp qua <strong>Zalo ' + esc(shopName) + ' (' + esc(phone) + ')</strong> nhé!</div>' +
+            '<a href="' + esc(zaloHref) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-[11px] no-underline"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Mở Zalo Shop ngay</a>' +
           '</div>'
         );
       }
@@ -7738,8 +8342,8 @@ async function handleAiChatSubmit(e) {
         const fab = document.createElement('button');
         fab.type = 'button';
         fab.id = FAB_ID;
-        fab.className = 'fixed bottom-20 right-3.5 z-30 h-11 px-3.5 rounded-full bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-700 hover:brightness-105 active:scale-95 text-white font-extrabold text-xs shadow-xl shadow-indigo-950/35 border border-white/25 flex items-center gap-1.5 transition';
-        fab.innerHTML = '<span class="text-base leading-none">🧠</span><span>Trợ lý Chủ Shop</span>';
+        fab.className = 'fixed bottom-20 right-3.5 z-30 h-10 px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 active:scale-95 text-slate-100 font-extrabold text-xs shadow-md border border-sky-500/60 flex items-center gap-2 transition';
+        fab.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span><span class="flex items-center opacity-80"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 5h3M1 9h3m-3 5h3"/></svg></span><span>Trợ lý Chủ Shop</span>';
         fab.onclick = () => toggleShopWorkModal(true);
         document.body.appendChild(fab);
 
@@ -7748,9 +8352,9 @@ async function handleAiChatSubmit(e) {
         modal.className = 'fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-xs p-0 sm:p-4';
         modal.innerHTML = `
           <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl h-[82vh] sm:h-[78vh] flex flex-col overflow-hidden text-xs">
-            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-purple-950 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+            <div class="bg-slate-900 border-b border-slate-700 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
               <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-2xl bg-violet-500/25 border border-violet-400/40 flex items-center justify-center text-lg shrink-0">🧠</div>
+                <div class="w-9 h-9 rounded-2xl bg-sky-500/15 border border-sky-400/40 text-sky-400 flex items-center justify-center text-lg shrink-0"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 5h3M1 9h3m-3 5h3"/></svg></div>
                 <div class="min-w-0">
                   <div class="text-sm font-black tracking-tight truncate">Trợ lý Công việc • Chủ Shop</div>
                   <div class="text-[10px] font-semibold text-amber-300 flex items-center gap-1">
@@ -7768,15 +8372,15 @@ async function handleAiChatSubmit(e) {
             <div id="${MSG_BOX_ID}" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50"></div>
 
             <div class="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-              <button type="button" data-shop-q="Soạn tin nhắn Zalo tư vấn & chốt đơn chuyên nghiệp cho khách hỏi pin máy mài 21V 10 cell" class="px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold text-[11px] whitespace-nowrap">💬 Soạn tin chốt đơn</button>
-              <button type="button" data-shop-q="Tư vấn chọn cell và mạch BMS tối ưu cho khối pin 5S2P chịu tải máy cắt 900W" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-[11px] whitespace-nowrap">🔧 Tính kỹ thuật xưởng</button>
-              <button type="button" data-shop-q="Viết bài đăng Facebook/Zalo ngắn gọn, thu hút để quảng cáo pin đóng cell chính hãng bảo hành 6 tháng của shop" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-[11px] whitespace-nowrap">📣 Viết bài bán hàng</button>
-              <button type="button" data-shop-q="Rà soát bảng giá pin hiện tại của shop xem các mức giá và dòng xả đã hợp lý chưa" class="px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-extrabold text-[11px] whitespace-nowrap">📊 Soát bảng giá</button>
+              <button type="button" data-shop-q="Soạn tin nhắn Zalo tư vấn & chốt đơn chuyên nghiệp cho khách hỏi pin máy mài 21V 10 cell" class="px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold text-[11px] whitespace-nowrap"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Soạn tin chốt đơn</button>
+              <button type="button" data-shop-q="Tư vấn chọn cell và mạch BMS tối ưu cho khối pin 5S2P chịu tải máy cắt 900W" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-[11px] whitespace-nowrap"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Tính kỹ thuật xưởng</button>
+              <button type="button" data-shop-q="Viết bài đăng Facebook/Zalo ngắn gọn, thu hút để quảng cáo pin đóng cell chính hãng bảo hành 6 tháng của shop" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-[11px] whitespace-nowrap"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg> Viết bài bán hàng</button>
+              <button type="button" data-shop-q="Rà soát bảng giá pin hiện tại của shop xem các mức giá và dòng xả đã hợp lý chưa" class="px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-extrabold text-[11px] whitespace-nowrap"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Soát bảng giá</button>
             </div>
 
             <form id="ntt-shop-ai-form" class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0 pb-safe">
               <input type="text" id="${INPUT_ID}" placeholder="Nhờ AI tính thông số, soạn tin Zalo, viết bài đăng..." autocomplete="off" class="flex-1 h-10 px-3.5 rounded-xl bg-slate-100 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:outline-none text-xs font-bold text-slate-900" />
-              <button type="submit" id="${SUBMIT_ID}" class="h-10 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-105 active:scale-95 text-white font-extrabold text-xs shrink-0 transition">Gửi</button>
+              <button type="submit" id="${SUBMIT_ID}" class="h-10 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-700 hover:brightness-105 active:scale-95 text-white font-extrabold text-xs shrink-0 transition">Gửi</button>
             </form>
           </div>
         `;
@@ -7837,7 +8441,7 @@ async function handleAiChatSubmit(e) {
         if (!box) return;
         box.innerHTML = `
           <div class="p-3 rounded-2xl bg-white border border-slate-200 text-slate-800 leading-relaxed shadow-2xs">
-            Chào sếp <strong>${escapeHtmlSafe(storeInfo.name || 'NTT Store')}</strong>! Em là <strong>Trợ lý AI nội bộ</strong> hỗ trợ công việc xưởng & kinh doanh đây ạ 💪<br/>
+            Chào sếp <strong>${escapeHtmlSafe(storeInfo.name || 'NTT Store')}</strong>! Em là <strong>Trợ lý AI nội bộ</strong> hỗ trợ công việc xưởng & kinh doanh đây ạ <br/>
             Sếp cần em <strong>tính thông số kỹ thuật, chọn cell/mạch BMS, soạn tin nhắn trả lời khách Zalo</strong> hay <strong>viết bài đăng bán hàng</strong> thì nhắn em nhé!
           </div>
         `;
@@ -7858,13 +8462,13 @@ async function handleAiChatSubmit(e) {
         const apiKey = String(storeInfo.geminiApiKey || '').trim();
         const proxyUrl = String(storeInfo.geminiProxyUrl || '').trim();
         if (!apiKey && !proxyUrl) {
-          msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-amber-200 text-amber-700 font-bold leading-relaxed shadow-2xs">⚠️ Sếp chưa nhập Gemini API Key! Vào mục <strong>🤖 Cài đặt AI</strong> ở Trang chủ để dán khóa trước nhé.</div>`;
+          msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-amber-200 text-amber-700 font-bold leading-relaxed shadow-2xs"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Sếp chưa nhập Gemini API Key! Vào mục <strong><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 5h3M1 9h3m-3 5h3"/></svg> Cài đặt AI</strong> ở Trang chủ để dán khóa trước nhé.</div>`;
           msgBox.scrollTop = msgBox.scrollHeight;
           return;
         }
 
         const loadingId = 'ntt-shop-load-' + Date.now();
-        msgBox.innerHTML += `<div id="${loadingId}" class="mr-6 p-3 rounded-2xl bg-white border border-slate-200 text-slate-500 font-bold italic">⏳ Trợ lý đang xử lý...</div>`;
+        msgBox.innerHTML += `<div id="${loadingId}" class="mr-6 p-3 rounded-2xl bg-white border border-slate-200 text-slate-500 font-bold italic"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Trợ lý đang xử lý...</div>`;
         msgBox.scrollTop = msgBox.scrollHeight;
         if (btn) btn.disabled = true;
 
@@ -7932,7 +8536,7 @@ async function handleAiChatSubmit(e) {
                 wrap.innerHTML = `
                   <div>${htmlReply}</div>
                   <div class="pt-1.5 border-t border-slate-100 flex justify-end">
-                    <button type="button" class="ntt-copy-shop-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">📋 Copy nội dung</button>
+                    <button type="button" class="ntt-copy-shop-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-indigo-700 font-extrabold text-[10px]"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Copy nội dung</button>
                   </div>
                 `;
                 wrap.querySelector('.ntt-copy-shop-btn').onclick = () => copyTextToClipboard(cleanReply, 'Đã copy nội dung trả lời!');
@@ -7947,7 +8551,7 @@ async function handleAiChatSubmit(e) {
 
           const loadEl = document.getElementById(loadingId);
           if (loadEl) loadEl.remove();
-          msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-rose-200 text-rose-600 font-bold leading-relaxed shadow-2xs">⚠️ Trợ lý chưa phản hồi được: ${escapeHtmlSafe(lastErr || 'Lỗi kết nối Gemini')}</div>`;
+          msgBox.innerHTML += `<div class="mr-6 p-3 rounded-2xl bg-white border border-rose-200 text-rose-600 font-bold leading-relaxed shadow-2xs"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Trợ lý chưa phản hồi được: ${escapeHtmlSafe(lastErr || 'Lỗi kết nối Gemini')}</div>`;
           msgBox.scrollTop = msgBox.scrollHeight;
         } finally {
           if (btn) btn.disabled = false;
@@ -8087,7 +8691,7 @@ async function handleAiChatSubmit(e) {
         if (addedCount > 0) {
           if (typeof saveCellLibraryToStorage === 'function') saveCellLibraryToStorage();
           if (typeof renderCellLibrary === 'function') renderCellLibrary();
-          if (!silent) toast('🎉 Đã nạp thêm ' + addedCount + ' mã cell chuẩn vào thư viện!');
+          if (!silent) toast('Đã nạp thêm '+ addedCount + 'mã cell chuẩn vào thư viện!');
         } else if (!silent) {
           toast('✓ Toàn bộ mã cell chuẩn đã có sẵn trong thư viện rồi!');
         }
@@ -8104,8 +8708,8 @@ async function handleAiChatSubmit(e) {
         const aiBtn = document.createElement('button');
         aiBtn.type = 'button';
         aiBtn.id = 'btn-cell-lib-ai-batch';
-        aiBtn.className = 'h-8 px-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-extrabold text-[11px] transition';
-        aiBtn.textContent = '✨ Nhập AI';
+        aiBtn.className = 'h-8 px-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 border border-sky-500/40 text-white font-extrabold text-[11px] transition';
+        aiBtn.innerHTML = '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6L12 3z"/></svg> Nhập AI';
         aiBtn.onclick = openAiBatchCellModal;
         wrap.insertBefore(aiBtn, addBtn);
 
@@ -8123,7 +8727,7 @@ async function handleAiChatSubmit(e) {
           presetBtn.type = 'button';
           presetBtn.id = 'btn-cell-lib-preset-pack';
           presetBtn.className = 'h-8 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] transition';
-          presetBtn.textContent = '📥 Nạp 60+ cell';
+          presetBtn.innerHTML = '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Nạp 60+ cell';
           presetBtn.onclick = function () {
             importPresetCommonCells(false);
             presetBtn.remove();
@@ -8153,13 +8757,13 @@ async function handleAiChatSubmit(e) {
             'Gõ hoặc dán danh sách tên cell (cách nhau bằng <strong>dấu phẩy</strong> hoặc <strong>xuống dòng</strong>), AI sẽ tự tra datasheet chuẩn và điền đủ thông số:' +
           '</div>' +
           '<textarea id="ai-batch-cell-input" rows="4" placeholder="Ví dụ:\nSamsung 30Q, LG HG2, Molicel P45B\nLishen 2170LA, Ampace JP40, EVE 40PL" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900 text-xs focus:outline-none focus:border-indigo-500"></textarea>' +
-          '<button type="button" id="btn-run-ai-batch-cells" onclick="window.__runAiBatchCellLookup()" class="w-full h-10 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition">' +
-            '<span>✨ AI tự tra thông số ngay</span>' +
+          '<button type="button" id="btn-run-ai-batch-cells" onclick="window.__runAiBatchCellLookup()" class="w-full h-10 rounded-xl bg-sky-700 hover:bg-sky-600 border border-sky-500/40 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition">' +
+            '<span><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6L12 3z"/></svg> AI tự tra thông số ngay</span>' +
           '</button>' +
           '<div id="ai-batch-cell-preview" class="space-y-2 max-h-60 overflow-y-auto"></div>' +
         '</div>';
         if (typeof openCellModal === 'function') {
-          openCellModal('✨ Nhập nhanh Cell bằng AI', html);
+          openCellModal('Nhập nhanh Cell bằng AI', html);
         }
       }
 
@@ -8178,14 +8782,14 @@ async function handleAiChatSubmit(e) {
         const proxyUrl = String(info.geminiProxyUrl || '').trim();
         if (!apiKey && !proxyUrl) {
           if (prevBox) {
-            prevBox.innerHTML = '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold">⚠️ Chưa nhập Gemini API Key! Hãy vào mục <strong>🤖 Cài đặt AI</strong> ở Trang chủ để dán khóa API trước nhé.</div>';
+            prevBox.innerHTML = '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Chưa nhập Gemini API Key! Hãy vào mục <strong><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 5h3M1 9h3m-3 5h3"/></svg> Cài đặt AI</strong> ở Trang chủ để dán khóa API trước nhé.</div>';
           }
           return;
         }
 
         if (btn) {
           btn.disabled = true;
-          btn.textContent = '⏳ AI đang tra datasheet các mã cell...';
+          btn.innerHTML = '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> AI đang tra datasheet các mã cell...';
         }
         if (prevBox) {
           prevBox.innerHTML = '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center text-slate-500 font-bold">Đang phân tích thông số kỹ thuật từng cell...</div>';
@@ -8241,7 +8845,7 @@ async function handleAiChatSubmit(e) {
 
           if (!Array.isArray(jsonArr) || jsonArr.length === 0) {
             if (prevBox) {
-              prevBox.innerHTML = '<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold">⚠️ Không lấy được dữ liệu: ' + esc(errMsg || 'Thử nhập rõ tên mã cell hơn') + '</div>';
+              prevBox.innerHTML = '<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold"><svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Không lấy được dữ liệu: ' + esc(errMsg || 'Thử nhập rõ tên mã cell hơn') + '</div>';
             }
             return;
           }
@@ -8290,7 +8894,7 @@ async function handleAiChatSubmit(e) {
         } finally {
           if (btn) {
             btn.disabled = false;
-            btn.textContent = '✨ AI tự tra thông số ngay';
+            btn.innerHTML = '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6L12 3z"/></svg> AI tự tra thông số ngay';
           }
         }
       };
@@ -8313,7 +8917,7 @@ async function handleAiChatSubmit(e) {
         if (typeof saveCellLibraryToStorage === 'function') saveCellLibraryToStorage();
         if (typeof renderCellLibrary === 'function') renderCellLibrary();
         if (typeof closeCellModal === 'function') closeCellModal();
-        toast('🎉 Đã thêm ' + selected.length + ' mã cell vào thư viện!');
+        toast('Đã thêm '+ selected.length + 'mã cell vào thư viện!');
       };
 
       function init() {
@@ -8535,7 +9139,7 @@ async function handleAiChatSubmit(e) {
         function syncAllIcons() {
           const sfxOff = isSfxMuted();
           document.querySelectorAll('.ntt-header-sfx-btn').forEach(function (btn) {
-            btn.textContent = sfxOff ? '🔇' : '🔊';
+            btn.innerHTML = sfxOff ? '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>' : '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
             btn.style.opacity = sfxOff ? '0.55' : '1';
           });
         }
@@ -8570,6 +9174,76 @@ async function handleAiChatSubmit(e) {
         mountAudioDock();
       }
       setTimeout(mountAudioDock, 300);
+    })();
+
+
+    (function () {
+      var S = function (inner) {
+        return '<svg class="ntt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+      };
+      var MAP = {
+        '☁️': S('<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>'),
+        '☁': S('<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>'),
+        '🔒': S('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'),
+        '🔐': S('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'),
+        '🔓': S('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>'),
+        '🛡️': S('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
+        '🛡': S('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
+        '⬆️': S('<path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/>'),
+        '⬆': S('<path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/>'),
+        '⬇️': S('<path d="M12 5v14"/><polyline points="19 12 12 19 5 12"/>'),
+        '⬇': S('<path d="M12 5v14"/><polyline points="19 12 12 19 5 12"/>'),
+        '✅': S('<polyline points="20 6 9 17 4 12"/>'),
+        '⚠️': S('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'),
+        '⚠': S('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'),
+        '🔥': S('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'),
+        '⚡': S('<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>')
+      };
+      var RE = /☁️?|🔐|🔒|🔓|🛡️?|⬆️?|⬇️?|✅|⚠️?|🔥|⚡/g;
+      function upgradeNode(root) {
+        if (!root) return;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        var nodes = [];
+        var n;
+        while ((n = walker.nextNode())) {
+          if (n.nodeValue && RE.test(n.nodeValue)) {
+            RE.lastIndex = 0;
+            if (n.parentElement && !/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/i.test(n.parentElement.tagName)) {
+              nodes.push(n);
+            }
+          }
+        }
+        nodes.forEach(function (tn) {
+          var frag = document.createDocumentFragment();
+          var text = tn.nodeValue;
+          var last = 0;
+          var m;
+          RE.lastIndex = 0;
+          while ((m = RE.exec(text)) !== null) {
+            if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+            var wrap = document.createElement('span');
+            wrap.innerHTML = MAP[m[0]] || '';
+            if (wrap.firstChild) frag.appendChild(wrap.firstChild);
+            last = RE.lastIndex;
+          }
+          if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+          if (tn.parentNode) tn.parentNode.replaceChild(frag, tn);
+        });
+      }
+      function startObserver() {
+        upgradeNode(document.body);
+        var obs = new MutationObserver(function (muts) {
+          muts.forEach(function (mu) {
+            mu.addedNodes.forEach(function (node) {
+              if (node.nodeType === 1) upgradeNode(node);
+              else if (node.nodeType === 3 && node.parentElement) upgradeNode(node.parentElement);
+            });
+          });
+        });
+        obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startObserver);
+      else startObserver();
     })();
 
     window.__nttHandleBack = function () {
