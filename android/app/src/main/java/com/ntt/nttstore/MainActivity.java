@@ -1,5 +1,6 @@
 package com.ntt.nttstore;
 
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
@@ -14,21 +15,30 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
-    private void applySystemBarsAndZoom() {
-        Window window = getWindow();
-        if (window != null) {
-            WindowCompat.setDecorFitsSystemWindows(window, true);
-            window.setStatusBarColor(Color.parseColor("#f8fafc"));
-            window.setNavigationBarColor(Color.parseColor("#ffffff"));
-            window.getDecorView().setBackgroundColor(Color.parseColor("#f8fafc"));
-            WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
-            if (controller != null) {
-                controller.setAppearanceLightStatusBars(true);
-                controller.setAppearanceLightNavigationBars(true);
-            }
-        }
+    private void lockWebViewTextZoom() {
         if (this.bridge != null && this.bridge.getWebView() != null) {
             this.bridge.getWebView().getSettings().setTextZoom(100);
+        }
+    }
+
+    private void applySystemBarTheme() {
+        Window window = getWindow();
+        if (window == null) return;
+
+        WindowCompat.setDecorFitsSystemWindows(window, true);
+
+        boolean isDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        int barColor = isDark ? Color.parseColor("#000000") : Color.parseColor("#FFFFFF");
+
+        window.getDecorView().setBackgroundColor(barColor);
+        window.setStatusBarColor(barColor);
+        window.setNavigationBarColor(barColor);
+
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
+        if (controller != null) {
+            controller.setAppearanceLightStatusBars(!isDark);
+            controller.setAppearanceLightNavigationBars(!isDark);
         }
     }
 
@@ -46,10 +56,15 @@ public class MainActivity extends BridgeActivity {
             ViewCompat.requestApplyInsets(content);
         }
 
-        applySystemBarsAndZoom();
+        applySystemBarTheme();
+        lockWebViewTextZoom();
+
         Window window = getWindow();
         if (window != null) {
-            window.getDecorView().post(this::applySystemBarsAndZoom);
+            window.getDecorView().post(() -> {
+                applySystemBarTheme();
+                lockWebViewTextZoom();
+            });
         }
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -79,6 +94,13 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onStart() {
         super.onStart();
-        applySystemBarsAndZoom();
+        applySystemBarTheme();
+        lockWebViewTextZoom();
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        applySystemBarTheme();
     }
 }

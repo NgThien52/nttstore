@@ -564,26 +564,7 @@
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-white text-slate-950 flex items-center justify-center shadow-md shadow-sky-500/20 border border-sky-200/80 overflow-hidden shrink-0">
-          <svg class="w-full h-full p-0.5 block mx-auto" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="nttHdrGrad" x1="10" y1="60" x2="110" y2="60" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#031B4E"/>
-                <stop offset="52%" stop-color="#06459E"/>
-                <stop offset="100%" stop-color="#0EA5E9"/>
-              </linearGradient>
-            </defs>
-            <rect width="120" height="120" rx="22" fill="#FFFFFF"/>
-            <g transform="translate(8, 0) skewX(-9)" fill="url(#nttHdrGrad)">
-              <path d="M12 36H24L35 55V36H44V68H32L20 48V68H12V36Z"/>
-              <path d="M48 36H74V43.5H65V68H56V43.5H48V36Z"/>
-              <path d="M77 36H103V43.5H94V68H85V43.5H77V36Z"/>
-            </g>
-            <g fill="url(#nttHdrGrad)">
-              <rect x="12" y="79.5" width="9" height="2" rx="1"/>
-              <text x="60" y="83.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="10" letter-spacing="1.4">NTT STORE</text>
-              <rect x="99" y="79.5" width="9" height="2" rx="1"/>
-            </g>
-          </svg>
+          <img id="header-store-logo-img" src="./logo.png" alt="NTT Store" class="w-full h-full object-cover" onerror="if (!this.src.endsWith('logo.png')) this.src='./logo.png';" />
         </div>
         <div class="min-w-0">
           <h1 id="header-store-title" class="text-sm sm:text-base font-black bg-gradient-to-r from-slate-900 via-sky-900 to-indigo-900 bg-clip-text text-transparent tracking-tight truncate">NTT Store</h1>
@@ -689,27 +670,7 @@
         <div class="relative flex items-start justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div id="home-store-logo-box" class="w-14 h-14 rounded-2xl bg-white text-slate-950 flex items-center justify-center shadow-md ring-2 ring-amber-400/90 overflow-hidden shrink-0">
-              <svg id="home-store-logo-svg" class="w-full h-full p-1 block mx-auto" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="nttLogoGrad" x1="10" y1="60" x2="110" y2="60" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#031B4E"/>
-                    <stop offset="52%" stop-color="#06459E"/>
-                    <stop offset="100%" stop-color="#0EA5E9"/>
-                  </linearGradient>
-                </defs>
-                <rect width="120" height="120" rx="22" fill="#FFFFFF"/>
-                <g transform="translate(8, 0) skewX(-9)" fill="url(#nttLogoGrad)">
-                  <path d="M12 36H24L35 55V36H44V68H32L20 48V68H12V36Z"/>
-                  <path d="M48 36H74V43.5H65V68H56V43.5H48V36Z"/>
-                  <path d="M77 36H103V43.5H94V68H85V43.5H77V36Z"/>
-                </g>
-                <g fill="url(#nttLogoGrad)">
-                  <rect x="12" y="79.5" width="9" height="2" rx="1"/>
-                  <text x="60" y="83.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="10" letter-spacing="1.4">NTT STORE</text>
-                  <rect x="99" y="79.5" width="9" height="2" rx="1"/>
-                </g>
-              </svg>
-              <img id="home-store-logo-img" src="" alt="Logo NTT Store" class="hidden w-full h-full object-contain p-0.5 mx-auto" onload="if (this.naturalWidth > 0) { this.classList.remove('hidden'); var s = document.getElementById('home-store-logo-svg'); if (s) s.classList.add('hidden'); }" onerror="this.classList.add('hidden'); var s = document.getElementById('home-store-logo-svg'); if (s) s.classList.remove('hidden');" />
+              <img id="home-store-logo-img" src="./logo.png" alt="NTT Store" class="w-full h-full object-cover" onerror="if (!this.src.endsWith('logo.png')) this.src='./logo.png';" />
             </div>
             <div class="min-w-0">
               <h2 id="home-store-name" class="text-lg font-black tracking-tight text-white truncate">NTT Store</h2>
@@ -4089,7 +4050,7 @@
       const homeAddress = document.getElementById('home-store-address');
       const homeHours = document.getElementById('home-store-hours');
       const logoImg = document.getElementById('home-store-logo-img');
-      const logoSvg = document.getElementById('home-store-logo-svg');
+      const headerLogoImg = document.getElementById('header-store-logo-img');
 
       if (headerTitle) headerTitle.textContent = name;
       if (homeName) homeName.textContent = name;
@@ -4098,13 +4059,12 @@
       if (homeAddress) homeAddress.textContent = storeInfo.address || DEFAULT_STORE_INFO.address;
       if (homeHours) homeHours.textContent = storeInfo.hours || DEFAULT_STORE_INFO.hours;
 
-      if (logoImg && logoSvg) {
-        if (storeInfo.logoUrl && storeInfo.logoUrl.trim()) {
-          logoImg.src = storeInfo.logoUrl.trim();
-        } else {
-          logoImg.classList.add('hidden');
-          logoSvg.classList.remove('hidden');
-        }
+      const resolvedLogoSrc = (storeInfo.logoUrl && storeInfo.logoUrl.trim()) ? storeInfo.logoUrl.trim() : './logo.png';
+      if (logoImg) {
+        logoImg.src = resolvedLogoSrc;
+      }
+      if (headerLogoImg) {
+        headerLogoImg.src = resolvedLogoSrc;
       }
 
       renderHomeQrGrid();
