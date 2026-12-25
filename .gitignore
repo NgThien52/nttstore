@@ -1,7 +1,12 @@
 node_modules/
+dist/
 www/
 android/build/
 android/app/build/
 android/.gradle/
+.env
+.env.*
+*.keystore
+*.jks
 .DS_Store
 *.log

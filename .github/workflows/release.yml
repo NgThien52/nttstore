@@ -1,4 +1,4 @@
-name: Release Web & Android APK
+name: Release Web, Android APK & OTA Bundle
 
 on:
   push:
@@ -52,7 +52,7 @@ jobs:
         uses: actions/deploy-pages@v4
 
   build-apk:
-    name: Sync Capacitor Android & Release APK
+    name: Build Android APK & OTA Bundle
     runs-on: ubuntu-latest
 
     steps:
@@ -77,25 +77,54 @@ jobs:
       - name: Build web assets into www/
         run: npm run build
 
+      - name: Package OTA web-bundle.zip & version.json
+        run: |
+          (cd www && zip -r ../web-bundle.zip .)
+          VERSION_CODE=$(date -u +%Y%m%d%H%M%S)
+          COMMIT_SHA=${GITHUB_SHA::7}
+          cat <<EOF > version.json
+          {
+            "version": "${VERSION_CODE}",
+            "commit": "${COMMIT_SHA}",
+            "url": "https://github.com/${GITHUB_REPOSITORY}/releases/download/latest/web-bundle.zip"
+          }
+          EOF
+          cat version.json
+
       - name: Sync Capacitor Android
         run: npx cap sync android
 
       - name: Grant execute permission for gradlew
         run: chmod +x android/gradlew
 
-      - name: Build Debug APK
-        working-directory: android
-        run: ./gradlew assembleDebug
+      - name: Build Android APK (Signed Release if Keystore Secret exists, else Debug)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "Keystore secrets detected: building signed release APK..."
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+            (cd android && ./gradlew assembleRelease)
+            cp android/app/build/outputs/apk/release/app-release.apk NTT-Store.apk
+          else
+            echo "No Keystore secrets configured: building debug APK..."
+            (cd android && ./gradlew assembleDebug)
+            cp android/app/build/outputs/apk/debug/app-debug.apk NTT-Store.apk
+          fi
 
-      - name: Rename APK to NTT-Store.apk
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk NTT-Store.apk
-
-      - name: Update GitHub Release (latest)
+      - name: Upload NTT-Store.apk, web-bundle.zip & version.json to GitHub Release (latest)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: NTT Store Latest APK
-          files: NTT-Store.apk
+          name: NTT Store Latest Release
+          files: |
+            NTT-Store.apk
+            web-bundle.zip
+            version.json
           prerelease: false
           make_latest: true
         env:
