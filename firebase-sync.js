@@ -256,6 +256,7 @@
     }
     if (modal) {
       modal.classList.remove('hidden');
+      modal.classList.add('flex');
       setTimeout(function () {
         if (passInput) passInput.focus();
       }, 80);
@@ -264,7 +265,10 @@
 
   function closeShopAuthModal() {
     const modal = document.getElementById('modal-shop-cloud-auth');
-    if (modal) modal.classList.add('hidden');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
   }
 
   function ensureShopAuthModal() {

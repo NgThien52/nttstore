@@ -27,6 +27,7 @@
       background-color: #f8fafc;
       color-scheme: light;
       min-height: 100%;
+      overflow-x: hidden;
     }
     html.dark-workshop-html {
       background-color: #000000;
@@ -1782,7 +1783,7 @@
 
       <section class="rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white p-4 shadow-xl border border-sky-400/30 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <span id="power-pack-summary" class="px-2.5 py-1 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-200 text-[11px] font-extrabold">0S • 0P (0 Cell)</span>
+          <span id="power-pack-summary" class="px-2.5 py-1 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-200 text-[11px] font-extrabold">Khối pin • Chưa nhập số</span>
           <span id="power-status-badge" class="px-2.5 py-1 rounded-xl bg-white/10 text-slate-200 text-[11px] font-extrabold">Chờ nhập số liệu</span>
         </div>
 
@@ -8101,7 +8102,7 @@ async function handleAiChatSubmit(e) {
                 headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
               },
               {
-                url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey),
+                url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey),
                 headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
               }
             ];
@@ -8256,7 +8257,8 @@ async function handleAiChatSubmit(e) {
         if (!isGeminiCall || res.status !== 503) return res;
 
       const fallbackUrls = [
-          urlStr.replace(/models\/[^:?]+/, 'models/gemini-3.5-flash-lite')
+          urlStr.replace(/models\/[^:?]+/, 'models/gemini-2.5-flash-lite'),
+          urlStr.replace(/models\/[^:?]+/, 'models/gemini-2.5-flash')
         ].filter(function (u, idx, arr) { return u && u !== urlStr && arr.indexOf(u) === idx; });
 
         for (let i = 0; i < fallbackUrls.length; i++) {
